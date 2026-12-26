@@ -40,6 +40,19 @@
   .vincitore{background:linear-gradient(180deg,#ffe082,#f2b705);border-radius:16px;padding:18px 16px;text-align:center;
     font-size:19px;font-weight:bold;color:#4a3200;margin-bottom:12px;line-height:1.4}
   .fase{text-align:center;font-size:13px;color:#55556e;margin:2px 0 10px}
+  #ruotaBox{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(1,1,89,.08);border-top:6px solid #f2b705}
+  #ruotaBox h3{margin:0 0 4px;font-size:15px;color:#010159}
+  #ruotaWrap{position:relative;width:220px;height:220px;margin:14px auto 4px}
+  #puntatore{position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:24px;color:#e6112f;z-index:3;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  #ruota{position:absolute;inset:0;border-radius:50%;border:5px solid #010159;background:#ddd;overflow:hidden;box-shadow:0 3px 10px rgba(1,1,89,.22)}
+  #ruota .etichetta{position:absolute;left:50%;top:50%;width:84px;margin-left:-42px;margin-top:-8px;text-align:center;font-size:10.5px;font-weight:bold;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);line-height:1.2;pointer-events:none}
+  #gira{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;border:3px solid #fff;background:#e6112f;color:#fff;font-size:14px;font-weight:bold;font-family:inherit;cursor:pointer;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  #gira[disabled]{opacity:.55}
+  #esito{text-align:center;font-size:15px;font-weight:bold;color:#010159;min-height:22px;margin-top:8px;line-height:1.4}
+  .miniGironi{display:flex;gap:10px;margin-top:10px}
+  .miniGirone{flex:1;background:#f7f7fc;border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.55;min-width:0}
+  #copiaGironi{display:none;width:100%;padding:13px;border:0;border-radius:14px;background:#010159;color:#fff;font-size:15px;font-weight:bold;font-family:inherit;cursor:pointer;margin-top:12px}
+  #ricomincia{display:none;width:100%;padding:11px;border:2px solid #010159;border-radius:14px;background:#fff;color:#010159;font-size:14px;font-weight:bold;font-family:inherit;cursor:pointer;margin-top:8px}
   #mascotteBox{position:fixed;right:10px;bottom:10px;z-index:60;display:flex;align-items:flex-end;gap:8px;max-width:84vw}
   #mascotteBox .ace{width:56px;height:56px;flex:0 0 auto;order:2;animation:aceBounce 2.4s ease-in-out infinite;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))}
   @keyframes aceBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
@@ -60,7 +73,24 @@
 
   <a class="back" href="index.html">← Torna al planner</a>
 
-  <a href="estrazione.html" style="display:block;text-align:center;background:#e6112f;color:#fff;padding:14px;border-radius:14px;font-weight:bold;text-decoration:none;margin:10px 0 4px;font-size:16px">🎡 Ruota dell'estrazione gironi</a>
+  <div id="ruotaBox">
+    <h3>🎡 Estrazione gironi</h3>
+    <div style="font-size:13px;color:#55556e;line-height:1.45">La ruota si riempie da sola con gli iscritti del torneo. Gira per formare i due gironi!</div>
+    <div id="ruotaWrap">
+      <div id="puntatore">▼</div>
+      <div id="ruota"></div>
+      <button id="gira" type="button">GIRA 🎡</button>
+    </div>
+    <div id="esito">Pronti? Tocca GIRA!</div>
+    <div class="miniGironi">
+      <div class="miniGirone" id="miniA"><b>🔴 Girone A</b><br>—</div>
+      <div class="miniGirone" id="miniB"><b>🔵 Girone B</b><br>—</div>
+    </div>
+    <div id="riservaRiga" style="display:none;font-size:13px;margin-top:8px"></div>
+    <button id="copiaGironi" type="button">📋 Copia i gironi</button>
+    <button id="ricomincia" type="button">↺ Ricomincia l'estrazione</button>
+    <div style="font-size:12.5px;color:#55556e;margin-top:8px;line-height:1.45">A estrazione finita, manda i gironi a Muse in chat: aggiorna subito il tabellone qui sotto.</div>
+  </div>
 
   <div id="contenuto"></div>
 
@@ -93,6 +123,7 @@
 
 <script>
 var TORNEO = {
+  "partecipanti": ["Guglielmo Droghini", "Francesco Bevilacqua", "Matteo Cipriano", "Simone Facchini", "Alessandro Culoma", "Alessandro Gentili"],
   "gironi": {
     "A": {"giocatori": [], "partite": []},
     "B": {"giocatori": [], "partite": []}
@@ -179,6 +210,97 @@ var TORNEO = {
   });
   setInterval(function(){ if (!document.hidden) location.reload(); }, 60 * 1000);
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+})();
+</script>
+<script>
+(function(){
+  var box = document.getElementById('ruotaBox');
+  if (!box) return;
+  if (TORNEO.gironi && TORNEO.gironi.A && TORNEO.gironi.A.giocatori.length) { box.style.display = 'none'; return; }
+  var COLORI = ['#010159', '#e6112f', '#c9930a', '#2e7d32', '#6a1b9a', '#00838f', '#ad1457'];
+  var tutti = (TORNEO.partecipanti || []).slice();
+  if (!tutti.length) { box.style.display = 'none'; return; }
+  var pool = [], gironeA = [], gironeB = [], riserva = null, rotazione = 0, girando = false;
+  var ruota = document.getElementById('ruota');
+  var btn = document.getElementById('gira');
+  var esito = document.getElementById('esito');
+  function disegnaRuota(){
+    ruota.innerHTML = '';
+    if (!pool.length) { ruota.style.background = '#ddd'; return; }
+    var seg = 360 / pool.length, parti = [];
+    for (var i = 0; i < pool.length; i++) parti.push(COLORI[i % COLORI.length] + ' ' + (i * seg) + 'deg ' + ((i + 1) * seg) + 'deg');
+    ruota.style.background = 'conic-gradient(from ' + (-seg / 2) + 'deg, ' + parti.join(',') + ')';
+    pool.forEach(function(nome, i){
+      var d = document.createElement('div');
+      d.className = 'etichetta';
+      d.textContent = nome;
+      d.style.transform = 'rotate(' + (i * seg) + 'deg) translateY(-76px)';
+      ruota.appendChild(d);
+    });
+  }
+  function disegnaMini(){
+    document.getElementById('miniA').innerHTML = '<b>🔴 Girone A</b>' + (gironeA.length ? '<br>' + gironeA.join('<br>') : '<br>—');
+    document.getElementById('miniB').innerHTML = '<b>🔵 Girone B</b>' + (gironeB.length ? '<br>' + gironeB.join('<br>') : '<br>—');
+    var rr = document.getElementById('riservaRiga');
+    if (riserva) { rr.style.display = 'block'; rr.innerHTML = '🟡 <b>Riserva:</b> ' + riserva; } else rr.style.display = 'none';
+  }
+  function assegna(nome){
+    var turno = gironeA.length + gironeB.length;
+    if (gironeA.length < 3 && (turno % 2 === 0 || gironeB.length >= 3)) { gironeA.push(nome); return 'Girone A'; }
+    if (gironeB.length < 3) { gironeB.push(nome); return 'Girone B'; }
+    riserva = nome; return 'Riserva';
+  }
+  function partiteDi(g){ return [g[0] + ' – ' + g[1], g[0] + ' – ' + g[2], g[1] + ' – ' + g[2]]; }
+  btn.addEventListener('click', function(){
+    if (girando || !pool.length) return;
+    girando = true; btn.disabled = true;
+    esito.textContent = 'La ruota gira… 🤞';
+    var seg = 360 / pool.length;
+    var w = Math.floor(Math.random() * pool.length);
+    var centro = w * seg;
+    var finale = (360 - (centro % 360)) % 360;
+    var delta = ((finale - (rotazione % 360)) % 360 + 360) % 360;
+    rotazione = rotazione + 360 * 5 + delta;
+    ruota.style.transition = 'transform 4.2s cubic-bezier(.12,.8,.08,1)';
+    ruota.style.transform = 'rotate(' + rotazione + 'deg)';
+    setTimeout(function(){
+      var nome = pool.splice(w, 1)[0];
+      var dove = assegna(nome);
+      esito.innerHTML = '🎉 <b>' + nome + '</b> → ' + dove + '!';
+      ruota.style.transition = 'none';
+      ruota.style.transform = 'rotate(0deg)';
+      rotazione = 0;
+      disegnaRuota(); disegnaMini();
+      girando = false;
+      if (pool.length) { btn.disabled = false; }
+      else {
+        btn.textContent = 'FINITO 🏆';
+        esito.innerHTML = 'Estrazione completata! 🎉';
+        document.getElementById('copiaGironi').style.display = 'block';
+        document.getElementById('ricomincia').style.display = 'block';
+      }
+    }, 4400);
+  });
+  document.getElementById('copiaGironi').addEventListener('click', function(){
+    var testo = '🏆 TORNEO — GIRONI ESTRATTI\n\n🔴 Girone A: ' + gironeA.join(', ') + '\n🔵 Girone B: ' + gironeB.join(', ') +
+      (riserva ? '\n🟡 Riserva: ' + riserva : '') +
+      '\n\nPartite Girone A:\n' + partiteDi(gironeA).map(function(p, i){ return (i + 1) + '. ' + p; }).join('\n') +
+      '\n\nPartite Girone B:\n' + partiteDi(gironeB).map(function(p, i){ return (i + 1) + '. ' + p; }).join('\n');
+    var b = document.getElementById('copiaGironi');
+    function ok(){ b.textContent = '✅ Copiato!'; setTimeout(function(){ b.textContent = '📋 Copia i gironi'; }, 2500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(testo).then(ok, ok); else ok();
+  });
+  document.getElementById('ricomincia').addEventListener('click', function(){
+    pool = tutti.slice(); gironeA = []; gironeB = []; riserva = null; rotazione = 0; girando = false;
+    ruota.style.transition = 'none'; ruota.style.transform = 'rotate(0deg)';
+    btn.disabled = false; btn.textContent = 'GIRA 🎡';
+    document.getElementById('copiaGironi').style.display = 'none';
+    document.getElementById('ricomincia').style.display = 'none';
+    esito.textContent = 'Pronti? Tocca GIRA!';
+    disegnaRuota(); disegnaMini();
+  });
+  pool = tutti.slice();
+  disegnaRuota(); disegnaMini();
 })();
 </script>
 </body>
