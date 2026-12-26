@@ -382,5 +382,15 @@ renderWeek();
   box.innerHTML = html;
 })();
 </script>
+<script>
+(function(){
+  var hiddenAt = 0;
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) { hiddenAt = Date.now(); }
+    else if (hiddenAt && Date.now() - hiddenAt > 3 * 60 * 1000) { location.reload(); }
+  });
+  setInterval(function(){ if (!document.hidden) location.reload(); }, 15 * 60 * 1000);
+})();
+</script>
 </body>
 </html>
