@@ -144,7 +144,7 @@
     // logo piccolo in alto a sinistra
     if (logo.complete && logo.naturalWidth) {
       var lh = 176, lw = lh * logo.naturalWidth / logo.naturalHeight;
-      ctx.drawImage(logo, 60, 56, lw, lh);
+      ctx.drawImage(logo, (W - lw) / 2, 56, lw, lh);
     }
     var x = 64;
     var yBase = H - 336;
