@@ -172,6 +172,7 @@
     </div>
     <div class="actions">
       <a href="bacheca-sfide.html">🏆 Bacheca delle sfide</a>
+      <a href="tornei-live.html">🔴 Tornei Live</a>
     </div>
   </header>
 
@@ -427,7 +428,7 @@ renderWeek();
   eventi.sort(function(a, b){ return (a.day.data + a.s) < (b.day.data + b.s) ? -1 : 1; });
   eventi.slice(0, 2).forEach(function(ev){
     var q = quando(ev.day);
-    html += "<div class='eventbanner'>🏆 <b>" + q.charAt(0).toUpperCase() + q.slice(1) + ":</b> " + esc(ev.t) + " · " + ev.s + "–" + ev.e + "</div>";
+    html += "<a class='eventbanner' href='tornei-live.html' style='display:block;text-decoration:none;color:inherit'>🏆 <b>" + q.charAt(0).toUpperCase() + q.slice(1) + ":</b> " + esc(ev.t) + " · " + ev.s + "–" + ev.e + " — segui i punteggi LIVE ›</a>";
   });
   box.innerHTML = html;
 })();
