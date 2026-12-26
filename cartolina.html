@@ -92,6 +92,10 @@
     <button id="scarica" type="button">⬇️ Scarica il PNG</button>
     <button id="condividi" type="button">📲 Condividi</button>
   </div>
+  <div id="risultato" style="display:none;margin-top:18px;text-align:center">
+    <img id="imgRisultato" alt="La tua cornice PNG trasparente" style="width:min(290px,82%);border-radius:14px;background:conic-gradient(#d8d8e6 25%,#f5f5fa 0 50%,#d8d8e6 0 75%,#f5f5fa 0) 0 0/22px 22px;box-shadow:0 10px 26px rgba(1,1,89,.25)">
+    <p class="nota">👆 <b>Tieni premuta l'immagine</b> e tocca <b>«Salva in Foto»</b>.<br>Poi nelle storie mettila sopra la tua foto, allargandola a tutto schermo 📲</p>
+  </div>
   <p class="nota">📲 <b>Come si usa nelle storie:</b> fai la tua foto in campo → scarica questa cornice → apri la storia con la tua foto e aggiungi la cornice come foto sopra, allargandola a tutto schermo. Fatto! 🎾</p>
 </div>
 
@@ -186,10 +190,16 @@
   disegna();
 
   document.getElementById('scarica').addEventListener('click', function(){
+    var url = cv.toDataURL('image/png');
     var a = document.createElement('a');
     a.download = 'cornice-tennis-club-oriolo.png';
-    a.href = cv.toDataURL('image/png');
+    a.href = url;
     a.click();
+    // Su iPhone il download diretto non parte: mostro l'immagine da salvare con la pressione lunga
+    var box = document.getElementById('risultato');
+    document.getElementById('imgRisultato').src = url;
+    box.style.display = 'block';
+    setTimeout(function(){ box.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
   });
   document.getElementById('condividi').addEventListener('click', function(){
     if (!cv.toBlob) return;
