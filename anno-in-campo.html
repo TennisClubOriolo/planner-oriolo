@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il tuo anno in campo — Tennis Club Oriolo</title>
+<meta name="theme-color" content="#010159">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Nunito',Verdana,sans-serif;background:#edf0f8;color:#17172b}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px 34px}
+  header{background:linear-gradient(120deg,#010159 0%,#0a0a72 60%,#123a8f 100%);color:#fff;margin:10px 0 0;padding:18px 16px 16px;border-radius:22px;box-shadow:0 10px 30px rgba(1,1,89,.25);text-align:left}
+  .hwrap{display:flex;align-items:center;gap:14px}
+  .hwrap img{height:54px;width:auto;flex:0 0 auto}
+  header h1{margin:0;font-size:27px;line-height:1.1}
+  header p{margin:6px 0 0;font-size:14px;color:rgba(255,255,255,.85);line-height:1.45}
+  a.back{display:inline-block;margin:14px 0 10px;color:#010159;background:#fff;border:1.5px solid #010159;border-radius:99px;padding:9px 16px;font-size:14px;text-decoration:none;font-weight:bold;box-shadow:0 2px 8px rgba(1,1,89,.08)}
+  .lock{background:#fff8e1;border:2px solid #e8c766;color:#6b5510;border-radius:16px;padding:13px 15px;font-size:14.5px;line-height:1.5;margin-bottom:14px;text-align:center}
+  h2{font-size:16px;margin:20px 0 10px;color:#010159}
+  input{width:100%;box-sizing:border-box;padding:13px;border:2px solid #d5d5e4;border-radius:14px;font-size:16px;font-family:inherit;background:#fff}
+  #crea{width:100%;margin-top:12px;padding:15px;border:0;border-radius:99px;background:#e6112f;color:#fff;font-size:16.5px;font-weight:900;font-family:inherit;cursor:pointer}
+  .anteprima{margin-top:16px;border-radius:20px;overflow:hidden;box-shadow:0 14px 34px rgba(1,1,89,.28);background:#0a0a3c}
+  canvas{width:100%;height:auto;display:block}
+  .azioni{display:flex;gap:9px;margin-top:14px}
+  .azioni button{flex:1;padding:15px 6px;border:0;border-radius:99px;font-size:15.5px;font-weight:900;font-family:inherit;cursor:pointer}
+  #scarica{background:#e6112f;color:#fff}
+  #copia{background:#010159;color:#fff}
+  #condividi{background:#1fb457;color:#fff}
+  .nota{font-size:13.5px;color:#55556e;margin-top:12px;line-height:1.6;text-align:center}
+  #risultato{display:none;margin-top:18px;text-align:center}
+  #risultato img{width:min(290px,82%);border-radius:14px;box-shadow:0 10px 26px rgba(1,1,89,.25)}
+  h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-weight:400}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hwrap">
+      <img src="logo-bianco.png" alt="Tennis Club Oriolo">
+      <div>
+        <h1>🎁 Il tuo anno in campo</h1>
+        <p>Il riassunto del tuo anno al club, da condividere</p>
+      </div>
+    </div>
+  </header>
+
+  <a class="back" href="index.html">← Torna al planner</a>
+
+  <div class="lock">🔒 <b>Anteprima</b> — la sorpresa si sblocca a <b>dicembre</b>, con i numeri veri di tutto l'anno.<br>Intanto provala: i numeri qui sotto sono un <b>esempio</b>.</div>
+
+  <h2>Scrivi il tuo nome e cognome</h2>
+  <input type="text" id="nome" placeholder="Es. Eugenio Mariani" maxlength="40" autocomplete="name">
+  <button id="crea" type="button">🎁 Crea il mio anno in campo</button>
+
+  <div class="anteprima"><canvas id="cv" width="1080" height="1920"></canvas></div>
+
+  <div class="azioni">
+    <button id="scarica" type="button">⬇️ Scarica</button>
+    <button id="copia" type="button">📋 Copia PNG</button>
+    <button id="condividi" type="button">📲 Condividi</button>
+  </div>
+  <div id="risultato">
+    <img id="imgRisultato" alt="Il tuo anno in campo">
+    <p class="nota">👆 <b>Tieni premuta l'immagine</b> e tocca <b>«Salva in Foto»</b>.</p>
+  </div>
+  <p class="nota">📊 I numeri veri arriveranno dalle prenotazioni sul sito del club, contate da gennaio in poi, proprio come la classifica del mese.</p>
+</div>
+
+<script>
+(function(){
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = 1080, H = 1920;
+  var logo = new Image();
+  logo.onload = function(){ disegna(); };
+  logo.onerror = function(){ disegna(); };
+  logo.src = 'logo-bianco.png';
+
+  // Dati di ESEMPIO per la bozza: da gennaio i numeri veri dalle prenotazioni
+  var ESEMPI = {
+    'eugenio mariani':   { partite: 24, ore: '36',   campo: 'Terra',     giorno: 'Domenica' },
+    'fabrizio garganti': { partite: 21, ore: '31,5', campo: 'Terra',     giorno: 'Sabato' },
+    'giorgio piccioli':  { partite: 19, ore: '26',   campo: 'Sintetico', giorno: 'Domenica' },
+    'pietro mangiapane': { partite: 17, ore: '25,5', campo: 'Terra',     giorno: 'Mercoledì' },
+    'fulvio calabria':   { partite: 15, ore: '22,5', campo: 'Sintetico', giorno: 'Venerdì' },
+    'alessandra iovene': { partite: 12, ore: '12',   campo: 'Indoor',    giorno: 'Domenica' }
+  };
+  var GENERICO = { partite: 8, ore: '11', campo: 'Terra', giorno: 'Sabato' };
+
+  function norm(t){
+    return (t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function disegna(){
+    var n = new Date();
+    var nomeRaw = (document.getElementById('nome').value || '').trim();
+    var nome = nomeRaw || 'Il tuo nome';
+    var d = ESEMPI[norm(nomeRaw)] || GENERICO;
+    // sfondo sfumato del club
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#010159'); g.addColorStop(0.55, '#0a0a72'); g.addColorStop(1, '#7a0c1e');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // palline decorative
+    ctx.fillStyle = 'rgba(198,217,46,.16)';
+    [[140, 420, 90], [950, 300, 60], [920, 1560, 110], [110, 1640, 55]].forEach(function(p){
+      ctx.beginPath(); ctx.arc(p[0], p[1], p[2], 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.textAlign = 'center';
+    // logo
+    if (logo.complete && logo.naturalWidth) {
+      var lh = 170, lw = lh * logo.naturalWidth / logo.naturalHeight;
+      ctx.drawImage(logo, (W - lw) / 2, 90, lw, lh);
+    }
+    // titolo
+    ctx.fillStyle = '#f2b705';
+    try { ctx.letterSpacing = '8px'; } catch(e) {}
+    ctx.font = '44px "Bebas Neue", "Nunito", sans-serif';
+    ctx.fillText('IL TUO ' + n.getFullYear(), W / 2, 420);
+    try { ctx.letterSpacing = '2px'; } catch(e) {}
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '172px "Bebas Neue", "Nunito", sans-serif';
+    ctx.fillText('IN CAMPO', W / 2, 580);
+    // nome
+    ctx.fillStyle = '#f2b705';
+    ctx.font = '900 76px "Nunito", sans-serif';
+    var nomeTxt = nome;
+    while (ctx.measureText(nomeTxt).width > W - 120 && nomeTxt.length > 3) nomeTxt = nomeTxt.slice(0, -1);
+    ctx.fillText(nomeTxt, W / 2, 730);
+    // statistiche 2x2
+    var stats = [
+      { l: 'PARTITE GIOCATE', v: String(d.partite) },
+      { l: 'ORE IN CAMPO', v: d.ore + ' h' },
+      { l: 'CAMPO PREFERITO', v: d.campo },
+      { l: 'GIORNO PREFERITO', v: d.giorno }
+    ];
+    stats.forEach(function(st, i){
+      var cx = (i % 2 === 0) ? W * 0.27 : W * 0.73;
+      var cy = 1010 + Math.floor(i / 2) * 330;
+      ctx.fillStyle = 'rgba(255,255,255,.72)';
+      try { ctx.letterSpacing = '4px'; } catch(e) {}
+      ctx.font = '800 31px "Nunito", sans-serif';
+      ctx.fillText(st.l, cx, cy);
+      try { ctx.letterSpacing = '0px'; } catch(e) {}
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 92px "Nunito", sans-serif';
+      var v = st.v;
+      while (ctx.measureText(v).width > 430 && v.length > 3) v = v.slice(0, -1);
+      ctx.fillText(v, cx, cy + 108);
+    });
+    // chiusura
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.font = '700 38px "Nunito", sans-serif';
+    ctx.fillText('Tennis Club Oriolo 🎾 #IlMioAnnoInCampo', W / 2, H - 110);
+  }
+
+  document.getElementById('crea').addEventListener('click', disegna);
+  document.getElementById('nome').addEventListener('input', disegna);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ disegna(); });
+  disegna();
+
+  function mostraRisultato(){
+    var url = cv.toDataURL('image/png');
+    var box = document.getElementById('risultato');
+    document.getElementById('imgRisultato').src = url;
+    box.style.display = 'block';
+    setTimeout(function(){ box.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+    return url;
+  }
+  document.getElementById('scarica').addEventListener('click', function(){
+    var url = mostraRisultato();
+    var a = document.createElement('a');
+    a.download = 'il-mio-anno-in-campo.png';
+    a.href = url;
+    a.click();
+  });
+  document.getElementById('copia').addEventListener('click', function(){
+    var btn = this;
+    try {
+      var item = new ClipboardItem({ 'image/png': new Promise(function(res){ cv.toBlob(res, 'image/png'); }) });
+      navigator.clipboard.write([item]).then(function(){
+        btn.textContent = '✅ Copiato!';
+        setTimeout(function(){ btn.textContent = '📋 Copia PNG'; }, 2200);
+      }).catch(mostraRisultato);
+    } catch(e) { mostraRisultato(); }
+  });
+  document.getElementById('condividi').addEventListener('click', function(){
+    if (!cv.toBlob) return;
+    cv.toBlob(function(blob){
+      var file = new File([blob], 'il-mio-anno-in-campo.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'Il mio anno in campo — Tennis Club Oriolo' }).catch(function(){});
+      } else if (navigator.share) {
+        navigator.share({ title: 'Il mio anno in campo — Tennis Club Oriolo', text: 'Il mio anno in campo al Tennis Club Oriolo! 🎾' }).catch(function(){});
+      } else {
+        mostraRisultato();
+      }
+    }, 'image/png');
+  });
+
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+})();
+</script>
+</body>
+</html>
