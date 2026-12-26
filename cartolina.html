@@ -25,7 +25,8 @@
   .chips{display:flex;gap:8px}
   .chip{flex:1;padding:13px 6px;border:2px solid #d5d5e4;border-radius:14px;background:#fff;font-size:15px;font-weight:800;text-align:center;cursor:pointer;user-select:none;box-shadow:0 2px 8px rgba(1,1,89,.06)}
   .chip.on{border-color:#010159;background:#010159;color:#fff}
-  .swatches{display:flex;gap:10px}
+  .swatches{display:flex;gap:10px;flex-wrap:wrap}
+  .etichetta{font-size:.85rem;font-weight:800;color:#55556e;margin:12px 0 7px}
   .sw{width:44px;height:44px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 2px 8px rgba(1,1,89,.25)}
   .sw.on{outline:3px solid #010159;outline-offset:2px}
   .anteprima{margin-top:16px;border-radius:20px;overflow:hidden;box-shadow:0 14px 34px rgba(1,1,89,.28);background:conic-gradient(#d8d8e6 25%,#f5f5fa 0 50%,#d8d8e6 0 75%,#f5f5fa 0) 0 0/26px 26px}
@@ -75,9 +76,13 @@
     <div class="chip" data-v="3">3 h</div>
   </div>
 
-  <h2>Colore dei dettagli</h2>
-  <div class="swatches" id="colori">
-    <div class="sw on" data-v="blu" style="background:#010159" title="Blu club"></div>
+  <h2>Colori</h2>
+  <p class="etichetta">Etichetta e linea</p>
+  <div class="swatches" data-var="accento"></div>
+  <p class="etichetta">Nome</p>
+  <div class="swatches" data-var="nome"></div>
+  <p class="etichetta">Statistiche</p>
+  <div class="swatches" data-var="stat"></div>
     <div class="sw" data-v="rosso" style="background:#b30d24" title="Rosso"></div>
     <div class="sw" data-v="verde" style="background:#1d7a3a" title="Verde campo"></div>
     <div class="sw" data-v="nero" style="background:#17171f" title="Nero"></div>
@@ -106,15 +111,8 @@
   var W = 1080, H = 1920;
   var campo = 'Terra';
   var ore = '1,5';
-  var TEMI = {
-    blu:   { accento: '#7ea2ff' },
-    rosso: { accento: '#ff7b7b' },
-    verde: { accento: '#8fe388' },
-    nero:  { accento: '#ffffff' },
-    oro:   { accento: '#f2b705' },
-    viola: { accento: '#cfa6ff' }
-  };
-  var tema = TEMI.blu;
+  var PALETTE = ['#7ea2ff','#67d7f2','#ff7b7b','#ff9ecf','#ff5da2','#8fe388','#f2b705','#cfa6ff','#ffffff','#26262e'];
+  var colori = { accento: '#7ea2ff', nome: '#ffffff', stat: '#ffffff' };
   var logo = new Image();
   logo.onload = function(){ disegna(); };
   logo.onerror = function(){ disegna(); };
@@ -150,19 +148,19 @@
     var yBase = H - 336;
     // etichetta attività
     try { ctx.letterSpacing = '5px'; } catch(e) {}
-    ctx.fillStyle = tema.accento;
+    ctx.fillStyle = colori.accento;
     ctx.font = '800 36px "Nunito", sans-serif';
     ctx.fillText('PARTITA DI TENNIS', x, yBase);
     try { ctx.letterSpacing = '0px'; } catch(e) {}
     // nome
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = colori.nome;
     ctx.font = '900 72px "Nunito", sans-serif';
     var nomeTxt = nome;
     while (ctx.measureText(nomeTxt).width > W - 128 && nomeTxt.length > 3) nomeTxt = nomeTxt.slice(0, -1);
     ctx.fillText(nomeTxt, x, yBase + 84);
     // linea accento
     ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-    ctx.fillStyle = tema.accento;
+    ctx.fillStyle = colori.accento;
     ctx.fillRect(x + 2, yBase + 116, 120, 7);
     ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 3;
     // statistiche stile Strava: etichetta piccola sopra, valore sotto
@@ -173,11 +171,13 @@
     ];
     var cx = x;
     cols.forEach(function(c){
-      ctx.fillStyle = 'rgba(255,255,255,.78)';
+      ctx.globalAlpha = .75;
+      ctx.fillStyle = colori.stat;
       ctx.font = '800 27px "Nunito", sans-serif';
       var wl = ctx.measureText(c.l).width;
       ctx.fillText(c.l, cx, yBase + 178);
-      ctx.fillStyle = '#ffffff';
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = colori.stat;
       ctx.font = '900 47px "Nunito", sans-serif';
       var wv = ctx.measureText(c.v).width;
       ctx.fillText(c.v, cx, yBase + 230);
@@ -196,9 +196,23 @@
     document.querySelectorAll('#ore .chip').forEach(function(x){ x.classList.remove('on'); });
     c.classList.add('on'); ore = c.getAttribute('data-v'); disegna();
   });
-  document.getElementById('colori').addEventListener('click', function(e){
-    var c = e.target.closest('.sw'); if (!c) return;
-    document.querySelectorAll('#colori .sw').forEach(function(x){ x.classList.remove('on'); });
+  document.querySelectorAll('.swatches').forEach(function(box){
+    var v = box.getAttribute('data-var');
+    PALETTE.forEach(function(c){
+      var d = document.createElement('div');
+      d.className = 'sw' + (colori[v] === c ? ' on' : '');
+      d.style.background = c;
+      d.setAttribute('data-c', c);
+      box.appendChild(d);
+    });
+    box.addEventListener('click', function(e){
+      var t = e.target.closest('.sw'); if (!t) return;
+      box.querySelectorAll('.sw').forEach(function(x){ x.classList.remove('on'); });
+      t.classList.add('on');
+      colori[v] = t.getAttribute('data-c');
+      disegna();
+    });
+  });
     c.classList.add('on'); tema = TEMI[c.getAttribute('data-v')] || TEMI.blu; disegna();
   });
   document.getElementById('campi').addEventListener('click', function(e){
