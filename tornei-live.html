@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Tornei Live — Tennis Club Oriolo</title>
+<meta name="theme-color" content="#010159">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Verdana,Geneva,sans-serif;background:#f3f3f9;color:#17172b}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px 34px}
+  header{background:linear-gradient(180deg,#2a2a8c,#010159);color:#fff;margin:0 -14px;padding:20px 16px 16px;text-align:center}
+  header h1{margin:0;font-size:23px}
+  header p{margin:6px 0 0;font-size:14px;color:#dcdcff;line-height:1.45}
+  a.back{display:inline-block;margin:14px 0 4px;color:#010159;font-size:14px;text-decoration:none;font-weight:bold}
+  h2{font-size:17px;margin:24px 0 10px;color:#010159}
+  .card{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(1,1,89,.08)}
+  .card.a{border-top:6px solid #e6112f}
+  .card.b{border-top:6px solid #010159}
+  .card h3{margin:0 0 10px;font-size:15px;color:#010159}
+  .partita{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed #e0e0ee;font-size:14px}
+  .partita:last-child{border-bottom:0}
+  .partita .nomi{flex:1;line-height:1.35;min-width:0}
+  .partita .punti{font-size:18px;font-weight:bold;color:#010159;white-space:nowrap}
+  .badge{font-size:11px;font-weight:bold;padding:3px 8px;border-radius:999px;white-space:nowrap}
+  .badge.attesa{background:#ececf4;color:#55556e}
+  .badge.corso{background:#fdecec;color:#b71c1c;animation:pulsa 1.2s infinite}
+  .badge.finita{background:#eaf7ea;color:#2e7d32}
+  @keyframes pulsa{0%,100%{opacity:1}50%{opacity:.45}}
+  table.classifica{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  table.classifica th,table.classifica td{padding:5px 4px;text-align:center;border-bottom:1px solid #eee}
+  table.classifica th{color:#55556e;font-weight:bold}
+  table.classifica td.nome,table.classifica th.nome{text-align:left}
+  table.classifica tr.qualif td{background:#fff7e0;font-weight:bold}
+  .attesa-box{background:#fff;border:2px dashed #c9c9dd;border-radius:16px;padding:18px 16px;text-align:center;font-size:15px;color:#55556e;line-height:1.55}
+  .vincitore{background:linear-gradient(180deg,#ffe082,#f2b705);border-radius:16px;padding:18px 16px;text-align:center;
+    font-size:19px;font-weight:bold;color:#4a3200;margin-bottom:12px;line-height:1.4}
+  .fase{text-align:center;font-size:13px;color:#55556e;margin:2px 0 10px}
+  #mascotteBox{position:fixed;right:10px;bottom:10px;z-index:60;display:flex;align-items:flex-end;gap:8px;max-width:84vw}
+  #mascotteBox .ace{width:56px;height:56px;flex:0 0 auto;order:2;animation:aceBounce 2.4s ease-in-out infinite;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))}
+  @keyframes aceBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  #mascotteBox .occhi{transform-box:fill-box;transform-origin:center;animation:aceBlink 4.2s infinite}
+  @keyframes aceBlink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+  #mascotteBox .fumetto{position:relative;order:1;background:#fff;border:2px solid #010159;border-radius:14px;
+    padding:9px 12px;font-size:13px;line-height:1.45;color:#17172b;box-shadow:0 2px 8px rgba(1,1,89,.18)}
+  #mascotteBox .fumetto:before{content:"";position:absolute;right:-9px;bottom:14px;
+    border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:9px solid #010159}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🏆 Torneo adulti maschile — LIVE</h1>
+    <p>Domenica 27 dicembre 2026 · 10:00–13:30<br>Due gironi da 3 · set secco ai 4 game · poi semifinali e finale</p>
+  </header>
+
+  <a class="back" href="index.html">← Torna al planner</a>
+
+  <div id="contenuto"></div>
+
+  <p class="fase">I punteggi si aggiornano durante il torneo: la pagina si ricarica da sola, non devi fare niente 📲</p>
+</div>
+
+<div id="mascotteBox">
+  <svg class="ace" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="46" fill="#c6d92e" stroke="#a8bd1f" stroke-width="2"/>
+    <path d="M10 26 Q50 52 10 78" fill="none" stroke="#ffffff" stroke-width="4"/>
+    <path d="M90 26 Q50 52 90 78" fill="none" stroke="#ffffff" stroke-width="4"/>
+    <g class="occhi">
+      <circle cx="38" cy="40" r="6.5" fill="#ffffff"/><circle cx="62" cy="40" r="6.5" fill="#ffffff"/>
+      <circle cx="39" cy="41" r="3.2" fill="#222222"/><circle cx="63" cy="41" r="3.2" fill="#222222"/>
+    </g>
+    <path d="M37 62 Q50 73 63 62" fill="none" stroke="#7a8c14" stroke-width="4" stroke-linecap="round"/>
+    <g id="vestito-natale" style="display:none">
+      <path d="M26 22 Q40 -6 68 2 Q86 8 84 22 Q54 10 26 22 Z" fill="#e6112f"/>
+      <rect x="22" y="18" width="60" height="11" rx="5.5" fill="#ffffff"/>
+      <circle cx="85" cy="24" r="6" fill="#ffffff"/>
+    </g>
+    <g id="vestito-capodanno" style="display:none">
+      <path d="M36 18 L56 0 L64 18 Q50 24 36 18 Z" fill="#f2b705"/>
+      <path d="M42 10 L62 12" stroke="#e6112f" stroke-width="3"/>
+      <circle cx="56" cy="2" r="4.5" fill="#e6112f"/>
+    </g>
+  </svg>
+  <div class="fumetto" id="fumetto">Forza ragazzi! 🏆 Seguite i punteggi in diretta!</div>
+</div>
+
+<script>
+var TORNEO = {
+  "gironi": {
+    "A": {"giocatori": [], "partite": []},
+    "B": {"giocatori": [], "partite": []}
+  },
+  "semifinali": [
+    {"casa": "1° Girone A", "ospite": "2° Girone B", "punti": "", "stato": "da_giocare"},
+    {"casa": "1° Girone B", "ospite": "2° Girone A", "punti": "", "stato": "da_giocare"}
+  ],
+  "finale": {"casa": "Vincente semifinale 1", "ospite": "Vincente semifinale 2", "punti": "", "stato": "da_giocare"},
+  "vincitore": ""
+};
+</script>
+<script>
+(function(){
+  function esc(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+  function badge(stato){
+    if (stato === 'in_corso') return '<span class="badge corso">🔴 IN CORSO</span>';
+    if (stato === 'finita') return '<span class="badge finita">Finita</span>';
+    return '<span class="badge attesa">Da giocare</span>';
+  }
+  function rigaPartita(p){
+    return '<div class="partita"><div class="nomi">' + esc(p.casa) + '<br>' + esc(p.ospite) + '</div>' +
+      (p.punti ? '<div class="punti">' + esc(p.punti) + '</div>' : '') + badge(p.stato) + '</div>';
+  }
+  function classifica(g){
+    var st = {};
+    g.giocatori.forEach(function(n){ st[n] = {nome: n, giocate: 0, vinte: 0, gv: 0, gp: 0}; });
+    g.partite.forEach(function(p){
+      if (p.stato !== 'finita' || !p.punti) return;
+      var parti = p.punti.split('-');
+      var a = parseInt(parti[0], 10), b = parseInt(parti[1], 10);
+      if (isNaN(a) || isNaN(b) || !st[p.casa] || !st[p.ospite]) return;
+      st[p.casa].giocate++; st[p.ospite].giocate++;
+      st[p.casa].gv += a; st[p.casa].gp += b;
+      st[p.ospite].gv += b; st[p.ospite].gp += a;
+      if (a > b) st[p.casa].vinte++; else if (b > a) st[p.ospite].vinte++;
+    });
+    return Object.keys(st).map(function(k){ return st[k]; }).sort(function(x, y){
+      if (y.vinte !== x.vinte) return y.vinte - x.vinte;
+      var dx = x.gv - x.gp, dy = y.gv - y.gp;
+      if (dy !== dx) return dy - dx;
+      return y.gv - x.gv;
+    });
+  }
+  function cardGirone(lettera, g){
+    var html = '<div class="card ' + lettera.toLowerCase() + '"><h3>' + (lettera === 'A' ? '🔴' : '🔵') + ' Girone ' + lettera + '</h3>';
+    if (!g.giocatori.length) {
+      html += '<div class="attesa-box" style="border:0;padding:6px">⏳ In attesa dell\u2019estrazione dei gironi</div>';
+    } else {
+      html += g.partite.map(rigaPartita).join('');
+      var cl = classifica(g);
+      html += '<table class="classifica"><tr><th class="nome">Giocatore</th><th>G</th><th>V</th><th>Game</th><th>Diff.</th></tr>';
+      cl.forEach(function(r, i){
+        html += '<tr class="' + (i < 2 ? 'qualif' : '') + '"><td class="nome">' + (i + 1) + '. ' + esc(r.nome) + '</td><td>' + r.giocate + '</td><td>' + r.vinte + '</td><td>' + r.gv + '–' + r.gp + '</td><td>' + (r.gv - r.gp > 0 ? '+' : '') + (r.gv - r.gp) + '</td></tr>';
+      });
+      html += '</table><div class="fase">I primi 2 vanno in semifinale</div>';
+    }
+    return html + '</div>';
+  }
+  var out = '';
+  if (TORNEO.vincitore) out += '<div class="vincitore">🏆 VINCE IL TORNEO<br>' + esc(TORNEO.vincitore) + ' 🎉</div>';
+  out += '<h2>⚔️ I gironi</h2>';
+  out += cardGirone('A', TORNEO.gironi.A);
+  out += cardGirone('B', TORNEO.gironi.B);
+  out += '<h2>🥊 Semifinali</h2><div class="card">' + TORNEO.semifinali.map(rigaPartita).join('') + '</div>';
+  out += '<h2>🏆 Finale</h2><div class="card">' + rigaPartita(TORNEO.finale) + '</div>';
+  document.getElementById('contenuto').innerHTML = out;
+
+  /* Ace si traveste secondo la stagione */
+  try {
+    var adesso = new Date();
+    var md = (adesso.getMonth() + 1) * 100 + adesso.getDate();
+    var vestito = null;
+    if (md >= 1220 && md <= 1226) vestito = 'vestito-natale';
+    else if (md >= 1227 || md <= 102) vestito = 'vestito-capodanno';
+    if (vestito) { var vel = document.getElementById(vestito); if (vel) vel.style.display = 'block'; }
+  } catch(e){}
+
+  /* Aggiornamento automatico */
+  var nascostaDa = 0;
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) nascostaDa = Date.now();
+    else if (nascostaDa && Date.now() - nascostaDa > 60 * 1000) location.reload();
+  });
+  setInterval(function(){ if (!document.hidden) location.reload(); }, 60 * 1000);
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+})();
+</script>
+</body>
+</html>
