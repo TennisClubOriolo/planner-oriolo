@@ -111,16 +111,23 @@
   td.c-ivo{background:#F4CCCC}
   td.c-alberto{background:#D9D2E9}
   td.c-chiuso{background:#BFBFBF;font-weight:700;text-align:center}
-  td.c-chiuso,td.torneo{position:relative}
+  td.c-chiuso,td.torneo{position:relative;overflow:hidden}
+  td.festa-natale{background:#7a1f1f;color:#fff}
+  td.festa-natale::before{content:"";position:absolute;left:6px;top:-16px;width:4px;height:4px;border-radius:50%;background:transparent;opacity:.95;box-shadow:12px 8px #fff,48px 22px #fff,84px 4px #fff,120px 26px #fff,156px 10px #fff,30px 42px #fff,66px 54px #fff,102px 46px #fff,138px 60px #fff,174px 40px #fff;animation:neve-cade 3.4s linear infinite}
   td.festa-natale::after{content:"❄";position:absolute;top:4px;right:6px;font-size:1rem;animation:neve 2.6s ease-in-out infinite}
-  td.festa-capodanno::after{content:"✨";position:absolute;top:4px;right:6px;font-size:1rem;animation:brilla 1.8s ease-in-out infinite}
+  td.festa-capodanno{background:#232946;color:#fff}
+  td.festa-capodanno::before,td.festa-capodanno::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:transparent;animation:fuochi 2.2s ease-out infinite}
+  td.festa-capodanno::before{left:22%;top:30%;box-shadow:0 -16px #ffd93b,11px -11px #ffd93b,16px 0 #ffd93b,11px 11px #ffd93b,0 16px #ffd93b,-11px 11px #ffd93b,-16px 0 #ffd93b,-11px -11px #ffd93b}
+  td.festa-capodanno::after{left:74%;top:62%;animation-delay:1.1s;box-shadow:0 -13px #ff8fab,9px -9px #ff8fab,13px 0 #ff8fab,9px 9px #ff8fab,0 13px #ff8fab,-9px 9px #ff8fab,-13px 0 #ff8fab,-9px -9px #ff8fab}
+  @keyframes neve-cade{from{transform:translateY(-10px)}to{transform:translateY(52px)}}
+  @keyframes fuochi{0%{transform:scale(.25);opacity:0}25%{opacity:1}70%{opacity:1}100%{transform:scale(1.15);opacity:0}}
   td.festa-generica::after{content:"🎉";position:absolute;top:4px;right:6px;font-size:.95rem;animation:brilla 2.4s ease-in-out infinite}
   td.torneo::after{content:"🏆";position:absolute;top:4px;right:6px;font-size:.95rem;animation:coppa 2s ease-in-out infinite}
   @keyframes neve{0%,100%{transform:translateY(0) rotate(0deg);opacity:.85}50%{transform:translateY(5px) rotate(25deg);opacity:1}}
   @keyframes brilla{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.3);opacity:1}}
   @keyframes coppa{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
   @media (prefers-reduced-motion: reduce){
-    td.festa-natale::after,td.festa-capodanno::after,td.festa-generica::after,td.torneo::after{animation:none}
+    td.festa-natale::before,td.festa-natale::after,td.festa-capodanno::before,td.festa-capodanno::after,td.festa-generica::after,td.torneo::after{animation:none}
   }
   td.c-nondisp{background:#BFBFBF;color:#333;text-align:center}
   .legend{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
