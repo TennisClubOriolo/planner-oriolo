@@ -358,6 +358,11 @@ var TORNEO = {
   disegnaRuota(); disegnaMini();
 })();
 </script>
+<style>
+.pronoBarra i{transition:width .9s ease}
+.pronoRiga.mio{background:#f3e8fd;border-radius:10px}
+.pronoRiga .tuo{color:#7b1fa2;font-weight:900;font-size:12px;white-space:nowrap}
+</style>
 <script>
 /* 🔮 Pronostica il vincitore */
 (function(){
@@ -380,17 +385,22 @@ var TORNEO = {
     });
     scelteEl.appendChild(b);
   });
-  (function disegnaRisultati(){
+  function disegnaRisultati(evidenzia){
     var tot = 0, k;
     for (k in prono) tot += prono[k];
     var el = document.getElementById('pronoRisultati');
     if (!tot) { el.innerHTML = ''; return; }
     var righe = partecipanti.slice().sort(function(a, b){ return (prono[b] || 0) - (prono[a] || 0); }).map(function(nome){
       var v = prono[nome] || 0, pct = Math.round(v / tot * 100);
-      return '<div class="pronoRiga"><span>' + nome + '</span><div class="pronoBarra"><i style="width:' + pct + '%"></i></div><b>' + pct + '%</b></div>';
+      var mio = (evidenzia && nome === evidenzia);
+      return '<div class="pronoRiga' + (mio ? ' mio' : '') + '"><span>' + nome + (mio ? ' <span class="tuo">👈 il tuo voto</span>' : '') + '</span><div class="pronoBarra"><i data-pct="' + pct + '" style="width:0%"></i></div><b>' + pct + '%</b></div>';
     }).join('');
     el.innerHTML = '<div style="font-size:13px;color:#55556e;margin:10px 0 6px">📊 Come sta votando il pubblico (' + tot + (tot === 1 ? ' voto' : ' voti') + '):</div>' + righe;
-  })();
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      Array.prototype.forEach.call(el.querySelectorAll('.pronoBarra i'), function(i){ i.style.width = i.getAttribute('data-pct') + '%'; });
+    }); });
+  }
+  disegnaRisultati(null);
   if (TORNEO.vincitore) {
     document.getElementById('pronoForm').style.display = 'none';
     document.getElementById('pronoChiuso').style.display = 'block';
@@ -423,6 +433,9 @@ var TORNEO = {
       if (!r.ok) throw new Error('ko');
       document.getElementById('pronoConferma').style.display = 'none';
       msg.innerHTML = '✅ Pronostico inviato: <b>' + scelto + '</b>! Buona fortuna 🍀';
+      prono[scelto] = (prono[scelto] || 0) + 1;
+      disegnaRisultati(scelto);
+      setTimeout(function(){ document.getElementById('pronoRisultati').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
     }).catch(function(){
       if (timer) clearTimeout(timer);
       btn.disabled = false;
