@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#548235">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Planner Oriolo">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" type="image/png" href="icon-192.png"><text y=%22.9em%22 font-size=%2290%22>🎾</text></svg>">
+<link rel="apple-touch-icon" href="icon-180.png"><text y=%22.9em%22 font-size=%2290%22>🎾</text></svg>">
+<title>Tennis Club Oriolo — Prenotazioni campi</title>
+<style>
+  :root{
+    --green:#548235; --green-dark:#3d6125; --green-deep:#2f4d1c;
+    --bg:#f4f7f0; --card:#ffffff; --ink:#1c2416; --muted:#5a6650;
+    --line:#d7dfd0; --free-bg:#e6f2dc; --free-ink:#3d6125;
+    --btn-blue:#0b57d0;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#161a14; --card:#22281f; --ink:#eef3e8; --muted:#a9b59e;
+      --line:#3a4434; --free-bg:#2c3d24; --free-ink:#b9d6a3;
+      --btn-blue:#7db3f5;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:Verdana, Geneva, Tahoma, sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  a,button{min-height:44px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 10px 28px}
+  header{
+    background:linear-gradient(180deg,var(--green) 0%,var(--green-dark) 100%);
+    color:#fff; margin:0 -10px; padding:16px 14px 14px;
+    padding-top:calc(20px + max(env(safe-area-inset-top,0px), 8px));
+  }
+  header h1{font-size:1.18rem;line-height:1.3;margin:0 0 6px;font-weight:700}
+  .updated{font-size:.82rem;line-height:1.45;margin:0;opacity:.96}
+  .actions{display:flex;gap:8px;margin-top:12px}
+  .actions a{
+    flex:1 1 0; display:flex;align-items:center;justify-content:center;text-align:center;
+    background:#fff;color:var(--btn-blue);font-weight:700;font-size:.92rem;line-height:1.3;
+    text-decoration:underline;text-underline-offset:2px;
+    border-radius:12px;padding:12px 8px;border:2px solid #fff;
+    overflow-wrap:break-word;
+  }
+  .actions a:active{opacity:.85}
+  .meteo{
+    margin:12px 0 0;background:#fff8e1;border:1px solid #e3cf8a;color:#4a3f10;
+    border-radius:12px;padding:10px 12px;font-size:.86rem;line-height:1.5;
+  }
+  @media (prefers-color-scheme: dark){
+    .meteo{background:#3a3418;border-color:#6b5f28;color:#f2e6b0}
+  }
+  .week-scroll{
+    margin-top:14px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+    border:1px solid var(--line);border-radius:14px;background:var(--card);
+  }
+  table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+  thead th{
+    background:var(--green);color:#fff;font-size:.82rem;padding:8px 6px;
+    line-height:1.25;white-space:nowrap;vertical-align:middle;
+  }
+  thead tr.row-days th{
+    background:var(--green-dark);font-size:.88rem;
+    position:sticky;top:0;z-index:4;height:40px;
+    border-right:4px solid var(--green-deep);
+  }
+  thead tr.row-courts th{
+    position:sticky;top:40px;z-index:3;min-width:92px;height:38px;
+    border-top:1px solid rgba(255,255,255,.35);
+  }
+  thead th.th-ora{
+    width:52px;min-width:52px;max-width:52px;position:sticky;left:0;top:0;z-index:6;
+    background:var(--green-dark);text-align:center;padding-left:2px;padding-right:2px;
+  }
+  thead tr.row-days th.th-ora{
+    border-right:1px solid rgba(255,255,255,.35);
+  }
+  thead tr.row-courts th.th-ora{
+    top:40px;background:var(--green);min-width:52px;
+    border-right:1px solid rgba(255,255,255,.35);
+  }
+  td.day-end, thead tr.row-courts th.day-end{
+    border-right:4px solid var(--green-deep);
+  }
+  tbody th{
+    font-size:.76rem;font-weight:600;color:var(--muted);text-align:center;
+    padding:6px 2px;border-top:1px solid var(--line);vertical-align:middle;background:var(--card);
+    position:sticky;left:0;z-index:1;width:52px;min-width:52px;
+  }
+  tbody td{
+    border-top:1px solid var(--line);border-left:1px solid var(--line);
+    padding:6px 5px;font-size:.78rem;line-height:1.35;vertical-align:middle;
+    overflow-wrap:break-word;word-break:break-word;white-space:normal;
+  }
+  td.free{background:var(--free-bg);color:var(--free-ink);text-align:center;font-size:.76rem}
+  td.occ{color:#1c2416;text-align:left}
+  td.occ .t{display:block;font-weight:700;font-size:.74rem;margin-bottom:1px}
+  td.occ .n{display:block}
+  td.c-pubblico{background:#C6EFCE}
+  td.c-matteo{background:#FCE5CD}
+  td.c-gianluca{background:#CFE2F3}
+  td.c-ivo{background:#F4CCCC}
+  td.c-alberto{background:#D9D2E9}
+  td.c-chiuso{background:#BFBFBF;font-weight:700;text-align:center}
+  td.c-nondisp{background:#BFBFBF;color:#333;text-align:center}
+  .legend{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .legend h2{font-size:.92rem;margin:0 0 8px}
+  .legend ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .legend li{display:flex;align-items:center;gap:6px;font-size:.82rem;border:1px solid var(--line);border-radius:999px;padding:5px 10px 5px 6px}
+  .sw{width:18px;height:18px;border-radius:5px;border:1px solid rgba(0,0,0,.25);flex:0 0 auto}
+  .home-help{margin:14px 2px 0;font-size:.84rem;line-height:1.55;color:var(--muted);text-align:center}
+  .src-note{margin:6px 2px 0;font-size:.78rem;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎾 Tennis Club Oriolo — Prenotazioni campi</h1>
+    <p class="updated">Aggiornato: sabato 26 dicembre 2026, ore 11:08 · Fonte: provatennis.altervista.org</p>
+    <div class="actions">
+      <a href="https://provatennis.altervista.org" target="_blank" rel="noopener">🌐 Prenota sul portale</a>
+      <a href="https://wa.me/393926540830?text=Ciao!%20Vorrei%20prenotare%20un%20campo%20da%20tennis." target="_blank" rel="noopener">💬 Scrivici su WhatsApp</a>
+    </div>
+  </header>
+
+  <p class="meteo">☔ Piano B pioggia: in caso di pioggia i campi scoperti (Terra e Sintetico) non sono agibili: riprogramma su WhatsApp o chiedi la palestra Indoor.</p>
+
+  <div class="week-scroll">
+    <table aria-label="Griglia settimanale prenotazioni, tutti i giorni affiancati">
+      <thead>
+        <tr class="row-days" id="headDays"></tr>
+        <tr class="row-courts" id="headCourts"></tr>
+      </thead>
+      <tbody id="gridBody"></tbody>
+    </table>
+  </div>
+
+  <section class="legend" aria-label="Legenda colori">
+    <h2>Legenda</h2>
+    <ul>
+      <li><span class="sw" style="background:#C6EFCE"></span>Pubblico</li>
+      <li><span class="sw" style="background:#FCE5CD"></span>Matteo</li>
+      <li><span class="sw" style="background:#CFE2F3"></span>Gianluca</li>
+      <li><span class="sw" style="background:#F4CCCC"></span>Ivo</li>
+      <li><span class="sw" style="background:#D9D2E9"></span>Alberto</li>
+      <li><span class="sw" style="background:#BFBFBF"></span>Chiuso per festa</li>
+      <li><span class="sw" style="background:#e6f2dc"></span>Libero</li>
+    </ul>
+  </section>
+
+  <p class="home-help">Per salvare sulla Home: condividi ⤴︎ → Aggiungi a schermata Home</p>
+  <p class="src-note">Prova con dati reali da provatennis.altervista.org — per prenotare usa i pulsanti in alto.</p>
+</div>
+
+<script>
+var DATA = {"aggiornato":"sabato 26 dicembre 2026, ore 11:08","days":[{"data":"2026-12-26","giorno":"Sabato","courts":{"Terra":[{"s":"08:00","e":"22:00","t":"CHIUSO PER FESTA","c":"chiuso"}],"Sintetico":[{"s":"08:00","e":"22:00","t":"CHIUSO PER FESTA","c":"chiuso"}],"Indoor":[{"s":"15:00","e":"21:00","t":"Non disponibile","c":"nondisp"}]}},{"data":"2026-12-27","giorno":"Domenica","courts":{"Terra":[{"s":"10:00","e":"13:30","t":"Torneo adulti maschile","c":"pubblico"},{"s":"15:00","e":"16:30","t":"Fabrizio garganti","c":"pubblico"}],"Sintetico":[{"s":"10:00","e":"13:30","t":"Torneo adulti maschile","c":"pubblico"}],"Indoor":[]}},{"data":"2026-12-28","giorno":"Lunedì","courts":{"Terra":[{"s":"11:30","e":"13:00","t":"Eugenio Mariani","c":"pubblico"},{"s":"20:00","e":"21:00","t":"SCUOLA TENNIS (adulti)","c":"matteo"}],"Sintetico":[{"s":"11:30","e":"12:30","t":"MATT - Matteo Fortunato","c":"matteo"},{"s":"12:30","e":"13:30","t":"Matteo - Benedetta","c":"matteo"},{"s":"16:00","e":"17:00","t":"SCUOLA TENNIS (adulti)","c":"matteo"},{"s":"17:00","e":"18:00","t":"SCUOLA TENNIS (6-7-8 anni)","c":"matteo"},{"s":"18:00","e":"19:00","t":"SCUOLA TENNIS (9-10-11 anni)","c":"matteo"},{"s":"19:00","e":"20:00","t":"SCUOLA TENNIS (adulti)","c":"matteo"}],"Indoor":[{"s":"15:00","e":"21:00","t":"Non disponibile","c":"nondisp"}]}},{"data":"2026-12-29","giorno":"Martedì","courts":{"Terra":[{"s":"07:30","e":"12:00","t":"LEZIONE IVO","c":"ivo"},{"s":"20:00","e":"21:00","t":"SCUOLA TENNIS (adulti)","c":"gianluca"}],"Sintetico":[{"s":"11:00","e":"12:00","t":"SANDRA","c":"matteo"},{"s":"12:30","e":"13:30","t":"Matteo - Benedetta","c":"matteo"},{"s":"16:00","e":"17:00","t":"SCUOLA TENNIS (adolescenti)","c":"gianluca"},{"s":"17:00","e":"18:00","t":"SCUOLA TENNIS (6-7-8 anni)","c":"gianluca"},{"s":"18:00","e":"19:00","t":"SCUOLA TENNIS (9-10-11 anni)","c":"gianluca"},{"s":"19:00","e":"20:00","t":"SCUOLA TENNIS (adulti)","c":"gianluca"}],"Indoor":[{"s":"08:00","e":"09:00","t":"DANIELE","c":"alberto"},{"s":"09:00","e":"10:00","t":"DELFINA","c":"alberto"},{"s":"15:00","e":"16:30","t":"SCUOLA TENNIS 9-10-11 ANNI PRE-AGONISTICO","c":"matteo"}]}},{"data":"2026-12-30","giorno":"Mercoledì","courts":{"Terra":[{"s":"08:15","e":"10:27","t":"LEZIONE IVO","c":"ivo"},{"s":"11:00","e":"12:30","t":"SCUOLA TENNIS (adulti)","c":"matteo"},{"s":"12:30","e":"13:30","t":"Matteo - Benedetta","c":"matteo"}],"Sintetico":[{"s":"10:30","e":"12:30","t":"LEZIONE IVO","c":"ivo"},{"s":"17:00","e":"18:00","t":"SCUOLA TENNIS (6-7-8 anni)","c":"matteo"},{"s":"18:00","e":"19:00","t":"SCUOLA TENNIS (9-10-11 anni)","c":"matteo"},{"s":"19:00","e":"20:00","t":"SCUOLA TENNIS (adulti)","c":"matteo"}],"Indoor":[{"s":"15:00","e":"21:00","t":"Non disponibile","c":"nondisp"}]}},{"data":"2026-12-31","giorno":"Giovedì","courts":{"Terra":[{"s":"07:15","e":"09:57","t":"LEZIONE IVO","c":"pubblico"},{"s":"15:00","e":"22:00","t":"CHIUSO PER FESTA","c":"chiuso"}],"Sintetico":[{"s":"10:00","e":"12:00","t":"LEZIONE IVO","c":"pubblico"},{"s":"15:00","e":"22:00","t":"CHIUSO PER FESTA","c":"chiuso"}],"Indoor":[{"s":"15:00","e":"21:00","t":"Non disponibile","c":"nondisp"}]}},{"data":"2027-01-01","giorno":"Venerdì","courts":{"Terra":[{"s":"17:00","e":"18:00","t":"BUCCI","c":"pubblico"},{"s":"18:00","e":"19:00","t":"SCUOLA TENNIS (adulti)","c":"matteo"}],"Sintetico":[{"s":"10:00","e":"11:00","t":"DELFINA","c":"alberto"},{"s":"11:00","e":"12:00","t":"RICCARDO","c":"alberto"},{"s":"15:00","e":"16:00","t":"SCUOLA TENNIS (adulti)","c":"gianluca"},{"s":"16:00","e":"17:00","t":"SCUOLA TENNIS (12-13-14 anni)","c":"gianluca"},{"s":"17:00","e":"18:00","t":"SCUOLA TENNIS (6-7-8 anni)","c":"gianluca"},{"s":"18:00","e":"19:00","t":"SCUOLA TENNIS (9-10-11 anni)","c":"gianluca"},{"s":"19:00","e":"20:00","t":"SCUOLA TENNIS (adulti)","c":"pubblico"}],"Indoor":[{"s":"15:00","e":"21:00","t":"Non disponibile","c":"nondisp"}]}},{"data":"2027-01-02","giorno":"Sabato","courts":{"Terra":[{"s":"07:30","e":"11:00","t":"LEZIONE IVO","c":"ivo"},{"s":"11:00","e":"12:30","t":"SCUOLA TENNIS (adulti femminile)","c":"matteo"},{"s":"12:30","e":"13:30","t":"MARZIA","c":"matteo"}],"Sintetico":[{"s":"09:00","e":"10:00","t":"ANDREA M.","c":"matteo"},{"s":"10:00","e":"11:00","t":"MANUELA","c":"matteo"},{"s":"11:00","e":"12:00","t":"LEZIONE IVO","c":"ivo"}],"Indoor":[{"s":"15:00","e":"21:00","t":"Non disponibile","c":"nondisp"}]}},{"data":"2027-01-03","giorno":"Domenica","courts":{"Terra":[],"Sintetico":[],"Indoor":[]}}]};
+
+var COURTS = ["Terra","Sintetico","Indoor"];
+var SLOTS = [];
+for (var m = 7*60; m < 21*60; m += 30) {
+  var hh = Math.floor(m/60), mm = m%60;
+  SLOTS.push((hh<10?"0":"")+hh+":"+(mm<10?"0":"")+mm);
+}
+function toMin(t){ var p=t.split(":"); return parseInt(p[0],10)*60+parseInt(p[1],10); }
+function esc(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+function bookingAt(list, slotStart, slotEnd){
+  for (var i=0;i<list.length;i++){
+    if (toMin(list[i].s) < slotEnd && toMin(list[i].e) > slotStart) return list[i];
+  }
+  return null;
+}
+function fmtDate(iso){
+  var p = iso.split("-");
+  return p[2]+"/"+p[1]+"/"+p[0];
+}
+// For each day and court, compute cell plan with rowspan merging of
+// consecutive slots sharing the same booking
+function planDay(day){
+  var plans = {};
+  COURTS.forEach(function(court){
+    var list = (day.courts[court] || []);
+    var cells = []; // per slot index: {skip:true} or {booking, span}
+    var i = 0;
+    while (i < SLOTS.length){
+      var sMin = toMin(SLOTS[i]), eMin = sMin + 30;
+      var bk = bookingAt(list, sMin, eMin);
+      if (!bk) { cells[i] = { booking:null, span:1 }; i++; continue; }
+      var span = 1;
+      while (i + span < SLOTS.length) {
+        var ns = toMin(SLOTS[i+span]);
+        if (bookingAt(list, ns, ns+30) === bk) span++; else break;
+      }
+      cells[i] = { booking:bk, span:span };
+      for (var k=1;k<span;k++) cells[i+k] = { skip:true };
+      i += span;
+    }
+    plans[court] = cells;
+  });
+  return plans;
+}
+
+function renderWeek(){
+  var headDays = document.getElementById("headDays");
+  var headCourts = document.getElementById("headCourts");
+  var bodyEl = document.getElementById("gridBody");
+
+  var hd = "<th class='th-ora' scope='col'>Ora</th>";
+  var hc = "<th class='th-ora' scope='col' aria-hidden='true'></th>";
+  DATA.days.forEach(function(day){
+    hd += "<th scope='colgroup' colspan='3'>" + esc(day.giorno) + " " + esc(fmtDate(day.data)) + "</th>";
+    COURTS.forEach(function(court, ci){
+      hc += "<th scope='col'" + (ci === COURTS.length - 1 ? " class='day-end'" : "") + ">" + esc(court) + "</th>";
+    });
+  });
+  headDays.innerHTML = hd;
+  headCourts.innerHTML = hc;
+
+  var allPlans = DATA.days.map(planDay);
+
+  var html = "";
+  SLOTS.forEach(function(slot, si){
+    html += "<tr><th scope='row'>" + esc(slot) + "</th>";
+    DATA.days.forEach(function(day, di){
+      COURTS.forEach(function(court, ci){
+        var cell = allPlans[di][court][si];
+        if (cell.skip) return;
+        var de = ci === COURTS.length - 1 ? " day-end" : "";
+        if (!cell.booking) {
+          html += "<td class='free" + de + "'>Libero</td>";
+        } else {
+          var bk = cell.booking;
+          var spanAttr = cell.span > 1 ? " rowspan='" + cell.span + "'" : "";
+          if (bk.c === "nondisp") {
+            html += "<td class='occ c-nondisp" + de + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>Non disponibile</span></td>";
+          } else if (bk.c === "chiuso") {
+            html += "<td class='occ c-chiuso" + de + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
+          } else {
+            html += "<td class='occ c-" + esc(bk.c) + de + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
+          }
+        }
+      });
+    });
+    html += "</tr>";
+  });
+  bodyEl.innerHTML = html;
+}
+renderWeek();
+</script>
+</body>
+</html>
