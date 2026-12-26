@@ -48,7 +48,7 @@
       <img src="logo-bianco.png" alt="Tennis Club Oriolo">
       <div>
         <h1>📸 La tua cartolina</h1>
-        <p>La cornice del club da mettere sulla tua foto</p>
+        <p>La grafica del club da mettere sulla tua foto</p>
       </div>
     </div>
   </header>
@@ -75,7 +75,7 @@
     <div class="chip" data-v="3">3 h</div>
   </div>
 
-  <h2>Colore della cornice</h2>
+  <h2>Colore dei dettagli</h2>
   <div class="swatches" id="colori">
     <div class="sw on" data-v="blu" style="background:#010159" title="Blu club"></div>
     <div class="sw" data-v="rosso" style="background:#b30d24" title="Rosso"></div>
@@ -86,17 +86,17 @@
   </div>
 
   <div class="anteprima"><canvas id="cv" width="1080" height="1920"></canvas></div>
-  <p class="nota">Lo sfondo a quadretti significa <b>trasparente</b>: il PNG che scarichi non ha nessuna foto dentro — c'è solo la cornice del club, pronta da mettere sopra la tua.</p>
+  <p class="nota">Lo sfondo a quadretti significa <b>trasparente</b>: il PNG che scarichi non ha nessuna foto dentro — ci sono solo le scritte del club, pronte da mettere sopra la tua.</p>
 
   <div class="azioni">
     <button id="scarica" type="button">⬇️ Scarica il PNG</button>
     <button id="condividi" type="button">📲 Condividi</button>
   </div>
   <div id="risultato" style="display:none;margin-top:18px;text-align:center">
-    <img id="imgRisultato" alt="La tua cornice PNG trasparente" style="width:min(290px,82%);border-radius:14px;background:conic-gradient(#d8d8e6 25%,#f5f5fa 0 50%,#d8d8e6 0 75%,#f5f5fa 0) 0 0/22px 22px;box-shadow:0 10px 26px rgba(1,1,89,.25)">
+    <img id="imgRisultato" alt="La tua cartolina PNG trasparente" style="width:min(290px,82%);border-radius:14px;background:conic-gradient(#d8d8e6 25%,#f5f5fa 0 50%,#d8d8e6 0 75%,#f5f5fa 0) 0 0/22px 22px;box-shadow:0 10px 26px rgba(1,1,89,.25)">
     <p class="nota">👆 <b>Tieni premuta l'immagine</b> e tocca <b>«Salva in Foto»</b>.<br>Poi nelle storie mettila sopra la tua foto, allargandola a tutto schermo 📲</p>
   </div>
-  <p class="nota">📲 <b>Come si usa nelle storie:</b> fai la tua foto in campo → scarica questa cornice → apri la storia con la tua foto e aggiungi la cornice come foto sopra, allargandola a tutto schermo. Fatto! 🎾</p>
+  <p class="nota">📲 <b>Come si usa nelle storie:</b> fai la tua foto in campo → scarica questa cornice → apri la storia con la tua foto e aggiungi la cartolina come foto sopra, allargandola a tutto schermo. Fatto! 🎾</p>
 </div>
 
 <script>
@@ -107,12 +107,12 @@
   var campo = 'Terra';
   var ore = '1,5';
   var TEMI = {
-    blu:   { banda: 'rgba(1,1,89,.88)',    cornice: 'rgba(1,1,89,.55)',    accento: '#f2b705' },
-    rosso: { banda: 'rgba(150,8,32,.88)', cornice: 'rgba(150,8,32,.55)', accento: '#ffd94d' },
-    verde: { banda: 'rgba(20,100,46,.88)',cornice: 'rgba(20,100,46,.55)', accento: '#ffe066' },
-    nero:  { banda: 'rgba(16,16,24,.88)', cornice: 'rgba(16,16,24,.55)', accento: '#f2b705' },
-    oro:   { banda: 'rgba(140,104,0,.90)',corrice: 'rgba(140,104,0,.55)', accento: '#ffffff' },
-    viola: { banda: 'rgba(74,32,120,.88)',cornice: 'rgba(74,32,120,.55)', accento: '#ffd94d' }
+    blu:   { accento: '#7ea2ff' },
+    rosso: { accento: '#ff7b7b' },
+    verde: { accento: '#8fe388' },
+    nero:  { accento: '#ffffff' },
+    oro:   { accento: '#f2b705' },
+    viola: { accento: '#cfa6ff' }
   };
   var tema = TEMI.blu;
   var logo = new Image();
@@ -137,37 +137,57 @@
     var n = new Date();
     var nome = (document.getElementById('nome').value || '').trim() || 'Il tuo nome';
     ctx.clearRect(0, 0, W, H);
-    // cornice: doppia linea (scura fuori, bianca dentro) leggibile su ogni foto
-    ctx.lineWidth = 26; ctx.strokeStyle = tema.cornice;
-    rr(34, 34, W - 68, H - 68, 54); ctx.stroke();
-    ctx.lineWidth = 10; ctx.strokeStyle = '#ffffff';
-    rr(34, 34, W - 68, H - 68, 54); ctx.stroke();
-    // logo in alto al centro
-    ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,.5)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 3;
+    ctx.textAlign = 'left';
+    // logo piccolo in alto a sinistra
     if (logo.complete && logo.naturalWidth) {
-      var lh = 170, lw = lh * logo.naturalWidth / logo.naturalHeight;
-      ctx.drawImage(logo, (W - lw) / 2, 64, lw, lh);
+      var lh = 104, lw = lh * logo.naturalWidth / logo.naturalHeight;
+      ctx.drawImage(logo, 60, 56, lw, lh);
     }
-    // fascia bassa semitrasparente con le scritte
-    ctx.fillStyle = tema.banda;
-    rr(58, H - 468, W - 116, 356, 44); ctx.fill();
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.5)';
-    rr(58, H - 468, W - 116, 356, 44); ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '118px "Bebas Neue", "Nunito", sans-serif';
-    ctx.fillText('HO GIOCATO QUI! 🎾', W / 2, H - 318);
+    var x = 64;
+    var yBase = H - 336;
+    // etichetta attività
+    try { ctx.letterSpacing = '5px'; } catch(e) {}
     ctx.fillStyle = tema.accento;
-    ctx.font = '900 74px "Nunito", sans-serif';
+    ctx.font = '800 36px "Nunito", sans-serif';
+    ctx.fillText('PARTITA DI TENNIS', x, yBase);
+    try { ctx.letterSpacing = '0px'; } catch(e) {}
+    // nome
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 72px "Nunito", sans-serif';
     var nomeTxt = nome;
-    while (ctx.measureText(nomeTxt).width > W - 190 && nomeTxt.length > 3) nomeTxt = nomeTxt.slice(0, -1);
-    ctx.fillText(nomeTxt, W / 2, H - 218);
-    ctx.fillStyle = 'rgba(255,255,255,.94)';
-    ctx.font = '700 42px "Nunito", sans-serif';
-    var dataTxt = giorni[n.getDay()] + ' ' + n.getDate() + ' ' + mesi[n.getMonth()] + ' ' + n.getFullYear();
-    ctx.fillText('⏱ ' + ore + ' h di gioco · Campo ' + campo, W / 2, H - 152);
-    ctx.fillStyle = 'rgba(255,255,255,.72)';
-    ctx.font = '700 34px "Nunito", sans-serif';
-    ctx.fillText('Tennis Club Oriolo · ' + dataTxt, W / 2, H - 108);
+    while (ctx.measureText(nomeTxt).width > W - 128 && nomeTxt.length > 3) nomeTxt = nomeTxt.slice(0, -1);
+    ctx.fillText(nomeTxt, x, yBase + 84);
+    // linea accento
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.fillStyle = tema.accento;
+    ctx.fillRect(x + 2, yBase + 116, 120, 7);
+    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 3;
+    // statistiche stile Strava: etichetta piccola sopra, valore sotto
+    var cols = [
+      { l: 'TEMPO', v: ore + ' h' },
+      { l: 'CAMPO', v: campo },
+      { l: 'DATA', v: n.getDate() + ' ' + mesi[n.getMonth()].slice(0, 3) }
+    ];
+    var cx = x;
+    cols.forEach(function(c){
+      ctx.fillStyle = 'rgba(255,255,255,.78)';
+      ctx.font = '800 27px "Nunito", sans-serif';
+      var wl = ctx.measureText(c.l).width;
+      ctx.fillText(c.l, cx, yBase + 178);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 47px "Nunito", sans-serif';
+      var wv = ctx.measureText(c.v).width;
+      ctx.fillText(c.v, cx, yBase + 230);
+      cx += Math.max(wl, wv) + 62;
+    });
+    // club e data completa in piccolo
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.font = '700 32px "Nunito", sans-serif';
+    ctx.fillText('Tennis Club Oriolo · ' + giorni[n.getDay()] + ' ' + n.getDate() + ' ' + mesi[n.getMonth()] + ' ' + n.getFullYear(), x, yBase + 292);
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
   }
 
   document.getElementById('nome').addEventListener('input', disegna);
@@ -192,7 +212,7 @@
   document.getElementById('scarica').addEventListener('click', function(){
     var url = cv.toDataURL('image/png');
     var a = document.createElement('a');
-    a.download = 'cornice-tennis-club-oriolo.png';
+    a.download = 'cartolina-tennis-club-oriolo.png';
     a.href = url;
     a.click();
     // Su iPhone il download diretto non parte: mostro l'immagine da salvare con la pressione lunga
@@ -204,7 +224,7 @@
   document.getElementById('condividi').addEventListener('click', function(){
     if (!cv.toBlob) return;
     cv.toBlob(function(blob){
-      var file = new File([blob], 'cornice-tennis-club-oriolo.png', { type: 'image/png' });
+      var file = new File([blob], 'cartolina-tennis-club-oriolo.png', { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         navigator.share({ files: [file], title: 'La mia partita al Tennis Club Oriolo' }).catch(function(){});
       } else if (navigator.share) {
