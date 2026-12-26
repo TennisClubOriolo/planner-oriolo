@@ -288,6 +288,7 @@
   });
   document.querySelectorAll('.swatches').forEach(function(box){
     var v = box.getAttribute('data-var');
+    if (!v) return;
     PALETTE.forEach(function(c){
       var d = document.createElement('div');
       d.className = 'sw' + (colori[v] === c ? ' on' : '');
@@ -302,8 +303,6 @@
       colori[v] = t.getAttribute('data-c');
       disegna();
     });
-  });
-    c.classList.add('on'); tema = TEMI[c.getAttribute('data-v')] || TEMI.blu; disegna();
   });
   document.getElementById('campi').addEventListener('click', function(e){
     var c = e.target.closest('.chip'); if (!c) return;
