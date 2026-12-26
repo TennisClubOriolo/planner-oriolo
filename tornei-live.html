@@ -11,14 +11,16 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <style>
   *{box-sizing:border-box}
-  body{margin:0;font-family:'Nunito',Verdana,sans-serif;background:#f3f3f9;color:#17172b}
+  body{margin:0;font-family:'Nunito',Verdana,sans-serif;background:#edf0f8;color:#17172b}
   .wrap{max-width:560px;margin:0 auto;padding:0 14px 34px}
-  header{background:linear-gradient(180deg,#2a2a8c,#010159);color:#fff;margin:0 -14px;padding:20px 16px 16px;text-align:center}
-  header h1{margin:0;font-size:23px}
-  header p{margin:6px 0 0;font-size:14px;color:#dcdcff;line-height:1.45}
-  a.back{display:inline-block;margin:14px 0 4px;color:#010159;font-size:14px;text-decoration:none;font-weight:bold}
+  header{background:linear-gradient(120deg,#010159 0%,#0a0a72 60%,#123a8f 100%);color:#fff;margin:10px 0 0;padding:18px 16px 16px;border-radius:22px;box-shadow:0 10px 30px rgba(1,1,89,.25);text-align:left}
+  .hwrap{display:flex;align-items:center;gap:14px}
+  .hwrap img{height:54px;width:auto;flex:0 0 auto}
+  header h1{margin:0;font-size:27px;line-height:1.1}
+  header p{margin:6px 0 0;font-size:14px;color:rgba(255,255,255,.85);line-height:1.45}
+  a.back{display:inline-block;margin:14px 0 10px;color:#010159;background:#fff;border:1.5px solid #010159;border-radius:99px;padding:9px 16px;font-size:14px;text-decoration:none;font-weight:bold;box-shadow:0 2px 8px rgba(1,1,89,.08)}
   h2{font-size:17px;margin:24px 0 10px;color:#010159}
-  .card{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(1,1,89,.08)}
+  .card{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(1,1,89,.09)}
   .card.a{border-top:6px solid #e6112f}
   .card.b{border-top:6px solid #010159}
   .card h3{margin:0 0 10px;font-size:15px;color:#010159}
@@ -40,7 +42,7 @@
   .vincitore{background:linear-gradient(180deg,#ffe082,#f2b705);border-radius:16px;padding:18px 16px;text-align:center;
     font-size:19px;font-weight:bold;color:#4a3200;margin-bottom:12px;line-height:1.4}
   .fase{text-align:center;font-size:13px;color:#55556e;margin:2px 0 10px}
-  #pronoBox{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(1,1,89,.08);border-top:6px solid #6a1b9a}
+  #pronoBox{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(1,1,89,.09);border-top:6px solid #6a1b9a}
   #pronoBox h3{margin:0 0 6px;font-size:15px;color:#010159}
   #pronoScelte{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
   .pronoChip{flex:1 1 45%;padding:11px 8px;border:2px solid #010159;border-radius:12px;background:#fff;color:#010159;font-size:13.5px;font-weight:bold;font-family:inherit;cursor:pointer}
@@ -54,7 +56,7 @@
   .pronoBarra{flex:1;background:#eeeef5;border-radius:99px;height:12px;overflow:hidden}
   .pronoBarra i{display:block;height:100%;background:#6a1b9a;border-radius:99px}
   .pronoRiga b{flex:0 0 34px;text-align:right}
-  #ruotaBox{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(1,1,89,.08);border-top:6px solid #f2b705}
+  #ruotaBox{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(1,1,89,.09);border-top:6px solid #f2b705}
   #ruotaBox h3{margin:0 0 4px;font-size:15px;color:#010159}
   #ruotaWrap{position:relative;width:220px;height:220px;margin:14px auto 4px}
   #puntatore{position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:24px;color:#e6112f;z-index:3;text-shadow:0 1px 2px rgba(0,0,0,.25)}
@@ -85,8 +87,13 @@ h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-
 <body>
 <div class="wrap">
   <header>
-    <h1>🏆 Torneo adulti maschile — LIVE</h1>
-    <p>Domenica 27 dicembre 2026 · 10:00–13:30<br>Due gironi da 3 · set secco ai 4 game · poi semifinali e finale</p>
+    <div class="hwrap">
+      <img src="logo-bianco.png" alt="Tennis Club Oriolo">
+      <div>
+        <h1>🏆 Torneo adulti maschile — LIVE</h1>
+        <p>Domenica 27 dicembre 2026 · 10:00–13:30<br>Due gironi da 3 · set secco ai 4 game · poi semifinali e finale</p>
+      </div>
+    </div>
   </header>
 
   <a class="back" href="index.html">← Torna al planner</a>
