@@ -19,7 +19,7 @@
 <style>
   :root{
     --green:#2a2a8c; --green-dark:#010159; --green-deep:#01013d;
-    --bg:#f3f3f9; --card:#ffffff; --ink:#17172b; --muted:#55556e;
+    --bg:#edf0f8; --card:#ffffff; --ink:#17172b; --muted:#55556e;
     --line:#d5d5e4; --free-bg:#fff5b8; --free-ink:#6e6210;
     --btn-blue:#e6112f;
   }
@@ -40,24 +40,30 @@
   a,button{min-height:44px}
   .wrap{max-width:760px;margin:0 auto;padding:0 10px 28px}
   header{
-    background:linear-gradient(180deg,var(--green) 0%,var(--green-dark) 100%);
-    color:#fff; margin:0 -10px; padding:16px 14px 14px;
-    padding-top:calc(20px + max(env(safe-area-inset-top,0px), 8px));
+    background:linear-gradient(120deg,#010159 0%,#0a0a72 60%,#123a8f 100%);
+    color:#fff; margin:10px 0 0; padding:18px 16px 16px;border-radius:22px;
+    box-shadow:0 10px 30px rgba(1,1,89,.25);
+    padding-top:calc(18px + max(env(safe-area-inset-top,0px), 8px));
   }
-  header h1{font-size:1.18rem;line-height:1.3;margin:0 0 6px;font-weight:700}
-  .updated{font-size:.82rem;line-height:1.45;margin:0;opacity:.96}
+  .hwrap{display:flex;align-items:center;gap:14px}
+  .hwrap img{height:58px;width:auto;flex:0 0 auto}
+  .subtitle{font-size:.94rem;line-height:1.35;margin:0;opacity:.88}
+  header h1{font-size:2.05rem;line-height:1.05;margin:0 0 3px}
+  .updated{font-size:.82rem;line-height:1.45;margin:10px 0 0;opacity:.85}
   .actions{display:flex;gap:8px;margin-top:12px}
   .actions a{
     flex:1 1 0; display:flex;align-items:center;justify-content:center;text-align:center;
-    background:#fff;color:var(--btn-blue);font-weight:700;font-size:.92rem;line-height:1.3;
-    text-decoration:underline;text-underline-offset:2px;
-    border-radius:12px;padding:12px 8px;border:2px solid #fff;
+    background:rgba(255,255,255,.13);color:#fff;font-weight:700;font-size:.9rem;line-height:1.3;
+    text-decoration:none;
+    border-radius:99px;padding:11px 8px;border:1px solid rgba(255,255,255,.38);
     overflow-wrap:break-word;
   }
+  .actions a.btn-main{background:#e6112f;border-color:#e6112f}
+  .actions a.btn-wa{background:#1faa55;border-color:#1faa55}
   .actions a:active{opacity:.85}
   .wx{font-size:15px;white-space:nowrap}
-  .nextfree{background:#fff5b8;color:#6e6210;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0 0;line-height:1.45}
-  .eventbanner{background:#fdf3d8;color:#6b5510;border:2px solid #e8c766;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0 0;line-height:1.45}
+  .nextfree{background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font-size:14.5px;margin:12px 0 0;line-height:1.45;box-shadow:0 2px 10px rgba(1,1,89,.08);border-left:5px solid #f2b705}
+  .eventbanner{background:#fdf6dd;color:#6b5510;border:1.5px solid #e8c766;border-radius:14px;padding:12px 14px;font-size:14.5px;margin:10px 0 0;line-height:1.45;box-shadow:0 2px 10px rgba(1,1,89,.08)}
   .meteo{
     margin:12px 0 0;background:#fff8e1;border:1px solid #e3cf8a;color:#4a3f10;
     border-radius:12px;padding:10px 12px;font-size:.86rem;line-height:1.5;
@@ -67,7 +73,8 @@
   }
   .week-scroll{
     margin-top:14px;overflow-x:auto;-webkit-overflow-scrolling:touch;
-    border:1px solid var(--line);border-radius:14px;background:var(--card);
+    border:1px solid var(--line);border-radius:18px;background:var(--card);
+    box-shadow:0 4px 18px rgba(1,1,89,.10);
   }
   table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
   thead th{
@@ -75,7 +82,7 @@
     line-height:1.25;white-space:nowrap;vertical-align:middle;
   }
   thead tr.row-days th{
-    background:var(--green-dark);font-size:.88rem;
+    background:linear-gradient(180deg,#0a0a72,#010159);font-size:.88rem;
     position:sticky;top:0;z-index:4;height:40px;
     border-right:4px solid var(--green-deep);
   }
@@ -108,15 +115,15 @@
     overflow-wrap:break-word;word-break:break-word;white-space:normal;
   }
   td.free{background:var(--free-bg);color:var(--free-ink);text-align:center;font-size:.76rem}
-  td.occ{color:#1c2416;text-align:left}
+  td.occ{color:#fff;text-align:left}
   td.occ .t{display:block;font-weight:700;font-size:.74rem;margin-bottom:1px}
   td.occ .n{display:block}
-  td.c-pubblico{background:#C6EFCE}
-  td.c-matteo{background:#FCE5CD}
-  td.c-gianluca{background:#CFE2F3}
-  td.c-ivo{background:#F4CCCC}
-  td.c-alberto{background:#D9D2E9}
-  td.c-chiuso{background:#BFBFBF;font-weight:700;text-align:center}
+  td.c-pubblico{background:#43a047}
+  td.c-matteo{background:#ef8f00}
+  td.c-gianluca{background:#4fc3f7;color:#013a5c}
+  td.c-ivo{background:#e53935}
+  td.c-alberto{background:#9575cd}
+  td.c-chiuso{background:#8d8d8d;color:#fff;font-weight:700;text-align:center}
   td.c-chiuso,td.torneo{position:relative;overflow:hidden}
   td.festa-natale{background:#7a1f1f;color:#fff}
   td.festa-natale::before{content:"";position:absolute;left:6px;top:-16px;width:4px;height:4px;border-radius:50%;background:transparent;opacity:.95;box-shadow:12px 8px #fff,48px 22px #fff,84px 4px #fff,120px 26px #fff,156px 10px #fff,30px 42px #fff,66px 54px #fff,102px 46px #fff,138px 60px #fff,174px 40px #fff;animation:neve-cade 3.4s linear infinite}
@@ -137,8 +144,8 @@
   @media (prefers-reduced-motion: reduce){
     td.festa-natale::before,td.festa-natale::after,td.festa-capodanno::before,td.festa-capodanno::after,td.festa-generica::after,td.torneo::after{animation:none}
   }
-  td.c-nondisp{background:#BFBFBF;color:#333;text-align:center}
-  .legend{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  td.c-nondisp{background:repeating-linear-gradient(45deg,#dfe3e6,#dfe3e6 6px,#ccd4da 6px,#ccd4da 12px);color:#546e7a;text-align:center}
+  .legend{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 2px 10px rgba(1,1,89,.07)}
   .legend h2{font-size:.92rem;margin:0 0 8px}
   .legend ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
   .legend li{display:flex;align-items:center;gap:6px;font-size:.82rem;border:1px solid var(--line);border-radius:999px;padding:5px 10px 5px 6px}
@@ -164,11 +171,17 @@ h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-
 <body>
 <div class="wrap">
   <header>
-    <h1>🎾 Tennis Club Oriolo — Prenotazioni campi</h1>
+    <div class="hwrap">
+      <img src="logo-bianco.png" alt="Tennis Club Oriolo">
+      <div>
+        <h1>Planner Oriolo</h1>
+        <p class="subtitle">Tennis Club Oriolo · Prenotazioni campi in tempo reale</p>
+      </div>
+    </div>
     <p class="updated">Aggiornato: sabato 26 dicembre 2026, ore 13:36 · Fonte: provatennis.altervista.org</p>
     <div class="actions">
-      <a href="https://provatennis.altervista.org" target="_blank" rel="noopener">🌐 Prenota sul portale</a>
-      <a href="https://wa.me/393926540830?text=Ciao!%20Vorrei%20prenotare%20un%20campo%20da%20tennis." target="_blank" rel="noopener">💬 Scrivici su WhatsApp</a>
+      <a class="btn-main" href="https://provatennis.altervista.org" target="_blank" rel="noopener">🌐 Prenota sul portale</a>
+      <a class="btn-wa" href="https://wa.me/393926540830?text=Ciao!%20Vorrei%20prenotare%20un%20campo%20da%20tennis." target="_blank" rel="noopener">💬 Scrivici su WhatsApp</a>
     </div>
     <div class="actions">
       <a href="cerco-compagno.html?tipo=singolo">🤝 Cerco compagno · Singolo</a>
@@ -234,12 +247,12 @@ h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-
   <section class="legend" aria-label="Legenda colori">
     <h2>Legenda</h2>
     <ul>
-      <li><span class="sw" style="background:#C6EFCE"></span>Pubblico</li>
-      <li><span class="sw" style="background:#FCE5CD"></span>Matteo</li>
-      <li><span class="sw" style="background:#CFE2F3"></span>Gianluca</li>
-      <li><span class="sw" style="background:#F4CCCC"></span>Ivo</li>
-      <li><span class="sw" style="background:#D9D2E9"></span>Alberto</li>
-      <li><span class="sw" style="background:#BFBFBF"></span>Chiuso per festa</li>
+      <li><span class="sw" style="background:#43a047"></span>Pubblico</li>
+      <li><span class="sw" style="background:#ef8f00"></span>Matteo</li>
+      <li><span class="sw" style="background:#4fc3f7"></span>Gianluca</li>
+      <li><span class="sw" style="background:#e53935"></span>Ivo</li>
+      <li><span class="sw" style="background:#9575cd"></span>Alberto</li>
+      <li><span class="sw" style="background:#8d8d8d"></span>Chiuso per festa</li>
       <li><span class="sw" style="background:#fff5b8"></span>Libero</li>
     </ul>
   </section>
