@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat del giorno — Tennis Club Oriolo</title>
+<meta name="theme-color" content="#010159">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Nunito',Verdana,sans-serif;background:#edf0f8;color:#17172b}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px 34px}
+  header{background:linear-gradient(120deg,#010159 0%,#0a0a72 60%,#123a8f 100%);color:#fff;margin:10px 0 0;padding:18px 16px 16px;border-radius:22px;box-shadow:0 10px 30px rgba(1,1,89,.25);text-align:left}
+  .hwrap{display:flex;align-items:center;gap:14px}
+  .hwrap img{height:54px;width:auto;flex:0 0 auto}
+  header h1{margin:0;font-size:27px;line-height:1.1}
+  header p{margin:6px 0 0;font-size:14px;color:rgba(255,255,255,.85);line-height:1.45}
+  a.back{display:inline-block;margin:14px 0 10px;color:#010159;background:#fff;border:1.5px solid #010159;border-radius:99px;padding:9px 16px;font-size:14px;text-decoration:none;font-weight:bold;box-shadow:0 2px 8px rgba(1,1,89,.08)}
+  h2{font-size:16px;margin:22px 0 10px;color:#010159}
+  .intro{font-size:14px;color:#33334d;line-height:1.5;margin:4px 0 6px}
+  .msg{background:#fff;border-radius:16px;padding:11px 14px;margin-bottom:10px;box-shadow:0 4px 14px rgba(1,1,89,.09)}
+  .msg .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .msg .nome{font-weight:800;color:#010159;font-size:15px}
+  .msg .ora{font-size:12px;color:#8888a0;white-space:nowrap}
+  .msg .testo{font-size:15px;line-height:1.45;margin-top:3px;overflow-wrap:break-word}
+  .vuoto{background:#fff;border:2px dashed #c9c9dd;border-radius:16px;padding:18px 16px;text-align:center;font-size:15px;color:#55556e;line-height:1.5}
+  input,textarea{width:100%;box-sizing:border-box;padding:13px;border:2px solid #d5d5e4;border-radius:14px;font-size:16px;font-family:inherit;background:#fff;margin-bottom:10px}
+  textarea{resize:vertical}
+  .privacy{font-size:13px;color:#55556e;margin-top:14px;line-height:1.45}
+  button.send{width:100%;margin-top:18px;padding:16px;border:0;border-radius:99px;background:#e6112f;color:#fff;font-size:18px;font-weight:bold;font-family:inherit;cursor:pointer}
+  button.send:disabled{opacity:.6}
+  .err{display:none;background:#fdecec;border:2px solid #e6112f;color:#7a1f1f;border-radius:14px;padding:12px 14px;font-size:14px;margin-top:14px;line-height:1.45}
+  .ok{display:none;background:#eaf7ea;border:2px solid #2e7d32;color:#1b4d1e;border-radius:14px;padding:16px;font-size:16px;margin-top:18px;text-align:center;line-height:1.5}
+  h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-weight:400}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hwrap">
+      <img src="logo-bianco.png" alt="Tennis Club Oriolo">
+      <div>
+        <h1>💬 Chat del giorno</h1>
+        <p id="oggi">La bacheca dei giocatori del club</p>
+      </div>
+    </div>
+  </header>
+
+  <a class="back" href="index.html">← Torna al planner</a>
+
+  <p class="intro">Scrivi un messaggio per gli altri giocatori: cerchi qualcuno per giocare, saluti, dritte sui campi… Ogni giorno la chat riparte da zero! I messaggi li legge prima la segreteria e poi compaiono qui, <b>con il tuo nome</b> (niente anonimi 😉).</p>
+
+  <div id="lista"></div>
+
+  <form id="f" novalidate>
+    <h2>Il tuo nome</h2>
+    <input type="text" id="nome" placeholder="Nome e cognome" autocomplete="name" maxlength="60">
+    <h2>Il tuo messaggio</h2>
+    <textarea id="testo" rows="3" maxlength="300" placeholder="Es. Chi gioca oggi pomeriggio? Cerco un quarto per un doppio 🎾"></textarea>
+    <p class="privacy">🔒 Il messaggio viene letto dalla segreteria e poi pubblicato qui con il tuo nome. Per favore niente numeri di telefono nei messaggi.</p>
+    <div class="err" id="err"></div>
+    <button type="submit" class="send" id="send">Invia il messaggio 💬</button>
+    <div class="ok" id="ok">✅ <b>Messaggio inviato!</b><br>Lo vedrai qui appena la segreteria lo pubblica.</div>
+  </form>
+</div>
+
+<script>
+var MESSAGGI = [];
+</script>
+<script>
+(function(){
+  var giorni = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+  var mesi = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  var n = new Date();
+  var oggiEl = document.getElementById('oggi');
+  if (oggiEl) oggiEl.textContent = 'Oggi: ' + giorni[n.getDay()] + ' ' + n.getDate() + ' ' + mesi[n.getMonth()] + ' ' + n.getFullYear();
+  var iso = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+  var lista = document.getElementById('lista');
+  var diOggi = (MESSAGGI || []).filter(function(m){ return m.data === iso; });
+  if (!diOggi.length) {
+    var v = document.createElement('div');
+    v.className = 'vuoto';
+    v.textContent = 'Ancora nessun messaggio oggi… scrivi tu il primo! 👋';
+    lista.appendChild(v);
+  } else {
+    diOggi.forEach(function(m){
+      var box = document.createElement('div'); box.className = 'msg';
+      var top = document.createElement('div'); top.className = 'top';
+      var nm = document.createElement('span'); nm.className = 'nome'; nm.textContent = m.nome;
+      var ora = document.createElement('span'); ora.className = 'ora'; ora.textContent = m.ora || '';
+      top.appendChild(nm); top.appendChild(ora);
+      var tx = document.createElement('div'); tx.className = 'testo'; tx.textContent = m.testo;
+      box.appendChild(top); box.appendChild(tx);
+      lista.appendChild(box);
+    });
+  }
+
+  var form = document.getElementById('f');
+  var err = document.getElementById('err');
+  function fail(msg){ err.textContent = msg; err.style.display = 'block'; }
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    err.style.display = 'none';
+    document.getElementById('ok').style.display = 'none';
+    var nome = document.getElementById('nome').value.trim();
+    var testo = document.getElementById('testo').value.trim();
+    if (nome.length < 2) return fail('Scrivi il tuo nome: i messaggi anonimi non vengono pubblicati 😊');
+    if (testo.length < 2) return fail('Scrivi il messaggio prima di inviare 💬');
+    if (/\d{6,}/.test(testo.replace(/[\s.]/g, ''))) return fail('Nei messaggi non si possono mettere numeri di telefono, grazie! 📵');
+    var btn = document.getElementById('send');
+    btn.disabled = true; btn.textContent = 'Invio in corso…';
+    fetch('https://formsubmit.co/ajax/desiree.calzolaio03@gmail.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: '💬 Chat del giorno: ' + nome,
+        _template: 'table',
+        Nome: nome,
+        Messaggio: testo
+      })
+    }).then(function(r){ return r.json(); }).then(function(j){
+      if (j.success === 'true' || j.success === true) {
+        document.getElementById('ok').style.display = 'block';
+        document.getElementById('testo').value = '';
+        btn.textContent = 'Invia il messaggio 💬'; btn.disabled = false;
+      } else {
+        btn.textContent = 'Invia il messaggio 💬'; btn.disabled = false;
+        fail('Invio non riuscito: riprova tra un attimo 🙏');
+      }
+    }).catch(function(){
+      btn.textContent = 'Invia il messaggio 💬'; btn.disabled = false;
+      fail('Invio non riuscito: controlla la connessione e riprova 🙏');
+    });
+  });
+
+  setTimeout(function(){ location.reload(); }, 60000);
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+})();
+</script>
+</body>
+</html>
