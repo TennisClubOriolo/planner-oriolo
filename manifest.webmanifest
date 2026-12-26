@@ -3,8 +3,8 @@
   "short_name": "Planner Oriolo",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#548235",
-  "theme_color": "#548235",
+  "background_color": "#010159",
+  "theme_color": "#010159",
   "icons": [
     {
       "src": "icon-192.png",
