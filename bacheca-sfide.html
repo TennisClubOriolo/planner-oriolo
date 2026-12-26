@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bacheca delle sfide — Tennis Club Oriolo</title>
+<meta name="theme-color" content="#010159">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Verdana,Geneva,sans-serif;background:#f3f3f9;color:#17172b}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px 34px}
+  header{background:linear-gradient(180deg,#2a2a8c,#010159);color:#fff;margin:0 -14px;padding:20px 16px 16px;text-align:center}
+  header h1{margin:0;font-size:24px}
+  header p{margin:6px 0 0;font-size:14px;color:#dcdcff}
+  a.back{display:inline-block;margin:14px 0 4px;color:#010159;font-size:14px;text-decoration:none;font-weight:bold}
+  h2{font-size:16px;margin:22px 0 10px;color:#010159}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{flex:1 1 30%;padding:14px 6px;border:2px solid #d5d5e4;border-radius:14px;background:#fff;
+    font-size:15px;text-align:center;cursor:pointer;user-select:none;line-height:1.3}
+  .chip small{display:block;font-size:12px;color:#55556e;margin-top:2px}
+  .chip.on{border-color:#010159;background:#010159;color:#fff}
+  .chip.on small{color:#dcdcff}
+  input[type=text],input[type=tel]{width:100%;padding:14px;border:2px solid #d5d5e4;border-radius:14px;
+    font-size:16px;font-family:inherit;background:#fff;margin-bottom:10px}
+  input:focus{outline:none;border-color:#010159}
+  .privacy{font-size:13px;color:#55556e;margin-top:14px;line-height:1.45}
+  button.send{width:100%;margin-top:18px;padding:16px;border:0;border-radius:16px;background:#e6112f;color:#fff;
+    font-size:18px;font-weight:bold;font-family:inherit;cursor:pointer}
+  button.send:active{opacity:.85}
+  button.send[disabled]{opacity:.5}
+  .err{display:none;background:#fdecec;border:2px solid #e6112f;color:#7a1f1f;border-radius:14px;
+    padding:12px 14px;font-size:14px;margin-top:14px;line-height:1.45}
+  .ok{display:none;background:#eaf7ea;border:2px solid #2e7d32;color:#1b4d1e;border-radius:14px;
+    padding:16px;font-size:16px;margin-top:18px;text-align:center;line-height:1.5}
+  .sfida{background:#fff;border:2px solid #e3c766;border-radius:16px;padding:14px 16px;margin-bottom:12px;
+    box-shadow:0 1px 4px rgba(1,1,89,.08)}
+  .sfida .nome{font-size:17px;font-weight:bold;color:#010159}
+  .sfida .dettagli{font-size:14px;color:#33334d;margin:6px 0 10px;line-height:1.5}
+  .sfida button.accetta{width:100%;padding:12px;border:0;border-radius:12px;background:#2e7d32;color:#fff;
+    font-size:16px;font-weight:bold;font-family:inherit;cursor:pointer}
+  .sfida button.accetta:active{opacity:.85}
+  .vuoto{background:#fff;border:2px dashed #c9c9dd;border-radius:16px;padding:16px;text-align:center;
+    font-size:15px;color:#55556e;line-height:1.5}
+  #accettaBox{display:none;background:#eef6ee;border:2px solid #2e7d32;border-radius:16px;padding:14px 16px;margin:6px 0 4px}
+  #accettaBox .titolo{font-size:15px;font-weight:bold;color:#1b4d1e;margin-bottom:10px;line-height:1.4}
+  hr.sep{border:0;border-top:2px solid #e0e0ee;margin:30px 0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🏆 Bacheca delle sfide</h1>
+    <p>Tennis Club Oriolo — lancia una sfida o accettane una!</p>
+  </header>
+
+  <a class="back" href="index.html">← Torna al planner</a>
+
+  <h2>⚔️ Le sfide aperte</h2>
+  <div id="sfide"></div>
+
+  <div id="accettaBox">
+    <div class="titolo" id="accettaTitolo"></div>
+    <input type="text" id="accNome" placeholder="Il tuo nome e cognome" autocomplete="name">
+    <input type="tel" id="accTel" placeholder="Il tuo numero di telefono" autocomplete="tel">
+    <p class="privacy">🔒 Il numero lo vede <b>solo la segreteria</b>: serve per mettervi in contatto e fissare la partita.</p>
+    <div class="err" id="accErr"></div>
+    <button type="button" class="send" id="accSend" style="background:#2e7d32">Conferma: accetto la sfida ✅</button>
+    <div class="ok" id="accOk">✅ <b>Fatto!</b><br>La segreteria vi mette in contatto per fissare la partita. Buona sfida! 🎾</div>
+  </div>
+
+  <hr class="sep">
+
+  <form id="f" novalidate>
+    <h2 style="font-size:19px">📣 Lancia la tua sfida</h2>
+
+    <h2>Cosa vuoi giocare?</h2>
+    <div class="chips" id="tipo">
+      <div class="chip" data-v="Singolo">🎾 Singolo<small>sfido 1 giocatore</small></div>
+      <div class="chip" data-v="Doppio">👥 Doppio<small>sfido una coppia</small></div>
+    </div>
+
+    <h2>Come ti chiami?</h2>
+    <input type="text" id="nome" placeholder="Nome e cognome" autocomplete="name">
+
+    <h2>Il tuo numero di telefono</h2>
+    <input type="tel" id="telefono" placeholder="Es. 333 1234567" autocomplete="tel">
+    <p class="privacy">🔒 In bacheca compare <b>solo il tuo nome</b>. Il numero lo vede <b>solo la segreteria</b> e non viene pubblicato da nessuna parte.</p>
+
+    <h2>Il tuo livello</h2>
+    <div class="chips" id="livello">
+      <div class="chip" data-v="Principiante">🌱 Principiante</div>
+      <div class="chip" data-v="Intermedio">🎾 Intermedio</div>
+      <div class="chip" data-v="Avanzato">🏆 Avanzato</div>
+    </div>
+
+    <h2>Che giorno?</h2>
+    <div class="chips" id="giorno"></div>
+
+    <h2>In che fascia oraria? <span style="font-weight:normal;font-size:13px;color:#55556e">(puoi sceglierne anche due)</span></h2>
+    <div class="chips" id="fascia">
+      <div class="chip" data-v="Mattina">🌅 Mattina<small>8:00 – 12:00</small></div>
+      <div class="chip" data-v="Pomeriggio">☀️ Pomeriggio<small>12:00 – 18:00</small></div>
+      <div class="chip" data-v="Sera">🌙 Sera<small>18:00 – 21:00</small></div>
+    </div>
+
+    <div class="err" id="err"></div>
+    <button type="submit" class="send" id="send">Pubblica la sfida 🏆</button>
+    <div class="ok" id="ok">✅ <b>Sfida inviata!</b><br>La segreteria la pubblica in bacheca e ti avvisa appena qualcuno la accetta. Buon tennis! 🎾</div>
+  </form>
+</div>
+
+<script>
+var SFIDE = [];
+</script>
+<script>
+(function(){
+  // ---- Bacheca: sfide aperte ----
+  var box = document.getElementById('sfide');
+  var oggi = new Date(); 
+  var oggiIso = oggi.getFullYear() + '-' + String(oggi.getMonth()+1).padStart(2,'0') + '-' + String(oggi.getDate()).padStart(2,'0');
+  var aperte = SFIDE.filter(function(s){ return s.giornoIso >= oggiIso; });
+  var sfidaScelta = null;
+
+  if(!aperte.length){
+    box.innerHTML = '<div class="vuoto">Nessuna sfida aperta al momento.<br>Lancia tu la prima! 👇</div>';
+  } else {
+    aperte.forEach(function(s){
+      var div = document.createElement('div');
+      div.className = 'sfida';
+      var label = s.nome + ' · ' + s.tipo + ' · ' + s.giornoLabel + ' · ' + s.fascia;
+      div.innerHTML = '<div class="nome">⚔️ ' + s.nome + '</div>' +
+        '<div class="dettagli">' + (s.tipo === 'Doppio' ? '👥' : '🎾') + ' ' + s.tipo + ' · Livello ' + s.livello +
+        '<br>📅 ' + s.giornoLabel + ' · 🕐 ' + s.fascia + '</div>';
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'accetta'; b.textContent = '✅ Accetto la sfida';
+      b.addEventListener('click', function(){
+        sfidaScelta = label;
+        document.getElementById('accettaTitolo').textContent = 'Stai accettando la sfida di: ' + label;
+        var ab = document.getElementById('accettaBox');
+        ab.style.display = 'block';
+        ab.scrollIntoView({behavior:'smooth', block:'center'});
+      });
+      div.appendChild(b);
+      box.appendChild(div);
+    });
+  }
+
+  document.getElementById('accSend').addEventListener('click', function(){
+    var err = document.getElementById('accErr');
+    var nome = document.getElementById('accNome').value.trim();
+    var tel = document.getElementById('accTel').value.trim();
+    function fail(msg){ err.textContent = msg; err.style.display = 'block'; }
+    err.style.display = 'none';
+    if(!sfidaScelta) return fail('Prima scegli una sfida dalla bacheca ⚔️');
+    if(nome.length < 2) return fail('Scrivi il tuo nome e cognome 😊');
+    if(tel.replace(/\D/g,'').length < 6) return fail('Controlla il numero di telefono 📱');
+    var btn = document.getElementById('accSend');
+    btn.disabled = true; btn.textContent = 'Invio in corso…';
+    fetch('https://formsubmit.co/ajax/desiree.calzolaio03@gmail.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: 'Accetto la sfida di ' + sfidaScelta + ' — da ' + nome,
+        _template: 'table',
+        Sfida: sfidaScelta,
+        Nome: nome,
+        Telefono: tel
+      })
+    }).then(function(r){ return r.json(); }).then(function(j){
+      if(j.success === 'true' || j.success === true){
+        document.getElementById('accOk').style.display = 'block';
+        btn.style.display = 'none';
+      } else { throw new Error('ko'); }
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = 'Conferma: accetto la sfida ✅';
+      fail('Ops, l\u2019invio non è riuscito. Riprova, oppure scrivici su WhatsApp al 392 654 0830 💬');
+    });
+  });
+
+  // ---- Form: lancia una sfida ----
+  var sel = { tipo: null, livello: null, giorno: null, giornoLabel: null, fascia: [] };
+  function bindSingle(id, key, labelKey){
+    var b = document.getElementById(id);
+    b.addEventListener('click', function(e){
+      var c = e.target.closest('.chip'); if(!c) return;
+      b.querySelectorAll('.chip').forEach(function(x){ x.classList.remove('on'); });
+      c.classList.add('on');
+      sel[key] = c.getAttribute('data-v');
+      if(labelKey) sel[labelKey] = c.getAttribute('data-l') || c.getAttribute('data-v');
+    });
+  }
+  function bindMulti(id, key){
+    var b = document.getElementById(id);
+    b.addEventListener('click', function(e){
+      var c = e.target.closest('.chip'); if(!c) return;
+      var v = c.getAttribute('data-v');
+      if(c.classList.contains('on')){ c.classList.remove('on'); sel[key] = sel[key].filter(function(x){ return x !== v; }); }
+      else { c.classList.add('on'); sel[key].push(v); }
+    });
+  }
+  bindSingle('tipo', 'tipo');
+  bindSingle('livello', 'livello');
+  bindSingle('giorno', 'giorno', 'giornoLabel');
+  bindMulti('fascia', 'fascia');
+
+  var gbox = document.getElementById('giorno');
+  var giorni = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
+  var mesi = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+  for(var i = 0; i < 7; i++){
+    var d = new Date(); d.setDate(d.getDate() + i);
+    var iso = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    var label = (i === 0 ? 'Oggi' : giorni[d.getDay()]) + ' ' + d.getDate() + ' ' + mesi[d.getMonth()];
+    var c = document.createElement('div');
+    c.className = 'chip'; c.setAttribute('data-v', iso); c.setAttribute('data-l', label);
+    c.textContent = label;
+    gbox.appendChild(c);
+  }
+
+  document.getElementById('f').addEventListener('submit', function(e){
+    e.preventDefault();
+    var err = document.getElementById('err');
+    var nome = document.getElementById('nome').value.trim();
+    var tel = document.getElementById('telefono').value.trim();
+    function fail(msg){ err.textContent = msg; err.style.display = 'block'; err.scrollIntoView({behavior:'smooth', block:'center'}); }
+    err.style.display = 'none';
+    if(!sel.tipo) return fail('Scegli se vuoi giocare un singolo o un doppio 🎾');
+    if(nome.length < 2) return fail('Scrivi il tuo nome e cognome, così la segreteria sa chi sei 😊');
+    if(tel.replace(/\D/g,'').length < 6) return fail('Controlla il numero di telefono: serve alla segreteria per contattarti 📱');
+    if(!sel.livello) return fail('Scegli il tuo livello di gioco 🎾');
+    if(!sel.giorno) return fail('Scegli il giorno della sfida 📅');
+    if(!sel.fascia.length) return fail('Scegli almeno una fascia oraria 🕐');
+
+    var btn = document.getElementById('send');
+    btn.disabled = true; btn.textContent = 'Invio in corso…';
+    fetch('https://formsubmit.co/ajax/desiree.calzolaio03@gmail.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        _subject: 'Nuova sfida ' + sel.tipo + ': ' + nome + ' — ' + sel.giornoLabel,
+        _template: 'table',
+        Tipo: sel.tipo,
+        Nome: nome,
+        Telefono: tel,
+        Livello: sel.livello,
+        Giorno: sel.giornoLabel + ' (' + sel.giorno + ')',
+        Fascia: sel.fascia.join(', ')
+      })
+    }).then(function(r){ return r.json(); }).then(function(j){
+      if(j.success === 'true' || j.success === true){
+        document.getElementById('ok').style.display = 'block';
+        btn.style.display = 'none';
+        document.getElementById('ok').scrollIntoView({behavior:'smooth', block:'center'});
+      } else { throw new Error('ko'); }
+    }).catch(function(){
+      btn.disabled = false; btn.textContent = 'Pubblica la sfida 🏆';
+      fail('Ops, l\u2019invio non è riuscito. Riprova, oppure scrivici su WhatsApp al 392 654 0830 💬');
+    });
+  });
+})();
+</script>
+</body>
+</html>
