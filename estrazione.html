@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Estrazione gironi — Tennis Club Oriolo</title>
+<meta name="theme-color" content="#010159">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Verdana,Geneva,sans-serif;background:#f3f3f9;color:#17172b}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px 34px}
+  header{background:linear-gradient(180deg,#2a2a8c,#010159);color:#fff;margin:0 -14px;padding:20px 16px 16px;text-align:center}
+  header h1{margin:0;font-size:24px}
+  header p{margin:6px 0 0;font-size:14px;color:#dcdcff}
+  a.back{display:inline-block;margin:14px 0 4px;color:#010159;font-size:14px;text-decoration:none;font-weight:bold}
+  h2{font-size:16px;margin:22px 0 10px;color:#010159}
+  textarea{width:100%;padding:12px;border:2px solid #d5d5e4;border-radius:14px;font-size:15px;font-family:inherit;background:#fff;line-height:1.5}
+  textarea:focus{outline:none;border-color:#010159}
+  .nota{font-size:13px;color:#55556e;line-height:1.45;margin-top:8px}
+  #ruotaWrap{position:relative;width:300px;height:300px;margin:26px auto 6px}
+  #puntatore{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:30px;color:#e6112f;z-index:3;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  #ruota{position:absolute;inset:0;border-radius:50%;border:6px solid #010159;background:#ddd;overflow:hidden;
+    box-shadow:0 4px 14px rgba(1,1,89,.25)}
+  #ruota .etichetta{position:absolute;left:50%;top:50%;width:104px;margin-left:-52px;margin-top:-9px;text-align:center;
+    font-size:12px;font-weight:bold;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45);line-height:1.2;pointer-events:none}
+  #gira{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;
+    border:4px solid #fff;background:#e6112f;color:#fff;font-size:17px;font-weight:bold;font-family:inherit;cursor:pointer;z-index:2;
+    box-shadow:0 2px 8px rgba(0,0,0,.3)}
+  #gira[disabled]{opacity:.55}
+  #gira:active{opacity:.85}
+  #esito{text-align:center;font-size:17px;font-weight:bold;color:#010159;min-height:26px;margin-top:12px;line-height:1.4}
+  .gironi{display:flex;gap:10px;margin-top:16px}
+  .girone{flex:1;background:#fff;border-radius:16px;padding:12px 14px;border-top:6px solid #010159;min-width:0}
+  .girone.a{border-top-color:#e6112f}
+  .girone h3{margin:0 0 8px;font-size:15px;color:#010159}
+  .girone .slot{font-size:14px;padding:5px 0;border-bottom:1px dashed #e0e0ee;line-height:1.35}
+  .girone .slot:last-child{border-bottom:0}
+  .girone .slot.vuoto{color:#9a9ab0}
+  #riservaBox{display:none;background:#fff7e0;border:2px solid #e3c766;border-radius:14px;padding:10px 14px;margin-top:12px;font-size:14px}
+  #partiteBox{display:none;margin-top:18px}
+  #partiteBox .plist{background:#fff;border-radius:16px;padding:12px 16px;font-size:14px;line-height:1.7;margin-bottom:10px}
+  button.copia{width:100%;padding:15px;border:0;border-radius:16px;background:#010159;color:#fff;font-size:16px;
+    font-weight:bold;font-family:inherit;cursor:pointer;margin-top:6px}
+  button.copia:active{opacity:.85}
+  button.prepara{width:100%;padding:13px;border:2px solid #010159;border-radius:14px;background:#fff;color:#010159;
+    font-size:15px;font-weight:bold;font-family:inherit;cursor:pointer;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎡 Estrazione gironi</h1>
+    <p>Torneo adulti maschile — domenica 27 dicembre 2026</p>
+  </header>
+
+  <a class="back" href="index.html">← Torna al planner</a>
+
+  <h2>Giocatori (uno per riga)</h2>
+  <textarea id="nomi" rows="8">Guglielmo Droghini
+Francesco Bevilacqua
+Matteo Cipriano
+Vittorio Cenci
+Simone Facchini
+Alessandro Culoma
+Alessandro Gentili</textarea>
+  <p class="nota">Puoi modificare i nomi prima di partire. La ruota estrae un giocatore alla volta e lo mette a turno nel Girone A e nel Girone B (3 per girone); se i nomi sono 7, l'ultimo estratto è la <b>riserva</b>.</p>
+  <button class="prepara" id="prepara" type="button">↺ Prepara la ruota con questi nomi</button>
+
+  <div id="ruotaWrap">
+    <div id="puntatore">▼</div>
+    <div id="ruota"></div>
+    <button id="gira" type="button">GIRA 🎡</button>
+  </div>
+  <div id="esito">Pronti? Tocca GIRA per la prima estrazione!</div>
+
+  <div class="gironi">
+    <div class="girone a"><h3>🔴 Girone A</h3><div id="slotA"></div></div>
+    <div class="girone"><h3>🔵 Girone B</h3><div id="slotB"></div></div>
+  </div>
+  <div id="riservaBox"></div>
+
+  <div id="partiteBox">
+    <h2>⚔️ Le partite dei gironi</h2>
+    <div class="plist" id="partiteA"></div>
+    <div class="plist" id="partiteB"></div>
+    <button class="copia" id="copia" type="button">📋 Copia i gironi</button>
+    <p class="nota">Poi manda i gironi a Muse in chat: prepara subito il tabellone live con questi nomi.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var COLORI = ['#010159', '#e6112f', '#c9930a', '#2e7d32', '#6a1b9a', '#00838f', '#ad1457'];
+  var pool = [], gironeA = [], gironeB = [], riserva = null, rotazione = 0, girando = false;
+  var ruota = document.getElementById('ruota');
+  var btn = document.getElementById('gira');
+  var esito = document.getElementById('esito');
+
+  function disegnaRuota(){
+    ruota.innerHTML = '';
+    if (!pool.length) { ruota.style.background = '#ddd'; return; }
+    var seg = 360 / pool.length;
+    var parti = [];
+    for (var i = 0; i < pool.length; i++) {
+      parti.push(COLORI[i % COLORI.length] + ' ' + (i * seg) + 'deg ' + ((i + 1) * seg) + 'deg');
+    }
+    ruota.style.background = 'conic-gradient(from ' + (-seg / 2) + 'deg, ' + parti.join(',') + ')';
+    pool.forEach(function(nome, i){
+      var mid = i * seg;
+      var d = document.createElement('div');
+      d.className = 'etichetta';
+      d.textContent = nome;
+      d.style.transform = 'rotate(' + mid + 'deg) translateY(-104px)';
+      d.style.transformOrigin = 'center center';
+      ruota.appendChild(d);
+    });
+  }
+
+  function disegnaSlot(){
+    function riga(el, arr, tot){
+      var html = '';
+      for (var i = 0; i < tot; i++) {
+        html += '<div class="slot' + (arr[i] ? '' : ' vuoto') + '">' + (i + 1) + '. ' + (arr[i] || '— da estrarre —') + '</div>';
+      }
+      el.innerHTML = html;
+    }
+    riga(document.getElementById('slotA'), gironeA, 3);
+    riga(document.getElementById('slotB'), gironeB, 3);
+    var rb = document.getElementById('riservaBox');
+    if (riserva) { rb.style.display = 'block'; rb.innerHTML = '🟡 <b>Riserva:</b> ' + riserva; }
+    else rb.style.display = 'none';
+  }
+
+  function partiteDi(g){
+    return [g[0] + ' – ' + g[1], g[0] + ' – ' + g[2], g[1] + ' – ' + g[2]];
+  }
+
+  function fine(){
+    btn.disabled = true;
+    btn.textContent = 'FINITO 🏆';
+    esito.innerHTML = 'Estrazione completata! 🎉';
+    var pa = partiteDi(gironeA), pb = partiteDi(gironeB);
+    document.getElementById('partiteA').innerHTML = '<b>🔴 Girone A</b><br>' + pa.map(function(p, i){ return (i + 1) + 'ª partita: ' + p; }).join('<br>');
+    document.getElementById('partiteB').innerHTML = '<b>🔵 Girone B</b><br>' + pb.map(function(p, i){ return (i + 1) + 'ª partita: ' + p; }).join('<br>');
+    document.getElementById('partiteBox').style.display = 'block';
+    document.getElementById('partiteBox').scrollIntoView({behavior: 'smooth', block: 'center'});
+  }
+
+  function assegna(nome){
+    var turno = gironeA.length + gironeB.length;
+    if (gironeA.length < 3 && (turno % 2 === 0 || gironeB.length >= 3)) { gironeA.push(nome); return 'Girone A'; }
+    if (gironeB.length < 3) { gironeB.push(nome); return 'Girone B'; }
+    riserva = nome; return 'Riserva';
+  }
+
+  btn.addEventListener('click', function(){
+    if (girando || !pool.length) return;
+    girando = true;
+    btn.disabled = true;
+    esito.textContent = 'La ruota gira… 🤞';
+    var seg = 360 / pool.length;
+    var w = Math.floor(Math.random() * pool.length);
+    var centro = w * seg;
+    var finale = (360 - (centro % 360)) % 360;
+    var delta = ((finale - (rotazione % 360)) % 360 + 360) % 360;
+    rotazione = rotazione + 360 * 5 + delta;
+    ruota.style.transition = 'transform 4.6s cubic-bezier(.12,.8,.08,1)';
+    ruota.style.transform = 'rotate(' + rotazione + 'deg)';
+    setTimeout(function(){
+      var nome = pool.splice(w, 1)[0];
+      var dove = assegna(nome);
+      esito.innerHTML = '🎉 <b>' + nome + '</b> → ' + dove + '!';
+      ruota.style.transition = 'none';
+      ruota.style.transform = 'rotate(0deg)';
+      rotazione = 0;
+      disegnaRuota();
+      disegnaSlot();
+      girando = false;
+      if (pool.length) { btn.disabled = false; }
+      else fine();
+    }, 4800);
+  });
+
+  function prepara(){
+    var txt = document.getElementById('nomi').value.split('\n').map(function(x){ return x.trim(); }).filter(function(x){ return x.length > 1; });
+    if (txt.length < 4) { esito.textContent = 'Servono almeno 4 nomi per partire 😊'; return; }
+    pool = txt.slice();
+    gironeA = []; gironeB = []; riserva = null; rotazione = 0; girando = false;
+    ruota.style.transition = 'none';
+    ruota.style.transform = 'rotate(0deg)';
+    btn.disabled = false;
+    btn.textContent = 'GIRA 🎡';
+    document.getElementById('partiteBox').style.display = 'none';
+    esito.textContent = 'Pronti? Tocca GIRA per la prima estrazione!';
+    disegnaRuota();
+    disegnaSlot();
+  }
+  document.getElementById('prepara').addEventListener('click', prepara);
+
+  document.getElementById('copia').addEventListener('click', function(){
+    var testo = '🏆 TORNEO ADULTI MASCHILE — GIRONI\n\n🔴 Girone A: ' + gironeA.join(', ') +
+      '\n🔵 Girone B: ' + gironeB.join(', ') +
+      (riserva ? '\n🟡 Riserva: ' + riserva : '') +
+      '\n\nPartite Girone A:\n' + partiteDi(gironeA).map(function(p, i){ return (i + 1) + '. ' + p; }).join('\n') +
+      '\n\nPartite Girone B:\n' + partiteDi(gironeB).map(function(p, i){ return (i + 1) + '. ' + p; }).join('\n');
+    var b = document.getElementById('copia');
+    function ok(){ b.textContent = '✅ Copiato!'; setTimeout(function(){ b.textContent = '📋 Copia i gironi'; }, 2500); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(testo).then(ok, ok);
+    else ok();
+  });
+
+  prepara();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+</script>
+</body>
+</html>
