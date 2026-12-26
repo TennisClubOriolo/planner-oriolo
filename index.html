@@ -53,6 +53,8 @@
   }
   .actions a:active{opacity:.85}
   .wx{font-size:15px;white-space:nowrap}
+  .nextfree{background:#fff5b8;color:#6e6210;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0 0;line-height:1.45}
+  .eventbanner{background:#fdf3d8;color:#6b5510;border:2px solid #e8c766;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0 0;line-height:1.45}
   .meteo{
     margin:12px 0 0;background:#fff8e1;border:1px solid #e3cf8a;color:#4a3f10;
     border-radius:12px;padding:10px 12px;font-size:.86rem;line-height:1.5;
@@ -158,6 +160,8 @@
   </header>
 
   <p class="meteo">☔ Piano B pioggia: in caso di pioggia i campi scoperti (Terra e Sintetico) non sono agibili: riprogramma su WhatsApp o chiedi la palestra Indoor.</p>
+
+  <div id="extraInfo"></div>
 
   <div class="week-scroll">
     <table aria-label="Griglia settimanale prenotazioni, tutti i giorni affiancati">
@@ -313,6 +317,66 @@ renderWeek();
       });
     })
     .catch(function(){});
+})();
+
+/* Prossimo campo libero + banner eventi/tornei, calcolati dai dati della griglia */
+(function(){
+  var box = document.getElementById('extraInfo');
+  if(!box || typeof DATA === 'undefined') return;
+  var courts = ['Terra','Sintetico','Indoor'];
+  function toMin(h){ var p = h.split(':'); return (+p[0])*60 + (+p[1]); }
+  function hhmm(m){ return String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0'); }
+  var now = new Date();
+  var todayIso = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+  var nowMin = now.getHours()*60 + now.getMinutes();
+  function quando(day){
+    if(day.data === todayIso) return 'oggi';
+    var d = new Date(day.data + 'T12:00:00');
+    var t = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    var tIso = t.getFullYear() + '-' + String(t.getMonth()+1).padStart(2,'0') + '-' + String(t.getDate()).padStart(2,'0');
+    if(day.data === tIso) return 'domani';
+    return day.giorno.toLowerCase() + ' ' + fmtDate(day.data);
+  }
+  function libera(day, court, startMin){
+    var endMin = startMin + 30;
+    var list = (day.courts && day.courts[court]) || [];
+    for(var i = 0; i < list.length; i++){
+      if(toMin(list[i].s) < endMin && toMin(list[i].e) > startMin) return false;
+    }
+    return true;
+  }
+  var html = '';
+  var found = null;
+  for(var d = 0; d < DATA.days.length && !found; d++){
+    var day = DATA.days[d];
+    if(day.data < todayIso) continue;
+    for(var s = 420; s < 1260; s += 30){
+      if(day.data === todayIso && s <= nowMin) continue;
+      for(var c = 0; c < courts.length; c++){
+        if(libera(day, courts[c], s)){ found = { day: day, court: courts[c], min: s }; break; }
+      }
+      if(found) break;
+    }
+  }
+  if(found) html += "<div class='nextfree'>⏰ Prossimo campo libero: <b>" + quando(found.day) + " alle " + hhmm(found.min) + " · " + found.court + "</b></div>";
+  var eventi = [], visti = {};
+  DATA.days.forEach(function(dy){
+    if(dy.data < todayIso) return;
+    courts.forEach(function(ct){
+      ((dy.courts || {})[ct] || []).forEach(function(b){
+        if(/torneo/i.test(b.t)){
+          var k = dy.data + '|' + b.s + '|' + b.e + '|' + b.t;
+          if(!visti[k]){ visti[k] = 1; eventi.push({ day: dy, s: b.s, e: b.e, t: b.t }); }
+        }
+      });
+    });
+  });
+  eventi.sort(function(a, b){ return (a.day.data + a.s) < (b.day.data + b.s) ? -1 : 1; });
+  eventi.slice(0, 2).forEach(function(ev){
+    var q = quando(ev.day);
+    html += "<div class='eventbanner'>🏆 <b>" + q.charAt(0).toUpperCase() + q.slice(1) + ":</b> " + esc(ev.t) + " · " + ev.s + "–" + ev.e + "</div>";
+  });
+  box.innerHTML = html;
 })();
 </script>
 </body>
