@@ -25,6 +25,9 @@
   .chips{display:flex;gap:8px}
   .chip{flex:1;padding:13px 6px;border:2px solid #d5d5e4;border-radius:14px;background:#fff;font-size:15px;font-weight:800;text-align:center;cursor:pointer;user-select:none;box-shadow:0 2px 8px rgba(1,1,89,.06)}
   .chip.on{border-color:#010159;background:#010159;color:#fff}
+  .swatches{display:flex;gap:10px}
+  .sw{width:44px;height:44px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 2px 8px rgba(1,1,89,.25)}
+  .sw.on{outline:3px solid #010159;outline-offset:2px}
   .anteprima{margin-top:16px;border-radius:20px;overflow:hidden;box-shadow:0 14px 34px rgba(1,1,89,.28);background:conic-gradient(#d8d8e6 25%,#f5f5fa 0 50%,#d8d8e6 0 75%,#f5f5fa 0) 0 0/26px 26px}
   canvas{width:100%;height:auto;display:block}
   .azioni{display:flex;gap:9px;margin-top:14px}
@@ -64,6 +67,25 @@
     <div class="chip" data-v="Indoor">🏠 Indoor</div>
   </div>
 
+  <h2>Quante ore hai giocato?</h2>
+  <div class="chips" id="ore">
+    <div class="chip" data-v="1">1 h</div>
+    <div class="chip on" data-v="1,5">1,5 h</div>
+    <div class="chip" data-v="2">2 h</div>
+    <div class="chip" data-v="2,5">2,5 h</div>
+    <div class="chip" data-v="3">3 h</div>
+  </div>
+
+  <h2>Colore della cornice</h2>
+  <div class="swatches" id="colori">
+    <div class="sw on" data-v="blu" style="background:#010159" title="Blu club"></div>
+    <div class="sw" data-v="rosso" style="background:#b30d24" title="Rosso"></div>
+    <div class="sw" data-v="verde" style="background:#1d7a3a" title="Verde campo"></div>
+    <div class="sw" data-v="nero" style="background:#17171f" title="Nero"></div>
+    <div class="sw" data-v="oro" style="background:#a67c00" title="Oro"></div>
+    <div class="sw" data-v="viola" style="background:#5b2a86" title="Viola"></div>
+  </div>
+
   <div class="anteprima"><canvas id="cv" width="1080" height="1920"></canvas></div>
   <p class="nota">Lo sfondo a quadretti significa <b>trasparente</b>: il PNG che scarichi non ha nessuna foto dentro — c'è solo la cornice del club, pronta da mettere sopra la tua.</p>
 
@@ -80,6 +102,16 @@
   var ctx = cv.getContext('2d');
   var W = 1080, H = 1920;
   var campo = 'Terra';
+  var ore = '1,5';
+  var TEMI = {
+    blu:   { banda: 'rgba(1,1,89,.88)',    cornice: 'rgba(1,1,89,.55)',    accento: '#f2b705' },
+    rosso: { banda: 'rgba(150,8,32,.88)', cornice: 'rgba(150,8,32,.55)', accento: '#ffd94d' },
+    verde: { banda: 'rgba(20,100,46,.88)',cornice: 'rgba(20,100,46,.55)', accento: '#ffe066' },
+    nero:  { banda: 'rgba(16,16,24,.88)', cornice: 'rgba(16,16,24,.55)', accento: '#f2b705' },
+    oro:   { banda: 'rgba(140,104,0,.90)',corrice: 'rgba(140,104,0,.55)', accento: '#ffffff' },
+    viola: { banda: 'rgba(74,32,120,.88)',cornice: 'rgba(74,32,120,.55)', accento: '#ffd94d' }
+  };
+  var tema = TEMI.blu;
   var logo = new Image();
   logo.onload = function(){ disegna(); };
   logo.onerror = function(){ disegna(); };
@@ -103,7 +135,7 @@
     var nome = (document.getElementById('nome').value || '').trim() || 'Il tuo nome';
     ctx.clearRect(0, 0, W, H);
     // cornice: doppia linea (scura fuori, bianca dentro) leggibile su ogni foto
-    ctx.lineWidth = 26; ctx.strokeStyle = 'rgba(1,1,89,.55)';
+    ctx.lineWidth = 26; ctx.strokeStyle = tema.cornice;
     rr(34, 34, W - 68, H - 68, 54); ctx.stroke();
     ctx.lineWidth = 10; ctx.strokeStyle = '#ffffff';
     rr(34, 34, W - 68, H - 68, 54); ctx.stroke();
@@ -114,14 +146,14 @@
       ctx.drawImage(logo, (W - lw) / 2, 64, lw, lh);
     }
     // fascia bassa semitrasparente con le scritte
-    ctx.fillStyle = 'rgba(1,1,89,.88)';
+    ctx.fillStyle = tema.banda;
     rr(58, H - 468, W - 116, 356, 44); ctx.fill();
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.5)';
     rr(58, H - 468, W - 116, 356, 44); ctx.stroke();
     ctx.fillStyle = '#ffffff';
     ctx.font = '118px "Bebas Neue", "Nunito", sans-serif';
     ctx.fillText('HO GIOCATO QUI! 🎾', W / 2, H - 318);
-    ctx.fillStyle = '#f2b705';
+    ctx.fillStyle = tema.accento;
     ctx.font = '900 74px "Nunito", sans-serif';
     var nomeTxt = nome;
     while (ctx.measureText(nomeTxt).width > W - 190 && nomeTxt.length > 3) nomeTxt = nomeTxt.slice(0, -1);
@@ -129,13 +161,23 @@
     ctx.fillStyle = 'rgba(255,255,255,.94)';
     ctx.font = '700 42px "Nunito", sans-serif';
     var dataTxt = giorni[n.getDay()] + ' ' + n.getDate() + ' ' + mesi[n.getMonth()] + ' ' + n.getFullYear();
-    ctx.fillText('Tennis Club Oriolo · Campo ' + campo, W / 2, H - 152);
+    ctx.fillText('⏱ ' + ore + ' h di gioco · Campo ' + campo, W / 2, H - 152);
     ctx.fillStyle = 'rgba(255,255,255,.72)';
     ctx.font = '700 34px "Nunito", sans-serif';
-    ctx.fillText(dataTxt, W / 2, H - 108);
+    ctx.fillText('Tennis Club Oriolo · ' + dataTxt, W / 2, H - 108);
   }
 
   document.getElementById('nome').addEventListener('input', disegna);
+  document.getElementById('ore').addEventListener('click', function(e){
+    var c = e.target.closest('.chip'); if (!c) return;
+    document.querySelectorAll('#ore .chip').forEach(function(x){ x.classList.remove('on'); });
+    c.classList.add('on'); ore = c.getAttribute('data-v'); disegna();
+  });
+  document.getElementById('colori').addEventListener('click', function(e){
+    var c = e.target.closest('.sw'); if (!c) return;
+    document.querySelectorAll('#colori .sw').forEach(function(x){ x.classList.remove('on'); });
+    c.classList.add('on'); tema = TEMI[c.getAttribute('data-v')] || TEMI.blu; disegna();
+  });
   document.getElementById('campi').addEventListener('click', function(e){
     var c = e.target.closest('.chip'); if (!c) return;
     document.querySelectorAll('#campi .chip').forEach(function(x){ x.classList.remove('on'); });
