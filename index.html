@@ -38,7 +38,7 @@
     padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
   }
   a,button{min-height:44px}
-  .wrap{max-width:760px;margin:0 auto;padding:0 10px 28px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 10px 120px}
   header{
     background:linear-gradient(120deg,#010159 0%,#0a0a72 60%,#123a8f 100%);
     color:#fff; margin:10px 0 0; padding:18px 16px 16px;border-radius:22px;
@@ -114,7 +114,7 @@
     padding:6px 5px;font-size:.78rem;line-height:1.35;vertical-align:middle;
     overflow-wrap:break-word;word-break:break-word;white-space:normal;
   }
-  td.free{background:var(--free-bg);color:var(--free-ink);text-align:center;font-size:.76rem}
+  td.free{background:var(--free-bg);color:var(--free-ink);color:color-mix(in srgb,var(--free-ink) 62%, var(--free-bg));text-align:center;font-size:.7rem;letter-spacing:.02em}
   td.occ{color:#fff;text-align:left}
   td.occ .t{display:block;font-weight:700;font-size:.74rem;margin-bottom:1px}
   td.occ .n{display:block}
@@ -136,7 +136,7 @@
   @keyframes fuochi{0%{transform:scale(.25);opacity:0}25%{opacity:1}70%{opacity:1}100%{transform:scale(1.15);opacity:0}}
   td.festa-generica::after{content:"🎉";position:absolute;top:4px;right:6px;font-size:.95rem;animation:brilla 2.4s ease-in-out infinite}
   td.torneo::after{content:"🏆";position:absolute;top:4px;right:6px;font-size:.95rem;animation:coppa 2s ease-in-out infinite}
-  td.torneo{background-color:#fdf3d8;color:#6b5510;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76'%3E%3Ctext x='4' y='27' font-size='21' opacity='.30'%3E%F0%9F%8F%86%3C/text%3E%3Ctext x='42' y='63' font-size='21' opacity='.30'%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E");background-size:76px 76px}
+  td.torneo{background-color:#fdf3d8;color:#6b5510;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='92' height='92'%3E%3Ctext x='4' y='27' font-size='21' opacity='.16'%3E%F0%9F%8F%86%3C/text%3E%3Ctext x='42' y='63' font-size='21' opacity='.16'%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E");background-size:92px 92px}
   @media (prefers-color-scheme: dark){ td.torneo{background-color:#4d3f14;color:#ffe9a8} }
   @keyframes neve{0%,100%{transform:translateY(0) rotate(0deg);opacity:.85}50%{transform:translateY(5px) rotate(25deg);opacity:1}}
   @keyframes brilla{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.3);opacity:1}}
@@ -163,7 +163,19 @@
 #mascotteBox .fumetto:before{content:"";position:absolute;right:-9px;bottom:14px;
   border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:9px solid #010159}
 h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-weight:400}
-  </style>
+    th.oggi-h{background:linear-gradient(180deg,#e6112f,#b30d24) !important;color:#fff}
+  td.oggi{box-shadow:inset 0 0 0 100px rgba(230,17,47,.06)}
+  .oggi-tag{display:inline-block;background:#fff;color:#e6112f;border-radius:99px;padding:1px 8px;font-size:.66rem;font-weight:800;margin-left:6px;vertical-align:2px;letter-spacing:.03em}
+  @media (max-width:560px){
+    header{padding:14px 12px 12px;border-radius:18px}
+    header h1{font-size:1.65rem}
+    .hwrap img{height:46px}
+    .subtitle{font-size:.86rem}
+    .actions{gap:6px;margin-top:9px}
+    .actions a{padding:9px 6px;font-size:.84rem;min-height:40px}
+    .updated{margin-top:8px}
+  }
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
@@ -545,6 +557,31 @@ renderWeek();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(function(){});
 }
+</script>
+<script>
+(function(){
+  try {
+    var n = new Date();
+    var iso = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+    var idx = -1;
+    (DATA.days || []).forEach(function(d, i){ if (d.data === iso) idx = i; });
+    if (idx < 0) return;
+    var startCol = 1 + idx * 3;
+    var hd = document.getElementById('headDays');
+    if (hd && hd.children[idx + 1]) {
+      hd.children[idx + 1].classList.add('oggi-h');
+      var tag = document.createElement('span');
+      tag.className = 'oggi-tag'; tag.textContent = 'OGGI';
+      hd.children[idx + 1].appendChild(tag);
+    }
+    var hc = document.getElementById('headCourts');
+    if (hc) for (var c = 0; c < 3; c++) { var th = hc.children[startCol + c]; if (th) th.classList.add('oggi-h'); }
+    var gb = document.getElementById('gridBody');
+    if (gb) Array.prototype.forEach.call(gb.rows, function(r){
+      for (var c = 0; c < 3; c++) { var td = r.cells[startCol + c]; if (td) td.classList.add('oggi'); }
+    });
+  } catch(e) {}
+})();
 </script>
 </body>
 </html>
