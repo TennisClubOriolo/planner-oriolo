@@ -59,6 +59,35 @@
   @media (prefers-color-scheme: dark){
     .meteo{background:#3a3418;border-color:#6b5f28;color:#f2e6b0}
   }
+  .mini{
+    margin-top:14px;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:12px;
+  }
+  .mini h2{font-size:.95rem;margin:0 0 10px}
+  .mini-table{border-collapse:separate;border-spacing:0;width:100%;min-width:0;table-layout:fixed}
+  .mini-table th,.mini-table td{padding:1px 2px;vertical-align:middle}
+  .mini-table thead th{
+    background:var(--green);color:#fff;font-size:.62rem;line-height:1.2;
+    padding:5px 1px;white-space:normal;text-align:center;
+  }
+  .mini-table thead th.mini-ora{background:var(--green-dark);width:34px}
+  .mini-table tbody th{
+    font-size:.58rem;color:var(--muted);text-align:right;font-weight:600;
+    padding-right:4px;width:34px;white-space:nowrap;
+  }
+  .mini-table tbody td{text-align:center}
+  .mini .bars{display:flex;gap:2px;justify-content:center}
+  .mini .bar{
+    display:block;flex:1 1 0;max-width:22px;height:11px;border-radius:3px;
+    background:var(--free-bg);border:1px solid rgba(0,0,0,.14);
+  }
+  .mini .bar.c-pubblico{background:#C6EFCE}
+  .mini .bar.c-matteo{background:#FCE5CD}
+  .mini .bar.c-gianluca{background:#CFE2F3}
+  .mini .bar.c-ivo{background:#F4CCCC}
+  .mini .bar.c-alberto{background:#D9D2E9}
+  .mini .bar.c-chiuso,.mini .bar.c-nondisp{background:#BFBFBF}
+  .mini-note{margin:9px 2px 0;font-size:.76rem;color:var(--muted);line-height:1.45}
   .week-scroll{
     margin-top:14px;overflow-x:auto;-webkit-overflow-scrolling:touch;
     border:1px solid var(--line);border-radius:14px;background:var(--card);
@@ -134,6 +163,15 @@
 
   <p class="meteo">☔ Piano B pioggia: in caso di pioggia i campi scoperti (Terra e Sintetico) non sono agibili: riprogramma su WhatsApp o chiedi la palestra Indoor.</p>
 
+  <section class="mini" aria-label="Settimana in piccolo, tutti i 7 giorni">
+    <h2>📅 La settimana in piccolo</h2>
+    <table class="mini-table">
+      <thead><tr id="miniHead"></tr></thead>
+      <tbody id="miniBody"></tbody>
+    </table>
+    <p class="mini-note">Ogni riga è una fascia di 30 minuti; le tre barrette sono Terra, Sintetico e Indoor. Giallo pastello = libero.</p>
+  </section>
+
   <div class="week-scroll">
     <table aria-label="Griglia settimanale prenotazioni, tutti i giorni affiancati">
       <thead>
@@ -153,12 +191,12 @@
       <li><span class="sw" style="background:#F4CCCC"></span>Ivo</li>
       <li><span class="sw" style="background:#D9D2E9"></span>Alberto</li>
       <li><span class="sw" style="background:#BFBFBF"></span>Chiuso per festa</li>
-      <li><span class="sw" style="background:#e6f2dc"></span>Libero</li>
+      <li><span class="sw" style="background:#fff5b8"></span>Libero</li>
     </ul>
   </section>
 
   <p class="home-help">Per salvare sulla Home: condividi ⤴︎ → Aggiungi a schermata Home</p>
-  <p class="src-note">Prova con dati reali da provatennis.altervista.org — per prenotare usa i pulsanti in alto.</p>
+  <p class="src-note">Dati da provatennis.altervista.org — per prenotare usa i pulsanti in alto.</p>
 </div>
 
 <script>
@@ -253,7 +291,36 @@ function renderWeek(){
   });
   bodyEl.innerHTML = html;
 }
+function renderMini(){
+  var headEl = document.getElementById("miniHead");
+  var bodyEl = document.getElementById("miniBody");
+  if (!headEl || !bodyEl) return;
+  var days = DATA.days.slice(0, 7);
+  var hd = "<th class='mini-ora' scope='col'>Ora</th>";
+  days.forEach(function(day){
+    hd += "<th scope='col'>" + esc(day.giorno.substring(0, 3)) + "<br>" + esc(fmtDate(day.data)) + "</th>";
+  });
+  headEl.innerHTML = hd;
+  var html = "";
+  SLOTS.forEach(function(slot, si){
+    var sMin = toMin(slot), eMin = sMin + 30;
+    html += "<tr><th scope='row'>" + (slot.substring(3) === "00" ? esc(slot) : "") + "</th>";
+    days.forEach(function(day){
+      html += "<td><span class='bars'>";
+      COURTS.forEach(function(court){
+        var bk = bookingAt(day.courts[court] || [], sMin, eMin);
+        var cls = bk ? ("bar c-" + bk.c) : "bar";
+        var label = (court + " " + slot + (bk ? (": " + (bk.c === "nondisp" ? "Non disponibile" : bk.t)) : ": Libero")).replace(/'/g, "’");
+        html += "<span class='" + cls + "' title='" + esc(label) + "'></span>";
+      });
+      html += "</span></td>";
+    });
+    html += "</tr>";
+  });
+  bodyEl.innerHTML = html;
+}
 renderWeek();
+renderMini();
 </script>
 </body>
 </html>
