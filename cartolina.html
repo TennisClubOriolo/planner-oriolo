@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La tua cartolina — Tennis Club Oriolo</title>
+<meta name="theme-color" content="#010159">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Nunito',Verdana,sans-serif;background:#edf0f8;color:#17172b}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px 34px}
+  header{background:linear-gradient(120deg,#010159 0%,#0a0a72 60%,#123a8f 100%);color:#fff;margin:10px 0 0;padding:18px 16px 16px;border-radius:22px;box-shadow:0 10px 30px rgba(1,1,89,.25);text-align:left}
+  .hwrap{display:flex;align-items:center;gap:14px}
+  .hwrap img{height:54px;width:auto;flex:0 0 auto}
+  header h1{margin:0;font-size:27px;line-height:1.1}
+  header p{margin:6px 0 0;font-size:14px;color:rgba(255,255,255,.85);line-height:1.45}
+  a.back{display:inline-block;margin:14px 0 10px;color:#010159;background:#fff;border:1.5px solid #010159;border-radius:99px;padding:9px 16px;font-size:14px;text-decoration:none;font-weight:bold;box-shadow:0 2px 8px rgba(1,1,89,.08)}
+  .lock{background:#fff8e1;border:2px solid #e8c766;color:#6b5510;border-radius:16px;padding:13px 15px;font-size:14.5px;line-height:1.5;margin-bottom:14px;text-align:center}
+  h2{font-size:16px;margin:20px 0 10px;color:#010159}
+  input{width:100%;box-sizing:border-box;padding:13px;border:2px solid #d5d5e4;border-radius:14px;font-size:16px;font-family:inherit;background:#fff}
+  .chips{display:flex;gap:8px}
+  .chip{flex:1;padding:13px 6px;border:2px solid #d5d5e4;border-radius:14px;background:#fff;font-size:15px;font-weight:800;text-align:center;cursor:pointer;user-select:none;box-shadow:0 2px 8px rgba(1,1,89,.06)}
+  .chip.on{border-color:#010159;background:#010159;color:#fff}
+  canvas{width:100%;height:auto;border-radius:20px;box-shadow:0 14px 34px rgba(1,1,89,.28);margin-top:16px;display:block;background:#0a0a3c}
+  .azioni{display:flex;gap:9px;margin-top:14px}
+  .azioni button{flex:1;padding:15px 8px;border:0;border-radius:99px;font-size:16px;font-weight:900;font-family:inherit;cursor:pointer}
+  #scarica{background:#e6112f;color:#fff}
+  #condividi{background:#1fb457;color:#fff}
+  .nota{font-size:13px;color:#55556e;margin-top:12px;line-height:1.5;text-align:center}
+  h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-weight:400}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hwrap">
+      <img src="logo-bianco.png" alt="Tennis Club Oriolo">
+      <div>
+        <h1>📸 La tua cartolina</h1>
+        <p>Crea e condividi la tua partita al club</p>
+      </div>
+    </div>
+  </header>
+
+  <a class="back" href="index.html">← Torna al planner</a>
+
+  <div class="lock">🔒 <b>Anteprima</b> — questa pagina si sblocca il <b>1° gennaio 2027</b>.<br>Intanto puoi già provarla: crea la tua cartolina di esempio!</div>
+
+  <h2>Il tuo nome</h2>
+  <input type="text" id="nome" placeholder="Es. Marco Rossi" maxlength="30" autocomplete="name">
+
+  <h2>Dove hai giocato?</h2>
+  <div class="chips" id="campi">
+    <div class="chip on" data-v="Terra">🟠 Terra</div>
+    <div class="chip" data-v="Sintetico">🔵 Sintetico</div>
+    <div class="chip" data-v="Indoor">🏠 Indoor</div>
+  </div>
+
+  <canvas id="cv" width="1080" height="1350"></canvas>
+
+  <div class="azioni">
+    <button id="scarica" type="button">⬇️ Scarica</button>
+    <button id="condividi" type="button">📲 Condividi</button>
+  </div>
+  <p class="nota">Condividila su WhatsApp o nelle storie Instagram: è la pubblicità più bella del club, la fanno i giocatori! 🎾</p>
+</div>
+
+<script>
+(function(){
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var W = 1080, H = 1350;
+  var campo = 'Terra';
+  var foto = new Image();
+  var logo = new Image();
+  var pronti = 0;
+  function onReady(){ pronti++; if (pronti >= 2) disegna(); }
+  foto.onload = onReady; foto.onerror = onReady; foto.src = 'foto-cartolina.webp';
+  logo.onload = onReady; logo.onerror = onReady; logo.src = 'logo-bianco.png';
+
+  var giorni = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
+  var mesi = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+
+  function disegna(){
+    var n = new Date();
+    var nome = (document.getElementById('nome').value || '').trim() || 'Il tuo nome';
+    // sfondo
+    ctx.fillStyle = '#0a0a3c'; ctx.fillRect(0, 0, W, H);
+    if (foto.complete && foto.naturalWidth) {
+      var sc = Math.max(W / foto.naturalWidth, H / foto.naturalHeight);
+      var w = foto.naturalWidth * sc, h = foto.naturalHeight * sc;
+      ctx.drawImage(foto, (W - w) / 2, (H - h) / 2, w, h);
+    }
+    // velo per leggere il testo
+    var g = ctx.createLinearGradient(0, H * 0.42, 0, H);
+    g.addColorStop(0, 'rgba(4,4,28,0)');
+    g.addColorStop(0.55, 'rgba(4,4,28,.45)');
+    g.addColorStop(1, 'rgba(4,4,28,.92)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var g2 = ctx.createLinearGradient(0, 0, 0, 260);
+    g2.addColorStop(0, 'rgba(4,4,28,.45)'); g2.addColorStop(1, 'rgba(4,4,28,0)');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, 260);
+    // logo
+    if (logo.complete && logo.naturalWidth) {
+      var lw = 300, lh = lw * logo.naturalHeight / logo.naturalWidth;
+      ctx.drawImage(logo, 44, 40, lw, lh);
+    }
+    ctx.textAlign = 'left';
+    // scritta grande
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '128px "Bebas Neue", "Nunito", sans-serif';
+    ctx.fillText('HO GIOCATO', 52, 1005);
+    ctx.fillText('QUI! 🎾', 52, 1135);
+    // nome
+    ctx.fillStyle = '#f2b705';
+    ctx.font = '900 76px "Nunito", sans-serif';
+    var nomeTxt = nome;
+    while (ctx.measureText(nomeTxt).width > W - 104 && nomeTxt.length > 3) nomeTxt = nomeTxt.slice(0, -1);
+    ctx.fillText(nomeTxt, 52, 1235);
+    // riga finale
+    ctx.fillStyle = 'rgba(255,255,255,.94)';
+    ctx.font = '700 42px "Nunito", sans-serif';
+    var dataTxt = giorni[n.getDay()] + ' ' + n.getDate() + ' ' + mesi[n.getMonth()] + ' ' + n.getFullYear();
+    ctx.fillText('Tennis Club Oriolo · Campo ' + campo, 52, 1300);
+    ctx.font = '700 34px "Nunito", sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    ctx.fillText(dataTxt, 52, 1340 - 8);
+  }
+
+  document.getElementById('nome').addEventListener('input', disegna);
+  document.getElementById('campi').addEventListener('click', function(e){
+    var c = e.target.closest('.chip'); if (!c) return;
+    document.querySelectorAll('#campi .chip').forEach(function(x){ x.classList.remove('on'); });
+    c.classList.add('on'); campo = c.getAttribute('data-v'); disegna();
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ disegna(); });
+  disegna();
+
+  document.getElementById('scarica').addEventListener('click', function(){
+    var a = document.createElement('a');
+    a.download = 'cartolina-tennis-club-oriolo.png';
+    a.href = cv.toDataURL('image/png');
+    a.click();
+  });
+  document.getElementById('condividi').addEventListener('click', function(){
+    if (!cv.toBlob) return;
+    cv.toBlob(function(blob){
+      var file = new File([blob], 'cartolina-tennis-club-oriolo.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: 'La mia partita al Tennis Club Oriolo' }).catch(function(){});
+      } else if (navigator.share) {
+        navigator.share({ title: 'La mia partita al Tennis Club Oriolo', text: 'Ho giocato al Tennis Club Oriolo! 🎾' }).catch(function(){});
+      } else {
+        alert('Usa il pulsante Scarica e poi condividi l\'immagine dove vuoi tu 📲');
+      }
+    }, 'image/png');
+  });
+
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+})();
+</script>
+</body>
+</html>
