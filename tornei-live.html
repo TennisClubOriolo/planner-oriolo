@@ -405,7 +405,9 @@ var TORNEO = {
   document.getElementById('pronoInvia').addEventListener('click', function(){
     var msg = document.getElementById('pronoMsg');
     if (!scelto) { msg.textContent = 'Prima tocca il nome di chi vincerà 👆'; return; }
-    var btn = this; btn.disabled = true; msg.textContent = 'Invio in corso…';
+    var btn = this; btn.disabled = true; msg.textContent = 'Invio in corso… può metterci qualche secondo ⏳';
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 25000) : null;
     fetch('https://formsubmit.co/ajax/desiree.calzolaio03@gmail.com', {
       method: 'POST',
       headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
@@ -414,13 +416,17 @@ var TORNEO = {
         _template: 'table',
         'Torneo': 'Torneo adulti maschile — domenica 27 dicembre 2026',
         'Pronostico': scelto
-      })
-    }).then(function(r){ return r.json(); }).then(function(){
+      }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(r){
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error('ko');
       document.getElementById('pronoConferma').style.display = 'none';
       msg.innerHTML = '✅ Pronostico inviato: <b>' + scelto + '</b>! Buona fortuna 🍀';
     }).catch(function(){
+      if (timer) clearTimeout(timer);
       btn.disabled = false;
-      msg.textContent = 'Non sono riuscito a inviare: riprova tra un attimo 🙏';
+      msg.textContent = 'Il servizio è lento in questo momento: riprova tra un attimo 🙏';
     });
   });
 })();
