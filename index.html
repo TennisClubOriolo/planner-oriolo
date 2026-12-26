@@ -145,6 +145,25 @@
   .sw{width:18px;height:18px;border-radius:5px;border:1px solid rgba(0,0,0,.25);flex:0 0 auto}
   .home-help{margin:14px 2px 0;font-size:.84rem;line-height:1.55;color:var(--muted);text-align:center}
   .src-note{margin:6px 2px 0;font-size:.78rem;color:var(--muted);text-align:center}
+#mascotteBox{display:flex;align-items:center;gap:12px;margin:14px 0 4px}
+#mascotteBox .ace{width:62px;height:62px;flex:0 0 auto;animation:aceBounce 2.4s ease-in-out infinite}
+@keyframes aceBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#mascotteBox .occhi{transform-box:fill-box;transform-origin:center;animation:aceBlink 4.2s infinite}
+@keyframes aceBlink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+#mascotteBox .fumetto{position:relative;background:#fff;border:2px solid #010159;border-radius:14px;
+  padding:10px 14px;font-size:14px;line-height:1.45;color:#17172b;flex:1}
+#mascotteBox .fumetto:before{content:"";position:absolute;left:-9px;top:50%;margin-top:-7px;
+  border-top:7px solid transparent;border-bottom:7px solid transparent;border-right:9px solid #010159}
+#miePartite{background:#fff;border:2px solid #010159;border-radius:16px;padding:14px 16px;margin:14px 0 6px}
+#miePartite .mp-titolo{font-size:16px;font-weight:bold;color:#010159;margin-bottom:10px}
+#miePartite .mp-form{display:flex;gap:8px}
+#miePartite input{flex:1;padding:12px;border:2px solid #d5d5e4;border-radius:12px;font-size:16px;font-family:inherit;min-width:0}
+#miePartite input:focus{outline:none;border-color:#010159}
+#miePartite button{padding:12px 16px;border:0;border-radius:12px;background:#010159;color:#fff;
+  font-size:15px;font-weight:bold;font-family:inherit;cursor:pointer;white-space:nowrap}
+#miePartite button:active{opacity:.85}
+#mpOut{font-size:14px;line-height:1.55;margin-top:10px;color:#17172b}
+#mpOut .riga{padding:3px 0}
 </style>
 </head>
 <body>
@@ -167,7 +186,30 @@
 
   <p class="meteo">☔ Piano B pioggia: in caso di pioggia i campi scoperti (Terra e Sintetico) non sono agibili: riprogramma su WhatsApp o chiedi la palestra Indoor.</p>
 
+  <div id="mascotteBox">
+    <svg class="ace" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" fill="#c6d92e" stroke="#a8bd1f" stroke-width="2"/>
+      <path d="M10 26 Q50 52 10 78" fill="none" stroke="#ffffff" stroke-width="4"/>
+      <path d="M90 26 Q50 52 90 78" fill="none" stroke="#ffffff" stroke-width="4"/>
+      <g class="occhi">
+        <circle cx="38" cy="40" r="6.5" fill="#ffffff"/><circle cx="62" cy="40" r="6.5" fill="#ffffff"/>
+        <circle cx="39" cy="41" r="3.2" fill="#222222"/><circle cx="63" cy="41" r="3.2" fill="#222222"/>
+      </g>
+      <path d="M37 62 Q50 73 63 62" fill="none" stroke="#7a8c14" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+    <div class="fumetto" id="fumetto">Ciao! Sono <b>Ace</b>, la mascotte del club 🎾</div>
+  </div>
+
   <div id="extraInfo"></div>
+
+  <div id="miePartite">
+    <div class="mp-titolo">📊 Le tue partite</div>
+    <div class="mp-form">
+      <input id="mpNome" type="text" placeholder="Scrivi il tuo nome (es. Mario Rossi)" autocomplete="off">
+      <button id="mpBtn" type="button">Cerca 🔎</button>
+    </div>
+    <div id="mpOut"></div>
+  </div>
 
   <div class="week-scroll">
     <table aria-label="Griglia settimanale prenotazioni, tutti i giorni affiancati">
@@ -393,6 +435,78 @@ renderWeek();
     else if (hiddenAt && Date.now() - hiddenAt > 3 * 60 * 1000) { location.reload(); }
   });
   setInterval(function(){ if (!document.hidden) location.reload(); }, 15 * 60 * 1000);
+})();
+</script>
+<script>
+(function(){
+  function norm(x){ return (x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+
+  /* Mascotte Ace: consigli calcolati dai dati della pagina */
+  try {
+    var fumetto = document.getElementById('fumetto');
+    var oggi = DATA.days[0];
+    var msg = null;
+    function tuttoChiuso(day){
+      return ['Terra', 'Sintetico', 'Indoor'].every(function(c){
+        return (day.courts[c] || []).some(function(b){ return b.c === 'chiuso'; });
+      });
+    }
+    if (oggi && tuttoChiuso(oggi)) {
+      msg = 'Oggi è <b>tutto chiuso per festa</b> 🎉 Ci vediamo domani in campo!';
+    } else if (oggi) {
+      var liberiPom = 0;
+      ['Terra', 'Sintetico'].forEach(function(c){
+        var occ = {};
+        (oggi.courts[c] || []).forEach(function(b){
+          var s = parseInt(b.s), e = parseInt(b.e);
+          for (var h = Math.max(s, 12); h < Math.min(e, 18); h++) occ[h] = 1;
+        });
+        for (var h = 12; h < 18; h++) if (!occ[h]) liberiPom++;
+      });
+      if (liberiPom <= 2) msg = 'Oggi pomeriggio è <b>quasi pieno</b>: se vuoi giocare, prenota presto! ⏰';
+    }
+    if (msg) fumetto.innerHTML = msg;
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=42.1573&longitude=12.1386&daily=weather_code&timezone=Europe%2FRome&forecast_days=3')
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (msg || !j.daily || !j.daily.weather_code) return;
+        var code = j.daily.weather_code[1];
+        var pioggia = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].indexOf(code) >= 0;
+        if (pioggia) fumetto.innerHTML = 'Domani è prevista <b>pioggia</b> 🌧️ Meglio puntare sulla palestra Indoor!';
+      })
+      .catch(function(){});
+  } catch(e){}
+
+  /* Le tue partite: cerca il nome tra le prenotazioni in pagina */
+  var GENERICHE = ['scuola', 'torneo', 'lezione', 'chiuso', 'festa', 'adulti', 'femminile', 'maschile', 'agonistico', 'anni'];
+  function cerca(){
+    var out = document.getElementById('mpOut');
+    var tokens = norm(document.getElementById('mpNome').value).trim().split(/\s+/)
+      .filter(function(w){ return w.length >= 3 && GENERICHE.indexOf(w) < 0; });
+    if (!tokens.length) { out.innerHTML = 'Scrivi almeno il tuo nome o il cognome 😊'; return; }
+    var trovate = [];
+    DATA.days.forEach(function(day){
+      ['Terra', 'Sintetico', 'Indoor'].forEach(function(c){
+        (day.courts[c] || []).forEach(function(b){
+          if (b.c === 'chiuso' || b.c === 'nondisp') return;
+          var t = norm(b.t);
+          if (tokens.every(function(w){ return t.indexOf(w) >= 0; })) trovate.push({ day: day, campo: c, b: b });
+        });
+      });
+    });
+    if (!trovate.length) {
+      out.innerHTML = 'Nessuna partita trovata per questo nome nei giorni del planner 🤷<br>Se la prenotazione è a un altro nome, prova con quello!';
+      return;
+    }
+    var html = '🎾 Hai <b>' + trovate.length + (trovate.length === 1 ? ' appuntamento' : ' appuntamenti') + '</b> nei giorni del planner:';
+    trovate.forEach(function(x, i){
+      var p = x.day.data.split('-');
+      html += '<div class="riga">' + (i === 0 ? '👉 ' : '• ') + '<b>' + x.day.giorno + ' ' + parseInt(p[2], 10) + '/' + parseInt(p[1], 10) + '</b> · ' + x.b.s + '–' + x.b.e + ' · ' + x.campo + ' — ' + x.b.t + '</div>';
+    });
+    out.innerHTML = html;
+  }
+  document.getElementById('mpBtn').addEventListener('click', cerca);
+  document.getElementById('mpNome').addEventListener('keydown', function(e){ if (e.key === 'Enter') cerca(); });
 })();
 </script>
 </body>
