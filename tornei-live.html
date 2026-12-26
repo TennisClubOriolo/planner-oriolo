@@ -40,6 +40,20 @@
   .vincitore{background:linear-gradient(180deg,#ffe082,#f2b705);border-radius:16px;padding:18px 16px;text-align:center;
     font-size:19px;font-weight:bold;color:#4a3200;margin-bottom:12px;line-height:1.4}
   .fase{text-align:center;font-size:13px;color:#55556e;margin:2px 0 10px}
+  #pronoBox{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(1,1,89,.08);border-top:6px solid #6a1b9a}
+  #pronoBox h3{margin:0 0 6px;font-size:15px;color:#010159}
+  #pronoScelte{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .pronoChip{flex:1 1 45%;padding:11px 8px;border:2px solid #010159;border-radius:12px;background:#fff;color:#010159;font-size:13.5px;font-weight:bold;font-family:inherit;cursor:pointer}
+  .pronoChip.sel{background:#6a1b9a;border-color:#6a1b9a;color:#fff}
+  #pronoNome{width:100%;box-sizing:border-box;padding:11px 12px;border:2px solid #d9d9e8;border-radius:12px;font-size:14px;font-family:inherit;margin-bottom:10px}
+  #pronoInvia{width:100%;padding:13px;border:0;border-radius:14px;background:#6a1b9a;color:#fff;font-size:15px;font-weight:bold;font-family:inherit;cursor:pointer}
+  #pronoInvia[disabled]{opacity:.55}
+  #pronoMsg{font-size:13.5px;margin-top:8px;line-height:1.45;color:#010159;min-height:18px}
+  .pronoRiga{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:5px 0}
+  .pronoRiga span{flex:0 0 38%;line-height:1.25}
+  .pronoBarra{flex:1;background:#eeeef5;border-radius:99px;height:12px;overflow:hidden}
+  .pronoBarra i{display:block;height:100%;background:#6a1b9a;border-radius:99px}
+  .pronoRiga b{flex:0 0 34px;text-align:right}
   #ruotaBox{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:12px;box-shadow:0 1px 4px rgba(1,1,89,.08);border-top:6px solid #f2b705}
   #ruotaBox h3{margin:0 0 4px;font-size:15px;color:#010159}
   #ruotaWrap{position:relative;width:220px;height:220px;margin:14px auto 4px}
@@ -95,6 +109,19 @@
     </div>
   </div>
 
+  <div id="pronoBox">
+    <h3>🔮 Pronostica il vincitore</h3>
+    <div id="pronoForm">
+      <div style="font-size:13px;color:#55556e;line-height:1.45">Chi vince il torneo? Tocca un nome e invia il tuo pronostico!</div>
+      <div id="pronoScelte"></div>
+      <input id="pronoNome" type="text" placeholder="Il tuo nome (facoltativo)" autocomplete="name">
+      <button id="pronoInvia" type="button">Invia il pronostico 🔮</button>
+      <div id="pronoMsg"></div>
+    </div>
+    <div id="pronoChiuso" style="display:none;font-size:14px;line-height:1.5">🏁 Votazioni chiuse: il torneo è finito!</div>
+    <div id="pronoRisultati"></div>
+  </div>
+
   <div id="contenuto"></div>
 
   <p class="fase">I punteggi si aggiornano durante il torneo: la pagina si ricarica da sola, non devi fare niente 📲</p>
@@ -127,6 +154,7 @@
 <script>
 var TORNEO = {
   "partecipanti": ["Guglielmo Droghini", "Francesco Bevilacqua", "Matteo Cipriano", "Simone Facchini", "Alessandro Culoma", "Alessandro Gentili"],
+  "pronostici": {},
   "gironi": {
     "A": {"giocatori": [], "partite": []},
     "B": {"giocatori": [], "partite": []}
@@ -314,6 +342,103 @@ var TORNEO = {
 
   pool = tutti.slice();
   disegnaRuota(); disegnaMini();
+})();
+</script>
+<script>
+/* 🔮 Pronostica il vincitore */
+(function(){
+  var box = document.getElementById('pronoBox');
+  if (!box) return;
+  var partecipanti = TORNEO.partecipanti || [];
+  var prono = TORNEO.pronostici || {};
+  var scelto = null;
+  var scelteEl = document.getElementById('pronoScelte');
+  partecipanti.forEach(function(nome){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'pronoChip'; b.textContent = nome;
+    b.addEventListener('click', function(){
+      scelto = nome;
+      Array.prototype.forEach.call(scelteEl.children, function(c){ c.classList.remove('sel'); });
+      b.classList.add('sel');
+      document.getElementById('pronoMsg').textContent = '';
+    });
+    scelteEl.appendChild(b);
+  });
+  (function disegnaRisultati(){
+    var tot = 0, k;
+    for (k in prono) tot += prono[k];
+    var el = document.getElementById('pronoRisultati');
+    if (!tot) { el.innerHTML = ''; return; }
+    var righe = partecipanti.slice().sort(function(a, b){ return (prono[b] || 0) - (prono[a] || 0); }).map(function(nome){
+      var v = prono[nome] || 0, pct = Math.round(v / tot * 100);
+      return '<div class="pronoRiga"><span>' + nome + '</span><div class="pronoBarra"><i style="width:' + pct + '%"></i></div><b>' + pct + '%</b></div>';
+    }).join('');
+    el.innerHTML = '<div style="font-size:13px;color:#55556e;margin:10px 0 6px">📊 Come sta votando il pubblico (' + tot + (tot === 1 ? ' voto' : ' voti') + '):</div>' + righe;
+  })();
+  if (TORNEO.vincitore) {
+    document.getElementById('pronoForm').style.display = 'none';
+    document.getElementById('pronoChiuso').style.display = 'block';
+    return;
+  }
+  document.getElementById('pronoInvia').addEventListener('click', function(){
+    var msg = document.getElementById('pronoMsg');
+    if (!scelto) { msg.textContent = 'Prima tocca il nome di chi vincerà 👆'; return; }
+    var btn = this; btn.disabled = true; msg.textContent = 'Invio in corso…';
+    var nomeVotante = document.getElementById('pronoNome').value.trim();
+    fetch('https://formsubmit.co/ajax/desiree.calzolaio03@gmail.com', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+      body: JSON.stringify({
+        _subject: '🔮 Pronostico torneo: ' + scelto,
+        _template: 'table',
+        'Torneo': 'Torneo adulti maschile — domenica 27 dicembre 2026',
+        'Pronostico': scelto,
+        'Nome': nomeVotante || '(anonimo)'
+      })
+    }).then(function(r){ return r.json(); }).then(function(){
+      msg.innerHTML = '✅ Pronostico inviato: <b>' + scelto + '</b>! Buona fortuna 🍀';
+      btn.style.display = 'none';
+    }).catch(function(){
+      btn.disabled = false;
+      msg.textContent = 'Non sono riuscito a inviare: riprova tra un attimo 🙏';
+    });
+  });
+})();
+
+/* 🎊 Coriandoli quando c'è il vincitore */
+(function(){
+  if (!TORNEO.vincitore) return;
+  var colori = ['#010159', '#e6112f', '#f2b705', '#c6d92e', '#ffffff'];
+  var canvas = document.createElement('canvas');
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999';
+  document.body.appendChild(canvas);
+  var ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  var pezzi = [], inizio = Date.now();
+  function lancia(n){
+    for (var i = 0; i < n; i++) pezzi.push({
+      x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * 0.3,
+      w: 6 + Math.random() * 7, h: 8 + Math.random() * 10,
+      vy: 2 + Math.random() * 3, vx: -1.5 + Math.random() * 3,
+      rot: Math.random() * Math.PI, vr: -0.1 + Math.random() * 0.2,
+      colore: colori[Math.floor(Math.random() * colori.length)]
+    });
+  }
+  lancia(120);
+  setTimeout(function(){ lancia(80); }, 700);
+  setTimeout(function(){ lancia(80); }, 1400);
+  (function anima(){
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pezzi.forEach(function(p){
+      p.y += p.vy; p.x += p.vx + Math.sin(p.y / 30); p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.fillStyle = p.colore; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    });
+    pezzi = pezzi.filter(function(p){ return p.y < canvas.height + 30; });
+    if (Date.now() - inizio < 7000) requestAnimationFrame(anima);
+    else canvas.remove();
+  })();
 })();
 </script>
 </body>
