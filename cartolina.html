@@ -25,6 +25,7 @@
   .chips{display:flex;gap:8px}
   .chip{flex:1;padding:13px 6px;border:2px solid #d5d5e4;border-radius:14px;background:#fff;font-size:15px;font-weight:800;text-align:center;cursor:pointer;user-select:none;box-shadow:0 2px 8px rgba(1,1,89,.06)}
   .chip.on{border-color:#010159;background:#010159;color:#fff}
+  #font .chip{font-size:13.5px;padding:12px 3px}
   .swatches{display:flex;gap:10px;flex-wrap:wrap}
   .etichetta{font-size:.85rem;font-weight:800;color:#55556e;margin:12px 0 7px}
   .sw{width:44px;height:44px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 2px 8px rgba(1,1,89,.25)}
@@ -40,7 +41,7 @@
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800;900&family=Playfair+Display:wght@700&family=Lato:wght@700&family=Montserrat:wght@700;800;900&family=Baloo+2:wght@700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="wrap">
@@ -90,6 +91,15 @@
     <div class="sw" data-v="viola" style="background:#5b2a86" title="Viola"></div>
   </div>
 
+  <h2>Stile del testo</h2>
+  <div class="chips" id="font">
+    <div class="chip on" data-v="sportivo">Sportivo</div>
+    <div class="chip" data-v="elegante">Elegante</div>
+    <div class="chip" data-v="moderno">Moderno</div>
+    <div class="chip" data-v="rotondo">Rotondo</div>
+    <div class="chip" data-v="mano">A mano</div>
+  </div>
+
   <div class="anteprima"><canvas id="cv" width="1080" height="1920"></canvas></div>
   <p class="nota">Lo sfondo a quadretti significa <b>trasparente</b>: il PNG che scarichi non ha nessuna foto dentro — ci sono solo le scritte del club, pronte da mettere sopra la tua.</p>
 
@@ -113,6 +123,14 @@
   var ore = '1,5';
   var PALETTE = ['#7ea2ff','#67d7f2','#ff7b7b','#ff9ecf','#ff5da2','#8fe388','#f2b705','#cfa6ff','#ffffff','#26262e'];
   var colori = { accento: '#7ea2ff', nome: '#ffffff', stat: '#ffffff' };
+  var FONTI = {
+    sportivo: { etichetta: '800 36px "Nunito", sans-serif', nome: '900 72px "Nunito", sans-serif', statLabel: '800 27px "Nunito", sans-serif', statVal: '900 47px "Nunito", sans-serif' },
+    elegante: { etichetta: '700 33px "Playfair Display", serif', nome: '700 78px "Playfair Display", serif', statLabel: '700 26px "Lato", sans-serif', statVal: '700 45px "Lato", sans-serif' },
+    moderno:  { etichetta: '800 34px "Montserrat", sans-serif', nome: '900 68px "Montserrat", sans-serif', statLabel: '800 26px "Montserrat", sans-serif', statVal: '800 45px "Montserrat", sans-serif' },
+    rotondo:  { etichetta: '700 37px "Baloo 2", sans-serif', nome: '800 76px "Baloo 2", sans-serif', statLabel: '700 28px "Baloo 2", sans-serif', statVal: '800 48px "Baloo 2", sans-serif' },
+    mano:     { etichetta: '700 44px "Caveat", cursive', nome: '700 98px "Caveat", cursive', statLabel: '700 34px "Caveat", cursive', statVal: '700 52px "Caveat", cursive' }
+  };
+  var fontScelto = 'sportivo';
   var logo = new Image();
   logo.onload = function(){ disegna(); };
   logo.onerror = function(){ disegna(); };
@@ -149,12 +167,12 @@
     // etichetta attività
     try { ctx.letterSpacing = '5px'; } catch(e) {}
     ctx.fillStyle = colori.accento;
-    ctx.font = '800 36px "Nunito", sans-serif';
+    ctx.font = FONTI[fontScelto].etichetta;
     ctx.fillText('PARTITA DI TENNIS', x, yBase);
     try { ctx.letterSpacing = '0px'; } catch(e) {}
     // nome
     ctx.fillStyle = colori.nome;
-    ctx.font = '900 72px "Nunito", sans-serif';
+    ctx.font = FONTI[fontScelto].nome;
     var nomeTxt = nome;
     while (ctx.measureText(nomeTxt).width > W - 128 && nomeTxt.length > 3) nomeTxt = nomeTxt.slice(0, -1);
     ctx.fillText(nomeTxt, x, yBase + 84);
@@ -173,12 +191,12 @@
     cols.forEach(function(c){
       ctx.globalAlpha = .75;
       ctx.fillStyle = colori.stat;
-      ctx.font = '800 27px "Nunito", sans-serif';
+      ctx.font = FONTI[fontScelto].statLabel;
       var wl = ctx.measureText(c.l).width;
       ctx.fillText(c.l, cx, yBase + 178);
       ctx.globalAlpha = 1;
       ctx.fillStyle = colori.stat;
-      ctx.font = '900 47px "Nunito", sans-serif';
+      ctx.font = FONTI[fontScelto].statVal;
       var wv = ctx.measureText(c.v).width;
       ctx.fillText(c.v, cx, yBase + 230);
       cx += Math.max(wl, wv) + 62;
@@ -191,6 +209,16 @@
   }
 
   document.getElementById('nome').addEventListener('input', disegna);
+  document.getElementById('font').addEventListener('click', function(e){
+    var c = e.target.closest('.chip'); if (!c) return;
+    document.querySelectorAll('#font .chip').forEach(function(x){ x.classList.remove('on'); });
+    c.classList.add('on'); fontScelto = c.getAttribute('data-v');
+    if (document.fonts && document.fonts.load) {
+      var F = FONTI[fontScelto];
+      Promise.all([document.fonts.load(F.nome), document.fonts.load(F.etichetta), document.fonts.load(F.statVal)]).then(function(){ disegna(); }).catch(function(){});
+    }
+    disegna();
+  });
   document.getElementById('ore').addEventListener('click', function(e){
     var c = e.target.closest('.chip'); if (!c) return;
     document.querySelectorAll('#ore .chip').forEach(function(x){ x.classList.remove('on'); });
