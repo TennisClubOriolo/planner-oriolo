@@ -111,6 +111,17 @@
   td.c-ivo{background:#F4CCCC}
   td.c-alberto{background:#D9D2E9}
   td.c-chiuso{background:#BFBFBF;font-weight:700;text-align:center}
+  td.c-chiuso,td.torneo{position:relative}
+  td.festa-natale::after{content:"❄";position:absolute;top:4px;right:6px;font-size:1rem;animation:neve 2.6s ease-in-out infinite}
+  td.festa-capodanno::after{content:"✨";position:absolute;top:4px;right:6px;font-size:1rem;animation:brilla 1.8s ease-in-out infinite}
+  td.festa-generica::after{content:"🎉";position:absolute;top:4px;right:6px;font-size:.95rem;animation:brilla 2.4s ease-in-out infinite}
+  td.torneo::after{content:"🏆";position:absolute;top:4px;right:6px;font-size:.95rem;animation:coppa 2s ease-in-out infinite}
+  @keyframes neve{0%,100%{transform:translateY(0) rotate(0deg);opacity:.85}50%{transform:translateY(5px) rotate(25deg);opacity:1}}
+  @keyframes brilla{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.3);opacity:1}}
+  @keyframes coppa{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  @media (prefers-reduced-motion: reduce){
+    td.festa-natale::after,td.festa-capodanno::after,td.festa-generica::after,td.torneo::after{animation:none}
+  }
   td.c-nondisp{background:#BFBFBF;color:#333;text-align:center}
   .legend{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
   .legend h2{font-size:.92rem;margin:0 0 8px}
@@ -208,6 +219,12 @@ function planDay(day){
   return plans;
 }
 
+function festaClass(iso){
+  var md = iso.substring(5);
+  if (md === "12-24" || md === "12-25" || md === "12-26" || md === "01-06") return " festa-natale";
+  if (md === "12-31" || md === "01-01") return " festa-capodanno";
+  return " festa-generica";
+}
 function renderWeek(){
   var headDays = document.getElementById("headDays");
   var headCourts = document.getElementById("headCourts");
@@ -242,9 +259,10 @@ function renderWeek(){
           if (bk.c === "nondisp") {
             html += "<td class='occ c-nondisp" + de + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>Non disponibile</span></td>";
           } else if (bk.c === "chiuso") {
-            html += "<td class='occ c-chiuso" + de + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
+            html += "<td class='occ c-chiuso" + festaClass(day.data) + de + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
           } else {
-            html += "<td class='occ c-" + esc(bk.c) + de + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
+            var torneoCls = (bk.t && bk.t.toLowerCase().indexOf("torneo") >= 0) ? " torneo" : "";
+            html += "<td class='occ c-" + esc(bk.c) + torneoCls + de + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
           }
         }
       });
