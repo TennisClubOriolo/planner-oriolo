@@ -509,9 +509,9 @@ renderWeek();
       'Sono tondo ma veloce, proprio come un buon servizio! 🎾'
     ];
     var aceEl = document.querySelector('#mascotteBox .ace');
+    aceEl.style.cursor = 'pointer';
     var fum2 = document.getElementById('fumetto');
     var timerBattuta = null;
-    aceEl.style.cursor = 'pointer';
     aceEl.addEventListener('click', function(){
       aceEl.style.animation = 'aceSpin .7s ease';
       setTimeout(function(){ aceEl.style.animation = ''; }, 750);
@@ -522,6 +522,11 @@ renderWeek();
     });
   } catch(e){}
 })();
+
+/* Aggiornamento automatico: la pagina prende sempre l'ultima versione */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
 </script>
 </body>
 </html>
