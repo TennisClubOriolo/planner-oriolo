@@ -150,6 +150,7 @@
 @keyframes aceBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 #mascotteBox .occhi{transform-box:fill-box;transform-origin:center;animation:aceBlink 4.2s infinite}
 @keyframes aceBlink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+@keyframes aceSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 #mascotteBox .fumetto{position:relative;order:1;background:#fff;border:2px solid #010159;border-radius:14px;
   padding:9px 12px;font-size:13px;line-height:1.45;color:#17172b;box-shadow:0 2px 8px rgba(1,1,89,.18)}
 #mascotteBox .fumetto:before{content:"";position:absolute;right:-9px;bottom:14px;
@@ -186,6 +187,27 @@
         <circle cx="39" cy="41" r="3.2" fill="#222222"/><circle cx="63" cy="41" r="3.2" fill="#222222"/>
       </g>
       <path d="M37 62 Q50 73 63 62" fill="none" stroke="#7a8c14" stroke-width="4" stroke-linecap="round"/>
+      <g id="vestito-natale" style="display:none">
+        <path d="M26 22 Q40 -6 68 2 Q86 8 84 22 Q54 10 26 22 Z" fill="#e6112f"/>
+        <rect x="22" y="18" width="60" height="11" rx="5.5" fill="#ffffff"/>
+        <circle cx="85" cy="24" r="6" fill="#ffffff"/>
+      </g>
+      <g id="vestito-capodanno" style="display:none">
+        <path d="M36 18 L56 0 L64 18 Q50 24 36 18 Z" fill="#f2b705"/>
+        <path d="M42 10 L62 12" stroke="#e6112f" stroke-width="3"/>
+        <circle cx="56" cy="2" r="4.5" fill="#e6112f"/>
+      </g>
+      <g id="vestito-halloween" style="display:none">
+        <path d="M35 15 L52 -2 L65 15 Q50 21 35 15 Z" fill="#3b2d5c"/>
+        <ellipse cx="50" cy="17" rx="29" ry="5.5" fill="#3b2d5c"/>
+        <rect x="42" y="10" width="17" height="5" fill="#f2b705"/>
+      </g>
+      <g id="vestito-estate" style="display:none">
+        <path d="M25 35 L5 28 M75 35 L95 28" stroke="#222222" stroke-width="4"/>
+        <rect x="25" y="32" width="21" height="16" rx="6" fill="#222222"/>
+        <rect x="54" y="32" width="21" height="16" rx="6" fill="#222222"/>
+        <rect x="44" y="37" width="12" height="4" fill="#222222"/>
+      </g>
     </svg>
     <div class="fumetto" id="fumetto">Ciao! Sono <b>Ace</b>, la mascotte del club 🎾</div>
   </div>
@@ -460,6 +482,45 @@ renderWeek();
       .catch(function(){});
   } catch(e){}
 
+  /* Ace si traveste da solo secondo la stagione */
+  try {
+    var adesso = new Date();
+    var md = (adesso.getMonth() + 1) * 100 + adesso.getDate();
+    var vestito = null;
+    if (md >= 1220 && md <= 1226) vestito = 'vestito-natale';
+    else if (md >= 1227 || md <= 102) vestito = 'vestito-capodanno';
+    else if (md >= 1028 && md <= 1031) vestito = 'vestito-halloween';
+    else if (md >= 615 && md <= 915) vestito = 'vestito-estate';
+    if (vestito) {
+      var vel = document.getElementById(vestito);
+      if (vel) vel.style.display = 'block';
+    }
+  } catch(e){}
+
+  /* Tocca Ace: capriola e battuta a caso */
+  try {
+    var battute = [
+      'Nel tennis «love» vuol dire zero… ma solo nel punteggio! ❤️',
+      'Ho fatto un ace! …Ok, tecnicamente sono io 😎',
+      'Sono sempre di buon umore: la rete mi divide dai problemi! 🎾',
+      'Il mio rovescio? A due mani… e con tutto il corpo! 💪',
+      'Punto, game, partita: e poi tutti a tavola! 🍝',
+      'Consiglio da pro: la palla si colpisce PRIMA del secondo rimbalzo 😄',
+      'Sono tondo ma veloce, proprio come un buon servizio! 🎾'
+    ];
+    var aceEl = document.querySelector('#mascotteBox .ace');
+    var fum2 = document.getElementById('fumetto');
+    var timerBattuta = null;
+    aceEl.style.cursor = 'pointer';
+    aceEl.addEventListener('click', function(){
+      aceEl.style.animation = 'aceSpin .7s ease';
+      setTimeout(function(){ aceEl.style.animation = ''; }, 750);
+      var prima = fum2.innerHTML;
+      fum2.innerHTML = battute[Math.floor(Math.random() * battute.length)];
+      if (timerBattuta) clearTimeout(timerBattuta);
+      timerBattuta = setTimeout(function(){ fum2.innerHTML = prima; }, 6000);
+    });
+  } catch(e){}
 })();
 </script>
 </body>
