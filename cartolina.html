@@ -94,18 +94,6 @@
   <h2>Logo</h2>
   <p class="etichetta">Colore del logo</p>
   <div class="swatches" id="logoColori"></div>
-  <p class="etichetta">Dimensione</p>
-  <div class="chips" id="logoMisura">
-    <div class="chip" data-v="120">Piccolo</div>
-    <div class="chip on" data-v="176">Medio</div>
-    <div class="chip" data-v="248">Grande</div>
-  </div>
-  <p class="etichetta">Posizione</p>
-  <div class="chips" id="logoPos">
-    <div class="chip" data-v="sinistra">Sinistra</div>
-    <div class="chip on" data-v="centro">In mezzo</div>
-    <div class="chip" data-v="destra">Destra</div>
-  </div>
 
   <h2>Stile del testo</h2>
   <div class="chips" id="font">
@@ -261,16 +249,6 @@
       disegna();
     });
   })();
-  document.getElementById('logoMisura').addEventListener('click', function(e){
-    var c = e.target.closest('.chip'); if (!c) return;
-    document.querySelectorAll('#logoMisura .chip').forEach(function(x){ x.classList.remove('on'); });
-    c.classList.add('on'); logoMisura = parseInt(c.getAttribute('data-v'), 10); disegna();
-  });
-  document.getElementById('logoPos').addEventListener('click', function(e){
-    var c = e.target.closest('.chip'); if (!c) return;
-    document.querySelectorAll('#logoPos .chip').forEach(function(x){ x.classList.remove('on'); });
-    c.classList.add('on'); logoPos = c.getAttribute('data-v'); disegna();
-  });
   document.getElementById('font').addEventListener('click', function(e){
     var c = e.target.closest('.chip'); if (!c) return;
     document.querySelectorAll('#font .chip').forEach(function(x){ x.classList.remove('on'); });
