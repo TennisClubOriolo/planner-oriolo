@@ -95,13 +95,14 @@
 
   <div class="azioni">
     <button id="scarica" type="button">⬇️ Scarica il PNG</button>
+    <button id="copia" type="button" style="background:#010159;color:#fff">📋 Copia PNG</button>
     <button id="condividi" type="button">📲 Condividi</button>
   </div>
   <div id="risultato" style="display:none;margin-top:18px;text-align:center">
     <img id="imgRisultato" alt="La tua cartolina PNG trasparente" style="width:min(290px,82%);border-radius:14px;background:conic-gradient(#d8d8e6 25%,#f5f5fa 0 50%,#d8d8e6 0 75%,#f5f5fa 0) 0 0/22px 22px;box-shadow:0 10px 26px rgba(1,1,89,.25)">
     <p class="nota">👆 <b>Tieni premuta l'immagine</b> e tocca <b>«Salva in Foto»</b>.<br>Poi nelle storie mettila sopra la tua foto, allargandola a tutto schermo 📲</p>
   </div>
-  <p class="nota">📲 <b>Come si usa nelle storie:</b> fai la tua foto in campo → scarica questa cornice → apri la storia con la tua foto e aggiungi la cartolina come foto sopra, allargandola a tutto schermo. Fatto! 🎾</p>
+  <p class="nota">📲 <b>Come si usa nelle storie:</b> fai la tua foto in campo → tocca <b>«Copia PNG»</b> → apri la storia con la tua foto, tieni premuto e tocca <b>«Incolla»</b>: allarga la cartolina a tutto schermo. Fatto! 🎾<br>Oppure scarica il PNG e aggiungilo come foto sopra la tua.</p>
 </div>
 
 <script>
@@ -266,6 +267,23 @@
     document.getElementById('imgRisultato').src = url;
     box.style.display = 'block';
     setTimeout(function(){ box.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+  });
+  document.getElementById('copia').addEventListener('click', function(){
+    var btn = this;
+    function ripiego(){
+      var url = cv.toDataURL('image/png');
+      var box = document.getElementById('risultato');
+      document.getElementById('imgRisultato').src = url;
+      box.style.display = 'block';
+      setTimeout(function(){ box.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+    }
+    try {
+      var item = new ClipboardItem({ 'image/png': new Promise(function(res){ cv.toBlob(res, 'image/png'); }) });
+      navigator.clipboard.write([item]).then(function(){
+        btn.textContent = '✅ Copiato!';
+        setTimeout(function(){ btn.textContent = '📋 Copia PNG'; }, 2200);
+      }).catch(ripiego);
+    } catch(e) { ripiego(); }
   });
   document.getElementById('condividi').addEventListener('click', function(){
     if (!cv.toBlob) return;
