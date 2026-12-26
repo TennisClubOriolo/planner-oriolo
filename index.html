@@ -154,16 +154,6 @@
   padding:9px 12px;font-size:13px;line-height:1.45;color:#17172b;box-shadow:0 2px 8px rgba(1,1,89,.18)}
 #mascotteBox .fumetto:before{content:"";position:absolute;right:-9px;bottom:14px;
   border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:9px solid #010159}
-#miePartite{background:#fff;border:2px solid #010159;border-radius:16px;padding:14px 16px;margin:14px 0 6px}
-#miePartite .mp-titolo{font-size:16px;font-weight:bold;color:#010159;margin-bottom:10px}
-#miePartite .mp-form{display:flex;gap:8px}
-#miePartite input{flex:1;padding:12px;border:2px solid #d5d5e4;border-radius:12px;font-size:16px;font-family:inherit;min-width:0}
-#miePartite input:focus{outline:none;border-color:#010159}
-#miePartite button{padding:12px 16px;border:0;border-radius:12px;background:#010159;color:#fff;
-  font-size:15px;font-weight:bold;font-family:inherit;cursor:pointer;white-space:nowrap}
-#miePartite button:active{opacity:.85}
-#mpOut{font-size:14px;line-height:1.55;margin-top:10px;color:#17172b}
-#mpOut .riga{padding:3px 0}
 </style>
 </head>
 <body>
@@ -202,14 +192,7 @@
 
   <div id="extraInfo"></div>
 
-  <div id="miePartite">
-    <div class="mp-titolo">📊 Le tue partite</div>
-    <div class="mp-form">
-      <input id="mpNome" type="text" placeholder="Scrivi il tuo nome (es. Mario Rossi)" autocomplete="off">
-      <button id="mpBtn" type="button">Cerca 🔎</button>
-    </div>
-    <div id="mpOut"></div>
-  </div>
+
 
   <div class="week-scroll">
     <table aria-label="Griglia settimanale prenotazioni, tutti i giorni affiancati">
@@ -477,36 +460,6 @@ renderWeek();
       .catch(function(){});
   } catch(e){}
 
-  /* Le tue partite: cerca il nome tra le prenotazioni in pagina */
-  var GENERICHE = ['scuola', 'torneo', 'lezione', 'chiuso', 'festa', 'adulti', 'femminile', 'maschile', 'agonistico', 'anni'];
-  function cerca(){
-    var out = document.getElementById('mpOut');
-    var tokens = norm(document.getElementById('mpNome').value).trim().split(/\s+/)
-      .filter(function(w){ return w.length >= 3 && GENERICHE.indexOf(w) < 0; });
-    if (!tokens.length) { out.innerHTML = 'Scrivi almeno il tuo nome o il cognome 😊'; return; }
-    var trovate = [];
-    DATA.days.forEach(function(day){
-      ['Terra', 'Sintetico', 'Indoor'].forEach(function(c){
-        (day.courts[c] || []).forEach(function(b){
-          if (b.c === 'chiuso' || b.c === 'nondisp') return;
-          var t = norm(b.t);
-          if (tokens.every(function(w){ return t.indexOf(w) >= 0; })) trovate.push({ day: day, campo: c, b: b });
-        });
-      });
-    });
-    if (!trovate.length) {
-      out.innerHTML = 'Nessuna partita trovata per questo nome nei giorni del planner 🤷<br>Se la prenotazione è a un altro nome, prova con quello!';
-      return;
-    }
-    var html = '🎾 Hai <b>' + trovate.length + (trovate.length === 1 ? ' appuntamento' : ' appuntamenti') + '</b> nei giorni del planner:';
-    trovate.forEach(function(x, i){
-      var p = x.day.data.split('-');
-      html += '<div class="riga">' + (i === 0 ? '👉 ' : '• ') + '<b>' + x.day.giorno + ' ' + parseInt(p[2], 10) + '/' + parseInt(p[1], 10) + '</b> · ' + x.b.s + '–' + x.b.e + ' · ' + x.campo + ' — ' + x.b.t + '</div>';
-    });
-    out.innerHTML = html;
-  }
-  document.getElementById('mpBtn').addEventListener('click', cerca);
-  document.getElementById('mpNome').addEventListener('keydown', function(e){ if (e.key === 'Enter') cerca(); });
 })();
 </script>
 </body>
