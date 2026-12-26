@@ -52,6 +52,7 @@
     overflow-wrap:break-word;
   }
   .actions a:active{opacity:.85}
+  .wx{font-size:15px;white-space:nowrap}
   .meteo{
     margin:12px 0 0;background:#fff8e1;border:1px solid #e3cf8a;color:#4a3f10;
     border-radius:12px;padding:10px 12px;font-size:.86rem;line-height:1.5;
@@ -150,6 +151,10 @@
       <a href="https://provatennis.altervista.org" target="_blank" rel="noopener">🌐 Prenota sul portale</a>
       <a href="https://wa.me/393926540830?text=Ciao!%20Vorrei%20prenotare%20un%20campo%20da%20tennis." target="_blank" rel="noopener">💬 Scrivici su WhatsApp</a>
     </div>
+    <div class="actions">
+      <a href="cerco-compagno.html?tipo=singolo">🤝 Cerco compagno · Singolo</a>
+      <a href="cerco-compagno.html?tipo=doppio">👥 Cerco compagni · Doppio</a>
+    </div>
   </header>
 
   <p class="meteo">☔ Piano B pioggia: in caso di pioggia i campi scoperti (Terra e Sintetico) non sono agibili: riprogramma su WhatsApp o chiedi la palestra Indoor.</p>
@@ -242,7 +247,7 @@ function renderWeek(){
   var hd = "<th class='th-ora' scope='col'>Ora</th>";
   var hc = "<th class='th-ora' scope='col' aria-hidden='true'></th>";
   DATA.days.forEach(function(day){
-    hd += "<th scope='colgroup' colspan='3'>" + esc(day.giorno) + " " + esc(fmtDate(day.data)) + "</th>";
+    hd += "<th scope='colgroup' colspan='3'>" + esc(day.giorno) + " " + esc(fmtDate(day.data)) + " <span class='wx' data-d='" + day.data + "'></span></th>";
     COURTS.forEach(function(court, ci){
       hc += "<th scope='col'" + (ci === COURTS.length - 1 ? " class='day-end'" : "") + ">" + esc(court) + "</th>";
     });
@@ -281,6 +286,34 @@ function renderWeek(){
   bodyEl.innerHTML = html;
 }
 renderWeek();
+
+/* Meteo giornaliero (Open-Meteo, Oriolo Romano): icona e temperatura massima sopra ogni giorno */
+(function(){
+  function icona(code){
+    if(code===0) return "☀️";
+    if(code===1) return "🌤️";
+    if(code===2) return "⛅";
+    if(code===3) return "☁️";
+    if(code===45||code===48) return "🌫️";
+    if(code===51||code===53||code===55||code===80||code===81||code===82) return "🌦️";
+    if(code===56||code===57||code===61||code===63||code===65||code===66||code===67) return "🌧️";
+    if(code===71||code===73||code===75||code===77||code===85||code===86) return "🌨️";
+    if(code===95||code===96||code===99) return "⛈️";
+    return "";
+  }
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=42.1573&longitude=12.1386&daily=weather_code,temperature_2m_max&timezone=Europe%2FRome&forecast_days=16")
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      if(!j.daily || !j.daily.time) return;
+      var mappa = {};
+      j.daily.time.forEach(function(d, i){ mappa[d] = {c: j.daily.weather_code[i], t: Math.round(j.daily.temperature_2m_max[i])}; });
+      document.querySelectorAll(".wx").forEach(function(el){
+        var w = mappa[el.getAttribute("data-d")];
+        if(w) el.textContent = icona(w.c) + " " + w.t + "°";
+      });
+    })
+    .catch(function(){});
+})();
 </script>
 </body>
 </html>
