@@ -179,6 +179,25 @@ h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ===== Movimento ===== */
+header{position:relative;overflow:hidden}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+header{animation:fadeUp .6s ease both}
+.meteo{animation:fadeUp .6s .15s ease both}
+.nextfree{animation:fadeUp .6s .25s ease both,pulseFree 2.6s 1.4s ease-in-out infinite}
+@keyframes pulseFree{0%,100%{box-shadow:0 2px 10px rgba(1,1,89,.08)}50%{box-shadow:0 4px 24px rgba(217,164,0,.5)}}
+.eventbanner{position:relative;overflow:hidden;animation:fadeUp .6s .35s ease both}
+.eventbanner::after{content:'';position:absolute;top:0;bottom:0;left:0;width:55%;background:linear-gradient(115deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-130%);animation:sheen 3.8s 1.2s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%{transform:translateX(-130%)}45%,100%{transform:translateX(260%)}}
+.week-scroll{animation:fadeUp .7s .45s ease both}
+.legend{animation:fadeUp .7s .6s ease both}
+th.oggi-h{animation:oggiPulse 2.2s ease-in-out infinite}
+@keyframes oggiPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.28)}}
+#ballmove{position:absolute;top:10px;left:-46px;width:32px;height:32px;z-index:3;pointer-events:none;animation:ballCross 12s linear infinite}
+@keyframes ballCross{0%{left:-46px;transform:translateY(0) rotate(0deg)}7%{transform:translateY(16px)}14%{transform:translateY(0)}21%{transform:translateY(16px)}28%{transform:translateY(0)}35%{transform:translateY(12px)}42%{left:calc(100% + 12px);transform:translateY(4px) rotate(320deg)}100%{left:calc(100% + 12px);transform:translateY(4px) rotate(320deg)}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -583,6 +602,10 @@ if ('serviceWorker' in navigator) {
     });
   } catch(e) {}
 })();
+</script>
+
+<script>
+(function(){var h=document.querySelector('header');if(!h)return;var b=document.createElement('div');b.id='ballmove';b.innerHTML='<svg viewBox="0 0 100 100" width="32" height="32"><circle cx="50" cy="50" r="46" fill="#c6d92e" stroke="#a8bd1f" stroke-width="3"/><path d="M12 24 Q50 50 12 76" fill="none" stroke="#ffffff" stroke-width="5"/><path d="M88 24 Q50 50 88 76" fill="none" stroke="#ffffff" stroke-width="5"/></svg>';h.appendChild(b);})();
 </script>
 </body>
 </html>
