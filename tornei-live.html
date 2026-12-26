@@ -75,6 +75,8 @@
 
   <div id="ruotaBox">
     <h3>🎡 Estrazione gironi</h3>
+    <div id="ruotaLock" style="display:none;text-align:center;font-size:15px;line-height:1.6;padding:12px 4px">🔒<br><b>Estrazione bloccata</b><br>La ruota si sblocca <b>domani alle 10:00</b>,<br>all'inizio del torneo 🎡</div>
+    <div id="ruotaInner">
     <div style="font-size:13px;color:#55556e;line-height:1.45">La ruota si riempie da sola con gli iscritti del torneo. Gira per formare i due gironi!</div>
     <div id="ruotaWrap">
       <div id="puntatore">▼</div>
@@ -90,6 +92,7 @@
     <button id="copiaGironi" type="button">📋 Copia i gironi</button>
     <button id="ricomincia" type="button">↺ Ricomincia l'estrazione</button>
     <div style="font-size:12.5px;color:#55556e;margin-top:8px;line-height:1.45">A estrazione finita, manda i gironi a Muse in chat: aggiorna subito il tabellone qui sotto.</div>
+    </div>
   </div>
 
   <div id="contenuto"></div>
@@ -299,6 +302,16 @@ var TORNEO = {
     esito.textContent = 'Pronti? Tocca GIRA!';
     disegnaRuota(); disegnaMini();
   });
+  /* La ruota si sblocca all'inizio del torneo: domenica 27/12/2026 alle 10:00 */
+  var sblocco = new Date('2026-12-27T10:00:00+01:00').getTime();
+  function aggiornaLock(){
+    var aperta = Date.now() >= sblocco;
+    document.getElementById('ruotaLock').style.display = aperta ? 'none' : 'block';
+    document.getElementById('ruotaInner').style.display = aperta ? 'block' : 'none';
+  }
+  aggiornaLock();
+  setInterval(aggiornaLock, 20000);
+
   pool = tutti.slice();
   disegnaRuota(); disegnaMini();
 })();
