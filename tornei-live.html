@@ -45,7 +45,7 @@
   #pronoScelte{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
   .pronoChip{flex:1 1 45%;padding:11px 8px;border:2px solid #010159;border-radius:12px;background:#fff;color:#010159;font-size:13.5px;font-weight:bold;font-family:inherit;cursor:pointer}
   .pronoChip.sel{background:#6a1b9a;border-color:#6a1b9a;color:#fff}
-  #pronoNome{width:100%;box-sizing:border-box;padding:11px 12px;border:2px solid #d9d9e8;border-radius:12px;font-size:14px;font-family:inherit;margin-bottom:10px}
+  #pronoCambia{width:100%;padding:11px;border:2px solid #6a1b9a;border-radius:14px;background:#fff;color:#6a1b9a;font-size:14px;font-weight:bold;font-family:inherit;cursor:pointer;margin-top:8px}
   #pronoInvia{width:100%;padding:13px;border:0;border-radius:14px;background:#6a1b9a;color:#fff;font-size:15px;font-weight:bold;font-family:inherit;cursor:pointer}
   #pronoInvia[disabled]{opacity:.55}
   #pronoMsg{font-size:13.5px;margin-top:8px;line-height:1.45;color:#010159;min-height:18px}
@@ -112,10 +112,13 @@
   <div id="pronoBox">
     <h3>🔮 Pronostica il vincitore</h3>
     <div id="pronoForm">
-      <div style="font-size:13px;color:#55556e;line-height:1.45">Chi vince il torneo? Tocca un nome e invia il tuo pronostico!</div>
+      <div style="font-size:13px;color:#55556e;line-height:1.45">Chi vince il torneo? Tocca il nome di chi vincerà e conferma il pronostico!</div>
       <div id="pronoScelte"></div>
-      <input id="pronoNome" type="text" placeholder="Il tuo nome (facoltativo)" autocomplete="name">
-      <button id="pronoInvia" type="button">Invia il pronostico 🔮</button>
+      <div id="pronoConferma" style="display:none">
+        <div id="pronoSceltoTesto" style="font-size:14.5px;line-height:1.45;margin-bottom:10px"></div>
+        <button id="pronoInvia" type="button">✔️ Sì, confermo</button>
+        <button id="pronoCambia" type="button">Cambia nome</button>
+      </div>
       <div id="pronoMsg"></div>
     </div>
     <div id="pronoChiuso" style="display:none;font-size:14px;line-height:1.5">🏁 Votazioni chiuse: il torneo è finito!</div>
@@ -361,6 +364,8 @@ var TORNEO = {
       Array.prototype.forEach.call(scelteEl.children, function(c){ c.classList.remove('sel'); });
       b.classList.add('sel');
       document.getElementById('pronoMsg').textContent = '';
+      document.getElementById('pronoSceltoTesto').innerHTML = 'Hai scelto <b>' + nome + '</b>. Confermi il pronostico?';
+      document.getElementById('pronoConferma').style.display = 'block';
     });
     scelteEl.appendChild(b);
   });
@@ -380,11 +385,16 @@ var TORNEO = {
     document.getElementById('pronoChiuso').style.display = 'block';
     return;
   }
+  document.getElementById('pronoCambia').addEventListener('click', function(){
+    scelto = null;
+    Array.prototype.forEach.call(scelteEl.children, function(c){ c.classList.remove('sel'); });
+    document.getElementById('pronoConferma').style.display = 'none';
+    document.getElementById('pronoMsg').textContent = '';
+  });
   document.getElementById('pronoInvia').addEventListener('click', function(){
     var msg = document.getElementById('pronoMsg');
     if (!scelto) { msg.textContent = 'Prima tocca il nome di chi vincerà 👆'; return; }
     var btn = this; btn.disabled = true; msg.textContent = 'Invio in corso…';
-    var nomeVotante = document.getElementById('pronoNome').value.trim();
     fetch('https://formsubmit.co/ajax/desiree.calzolaio03@gmail.com', {
       method: 'POST',
       headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
@@ -392,12 +402,11 @@ var TORNEO = {
         _subject: '🔮 Pronostico torneo: ' + scelto,
         _template: 'table',
         'Torneo': 'Torneo adulti maschile — domenica 27 dicembre 2026',
-        'Pronostico': scelto,
-        'Nome': nomeVotante || '(anonimo)'
+        'Pronostico': scelto
       })
     }).then(function(r){ return r.json(); }).then(function(){
+      document.getElementById('pronoConferma').style.display = 'none';
       msg.innerHTML = '✅ Pronostico inviato: <b>' + scelto + '</b>! Buona fortuna 🍀';
-      btn.style.display = 'none';
     }).catch(function(){
       btn.disabled = false;
       msg.textContent = 'Non sono riuscito a inviare: riprova tra un attimo 🙏';
