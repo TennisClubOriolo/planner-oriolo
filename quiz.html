@@ -98,9 +98,8 @@ var QUIZ = {
       const best = {};
       Object.values(dati).forEach(v => { if (v && v.nome) { const k = v.nome.toLowerCase(); if (!(k in best) || v.punti > best[k].punti) best[k] = v; } });
       const righe = Object.values(best).sort((a, b) => b.punti - a.punti || a.ts - b.ts);
-      const med = ["🥇", "🥈", "🥉"];
       document.getElementById("listaClass").innerHTML = righe.length ? righe.map((v, i) =>
-        '<div class="riga' + (nome && v.nome.toLowerCase() === nome.toLowerCase() ? " io" : "") + '"><span class="pos">' + (med[i] || (i + 1) + "°") + '</span><span class="chi">' + v.nome.replace(/</g, "&lt;") + '</span><span>' + v.punti + "/3</span></div>"
+        '<div class="riga' + (nome && v.nome.toLowerCase() === nome.toLowerCase() ? " io" : "") + '"><span class="pos">' + (v.punti === 3 ? "🥇" : v.punti === 2 ? "🥈" : v.punti === 1 ? "🥉" : (i + 1) + "°") + '</span><span class="chi">' + v.nome.replace(/</g, "&lt;") + '</span><span>' + v.punti + "/3</span></div>"
       ).join("") : '<p style="text-align:center;color:#55556e;font-weight:700">Nessun punteggio ancora: sii il primo! 💪</p>';
     });
   }
