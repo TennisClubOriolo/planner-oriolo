@@ -33,7 +33,6 @@
   button.send{width:100%;margin-top:18px;padding:16px;border:0;border-radius:99px;background:#e6112f;color:#fff;font-size:18px;font-weight:bold;font-family:inherit;cursor:pointer}
   button.send:disabled{opacity:.6}
   .err{display:none;background:#fdecec;border:2px solid #e6112f;color:#7a1f1f;border-radius:14px;padding:12px 14px;font-size:14px;margin-top:14px;line-height:1.45}
-  .ok{display:none;background:#eaf7ea;border:2px solid #2e7d32;color:#1b4d1e;border-radius:14px;padding:16px;font-size:16px;margin-top:18px;text-align:center;line-height:1.5}
   h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-weight:400}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,94 +53,113 @@
 
   <a class="back" href="index.html">← Torna al planner</a>
 
-  <p class="intro">Scrivi un messaggio per gli altri giocatori: cerchi qualcuno per giocare, saluti, dritte sui campi… Ogni giorno la chat riparte da zero! I messaggi li legge prima la segreteria e poi compaiono qui, <b>con il tuo nome</b> (niente anonimi 😉).</p>
+  <p class="intro">Scrivi un messaggio per gli altri giocatori: cerchi qualcuno per giocare, saluti, dritte sui campi… Ogni giorno la chat riparte da zero! I messaggi compaiono <b>subito, in diretta</b>, <b>con il tuo nome</b> (niente anonimi 😉). La segreteria può rimuovere i messaggi non adatti.</p>
 
-  <div id="lista"></div>
+  <div id="lista"><div class="vuoto" id="carico">Carico i messaggi… ⏳</div></div>
 
-  <form id="f" novalidate>
-    <h2>Il tuo nome</h2>
-    <input type="text" id="nome" placeholder="Nome e cognome" autocomplete="name" maxlength="60">
-    <h2>Il tuo messaggio</h2>
-    <textarea id="testo" rows="3" maxlength="300" placeholder="Es. Chi gioca oggi pomeriggio? Cerco un quarto per un doppio 🎾"></textarea>
-    <p class="privacy">🔒 Il messaggio viene letto dalla segreteria e poi pubblicato qui con il tuo nome. Per favore niente numeri di telefono nei messaggi.</p>
-    <div class="err" id="err"></div>
-    <button type="submit" class="send" id="send">Invia il messaggio 💬</button>
-    <div class="ok" id="ok">✅ <b>Messaggio inviato!</b><br>Lo vedrai qui appena la segreteria lo pubblica.</div>
-  </form>
+  <h2>✍️ Scrivi tu</h2>
+  <input id="nome" type="text" maxlength="40" placeholder="Il tuo nome (obbligatorio)" autocomplete="name">
+  <textarea id="testo" rows="3" maxlength="300" placeholder="Il tuo messaggio (max 300 caratteri)"></textarea>
+  <div class="err" id="err"></div>
+  <button class="send" id="invia">Invia il messaggio 🚀</button>
+  <p class="privacy">🔒 Non scrivere numeri di telefono o dati personali: la chat è pubblica e visibile a tutti. Per prenotare usa il portale o WhatsApp alla segreteria.</p>
 </div>
 
 <script>
-var MESSAGGI = [];
+  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
+  document.getElementById('oggi').textContent = 'La bacheca dei giocatori · ' + new Date().toLocaleDateString('it-IT', { weekday: 'long', day: 'numeric', month: 'long' });
+  try { var n = localStorage.getItem('chatNome'); if (n) document.getElementById('nome').value = n; } catch (e) {}
 </script>
-<script>
-(function(){
-  var giorni = ['domenica','lunedì','martedì','mercoledì','giovedì','venerdì','sabato'];
-  var mesi = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
-  var n = new Date();
-  var oggiEl = document.getElementById('oggi');
-  if (oggiEl) oggiEl.textContent = 'Oggi: ' + giorni[n.getDay()] + ' ' + n.getDate() + ' ' + mesi[n.getMonth()] + ' ' + n.getFullYear();
-  var iso = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
-  var lista = document.getElementById('lista');
-  var diOggi = (MESSAGGI || []).filter(function(m){ return m.data === iso; });
-  if (!diOggi.length) {
-    var v = document.createElement('div');
-    v.className = 'vuoto';
-    v.textContent = 'Ancora nessun messaggio oggi… scrivi tu il primo! 👋';
-    lista.appendChild(v);
-  } else {
-    diOggi.forEach(function(m){
-      var box = document.createElement('div'); box.className = 'msg';
-      var top = document.createElement('div'); top.className = 'top';
-      var nm = document.createElement('span'); nm.className = 'nome'; nm.textContent = m.nome;
-      var ora = document.createElement('span'); ora.className = 'ora'; ora.textContent = m.ora || '';
-      top.appendChild(nm); top.appendChild(ora);
-      var tx = document.createElement('div'); tx.className = 'testo'; tx.textContent = m.testo;
-      box.appendChild(top); box.appendChild(tx);
-      lista.appendChild(box);
-    });
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+  import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCp-uwHqUh1gQtfUXERrYEwdLOlExKzUD8",
+    authDomain: "planner-oriolo-chat.firebaseapp.com",
+    databaseURL: "https://planner-oriolo-chat-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "planner-oriolo-chat",
+    storageBucket: "planner-oriolo-chat.firebasestorage.app",
+    messagingSenderId: "328774969302",
+    appId: "1:328774969302:web:3811b80caa60bc8c316677"
+  };
+
+  const lista = document.getElementById('lista');
+  const err = document.getElementById('err');
+  const btn = document.getElementById('invia');
+  const d = new Date();
+  const oggiKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+  function mostraErr(t) { err.textContent = t; err.style.display = 'block'; }
+  function nascondiErr() { err.style.display = 'none'; }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  let conteggio = 0;
+  const visti = new Set();
+  function segnaLetti() {
+    try { localStorage.setItem('chatLettiData', oggiKey); localStorage.setItem('chatLetti', String(conteggio)); } catch (e) {}
+  }
+  function aggiungiMsg(m) {
+    const carico = document.getElementById('carico');
+    if (carico) carico.remove();
+    const vuoto = document.getElementById('vuoto');
+    if (vuoto) vuoto.remove();
+    const div = document.createElement('div');
+    div.className = 'msg';
+    div.innerHTML = '<div class="top"><span class="nome">' + esc(m.nome) + '</span><span class="ora">' + esc(m.ora || '') + '</span></div><div class="testo">' + esc(m.testo) + '</div>';
+    lista.appendChild(div);
+    conteggio++;
+    segnaLetti();
   }
 
-  var form = document.getElementById('f');
-  var err = document.getElementById('err');
-  function fail(msg){ err.textContent = msg; err.style.display = 'block'; }
-  form.addEventListener('submit', function(ev){
-    ev.preventDefault();
-    err.style.display = 'none';
-    document.getElementById('ok').style.display = 'none';
-    var nome = document.getElementById('nome').value.trim();
-    var testo = document.getElementById('testo').value.trim();
-    if (nome.length < 2) return fail('Scrivi il tuo nome: i messaggi anonimi non vengono pubblicati 😊');
-    if (testo.length < 2) return fail('Scrivi il messaggio prima di inviare 💬');
-    if (/\d{6,}/.test(testo.replace(/[\s.]/g, ''))) return fail('Nei messaggi non si possono mettere numeri di telefono, grazie! 📵');
-    var btn = document.getElementById('send');
-    btn.disabled = true; btn.textContent = 'Invio in corso…';
-    fetch('https://formsubmit.co/ajax/desiree.calzolaio03@gmail.com', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        _subject: '💬 Chat del giorno: ' + nome,
-        _template: 'table',
-        Nome: nome,
-        Messaggio: testo
-      })
-    }).then(function(r){ return r.json(); }).then(function(j){
-      if (j.success === 'true' || j.success === true) {
-        document.getElementById('ok').style.display = 'block';
-        document.getElementById('testo').value = '';
-        btn.textContent = 'Invia il messaggio 💬'; btn.disabled = false;
-      } else {
-        btn.textContent = 'Invia il messaggio 💬'; btn.disabled = false;
-        fail('Invio non riuscito: riprova tra un attimo 🙏');
-      }
-    }).catch(function(){
-      btn.textContent = 'Invia il messaggio 💬'; btn.disabled = false;
-      fail('Invio non riuscito: controlla la connessione e riprova 🙏');
-    });
-  });
+  let chatRef = null;
+  try {
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    chatRef = ref(db, 'chat/' + oggiKey);
+    onChildAdded(chatRef, (snap) => {
+      if (visti.has(snap.key)) return;
+      visti.add(snap.key);
+      aggiungiMsg(snap.val() || {});
+    }, (e) => { mostraErr('Non riesco a caricare la chat: controlla la connessione e ricarica la pagina 🙏'); });
+    setTimeout(() => {
+      const carico = document.getElementById('carico');
+      if (carico) carico.outerHTML = '<div class="vuoto" id="vuoto">Nessun messaggio per ora: scrivi tu il primo! 🎾</div>';
+    }, 2500);
+  } catch (e) {
+    mostraErr('La chat non è disponibile in questo momento 🙏');
+  }
 
-  setTimeout(function(){ location.reload(); }, 60000);
-  if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
-})();
+  const PAROLACCE = ['cazzo', 'merda', 'stronz', 'vaffanculo', 'fanculo', 'puttana', 'troia', 'bastardo', 'coglion', 'minchia', 'fott', 'porco dio', 'porcodio', 'dio cane', 'diocane'];
+  function filtro(t) {
+    const low = ' ' + t.toLowerCase() + ' ';
+    if (/(\+?\d[\d\s.\-]{6,}\d)/.test(t)) return 'Nel messaggio sembra esserci un numero di telefono: per privacy non si può pubblicare 🙏';
+    for (let i = 0; i < PAROLACCE.length; i++) { if (low.indexOf(PAROLACCE[i]) !== -1) return 'Occhio al linguaggio 😉 riscrivi il messaggio in modo più gentile, grazie!'; }
+    return '';
+  }
+
+  btn.addEventListener('click', async () => {
+    nascondiErr();
+    const nome = document.getElementById('nome').value.trim();
+    const testo = document.getElementById('testo').value.trim();
+    if (!nome) { mostraErr('Scrivi il tuo nome: in chat non si è anonimi 😉'); return; }
+    if (!testo) { mostraErr('Scrivi il messaggio prima di inviare 😉'); return; }
+    const f = filtro(testo) || filtro(nome);
+    if (f) { mostraErr(f); return; }
+    if (!chatRef) { mostraErr('La chat non è disponibile in questo momento 🙏'); return; }
+    btn.disabled = true;
+    try {
+      const ora = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+      await push(chatRef, { nome: nome, testo: testo, ora: ora, ts: Date.now() });
+      try { localStorage.setItem('chatNome', nome); } catch (e) {}
+      document.getElementById('testo').value = '';
+    } catch (e) {
+      mostraErr('Invio non riuscito: controlla la connessione e riprova 🙏');
+    }
+    btn.disabled = false;
+  });
 </script>
 </body>
 </html>
