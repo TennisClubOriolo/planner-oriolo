@@ -129,7 +129,7 @@ var QUIZ = {
   }
 
   if (fatto !== null) {
-    box.innerHTML = '<div class="punteggio">' + fatto + ' / 3</div><p class="esito">Hai già giocato l'edizione di questa settimana, ' + (nome ? nome.replace(/</g, "&lt;") : "campione") + '!<br><span style="color:#55556e;font-size:.9rem">Nuove domande lunedì prossimo 🎾</span></p>';
+    box.innerHTML = '<div class="punteggio">' + fatto + ' / 3</div><p class="esito">Hai già completato il quiz di questa settimana, ' + (nome ? nome.replace(/</g, "&lt;") : "campione") + '!<br><span style="color:#55556e;font-size:.9rem">Nuove domande lunedì prossimo 🎾</span></p>';
     mostraClassifica();
   } else if (!nome) {
     box.innerHTML = '<p class="domanda">Come ti chiami?</p><input id="nome" type="text" maxlength="30" placeholder="Il tuo nome" autocomplete="off"><button class="btn" id="start">Inizia il quiz 🎾</button>';
