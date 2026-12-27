@@ -621,6 +621,11 @@ if ('serviceWorker' in navigator) {
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
   import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+  const statoDot = { agg: false, voti: false };
+  function aggiornaDotTornei() {
+    const dot = document.getElementById('dotTornei');
+    if (dot) dot.classList.toggle('on', statoDot.agg || statoDot.voti);
+  }
   try {
     const app = initializeApp({
       apiKey: "AIzaSyCp-uwHqUh1gQtfUXERrYEwdLOlExKzUD8",
@@ -643,6 +648,15 @@ if ('serviceWorker' in navigator) {
       const dot = document.getElementById('dotChat');
       if (dot) dot.classList.toggle('on', n > visti);
     }, () => {});
+    onValue(ref(db, 'pronostici'), (snap) => {
+      let tot = 0;
+      if (snap.exists()) { const v = snap.val(); for (const k in v) tot += (v[k] || 0); }
+      let visti = null;
+      try { const x = localStorage.getItem('pronoVotiVisti'); if (x !== null) visti = parseInt(x, 10) || 0; } catch (e) {}
+      if (visti === null) { try { localStorage.setItem('pronoVotiVisti', String(tot)); } catch (e) {} visti = tot; }
+      statoDot.voti = tot > visti;
+      aggiornaDotTornei();
+    }, () => {});
   } catch (e) {}
   try {
     fetch('tornei-live.html', { cache: 'no-store' }).then(r => r.text()).then(t => {
@@ -651,8 +665,8 @@ if ('serviceWorker' in navigator) {
       let visto = null;
       try { visto = localStorage.getItem('torneiAggVisto'); } catch (e) {}
       if (visto === null) { try { localStorage.setItem('torneiAggVisto', m[1]); } catch (e) {} visto = m[1]; }
-      const dot = document.getElementById('dotTornei');
-      if (dot) dot.classList.toggle('on', m[1] !== visto);
+      statoDot.agg = (m[1] !== visto);
+      aggiornaDotTornei();
     }).catch(() => {});
   } catch (e) {}
 </script>
