@@ -191,8 +191,9 @@
       var lx = logoPos === 'sinistra' ? 60 : (logoPos === 'destra' ? W - lw - 60 : (W - lw) / 2);
       ctx.drawImage(sorgente, bx.x, bx.y, bx.w, bx.h, lx, 56, lw, lh);
     }
-    var x = 64;
+    var x = W / 2;
     var yBase = H - 336;
+    ctx.textAlign = 'center';
     // etichetta attività
     try { ctx.letterSpacing = '5px'; } catch(e) {}
     ctx.fillStyle = coloreUnico;
@@ -205,30 +206,37 @@
     var nomeTxt = nome;
     while (ctx.measureText(nomeTxt).width > W - 128 && nomeTxt.length > 3) nomeTxt = nomeTxt.slice(0, -1);
     ctx.fillText(nomeTxt, x, yBase + 84);
-    // linea accento
+    // linea accento centrata
     ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
     ctx.fillStyle = coloreUnico;
-    ctx.fillRect(x + 2, yBase + 116, 120, 7);
+    ctx.fillRect(x - 60, yBase + 116, 120, 7);
     ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 3;
-    // statistiche stile Strava: etichetta piccola sopra, valore sotto
+    // statistiche stile Strava: etichetta piccola sopra, valore sotto, blocco centrato
     var cols = [
       { l: 'TEMPO', v: ore + ' h' },
       { l: 'CAMPO', v: campo },
       { l: 'DATA', v: n.getDate() + ' ' + mesi[n.getMonth()].slice(0, 3) }
     ];
-    var cx = x;
-    cols.forEach(function(c){
+    var misure = cols.map(function(c){
+      ctx.font = FONTI[fontScelto].statLabel;
+      var wl = ctx.measureText(c.l).width;
+      ctx.font = FONTI[fontScelto].statVal;
+      var wv = ctx.measureText(c.v).width;
+      return Math.max(wl, wv);
+    });
+    var totStat = misure.reduce(function(a, b){ return a + b; }, 0) + 62 * (cols.length - 1);
+    var cx = (W - totStat) / 2;
+    cols.forEach(function(c, i){
+      var centro = cx + misure[i] / 2;
       ctx.globalAlpha = .75;
       ctx.fillStyle = coloreUnico;
       ctx.font = FONTI[fontScelto].statLabel;
-      var wl = ctx.measureText(c.l).width;
-      ctx.fillText(c.l, cx, yBase + 178);
+      ctx.fillText(c.l, centro, yBase + 178);
       ctx.globalAlpha = 1;
       ctx.fillStyle = coloreUnico;
       ctx.font = FONTI[fontScelto].statVal;
-      var wv = ctx.measureText(c.v).width;
-      ctx.fillText(c.v, cx, yBase + 230);
-      cx += Math.max(wl, wv) + 62;
+      ctx.fillText(c.v, centro, yBase + 230);
+      cx += misure[i] + 62;
     });
     // club e data completa in piccolo
     ctx.fillStyle = 'rgba(255,255,255,.85)';
