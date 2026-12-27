@@ -452,7 +452,11 @@ if (pronoBoxEl) {
       }).catch(function () {});
       F.onValue(votiRef, function (snap) {
         const v = snap.val();
-        if (v) { prono = v; disegnaRisultati(); }
+        if (v) {
+          prono = v; disegnaRisultati();
+          let totV = 0; for (const k in v) totV += (v[k] || 0);
+          try { localStorage.setItem('pronoVotiVisti', String(totV)); } catch (e) {}
+        }
       }, function () {});
     } catch (e) { db = null; votiRef = null; }
   }
