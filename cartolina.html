@@ -112,7 +112,7 @@
   var W = 1080, H = 1920;
   var campo = 'Terra';
   var ore = '1,5';
-  var PALETTE = ['#7ea2ff','#67d7f2','#ff7b7b','#ff9ecf','#ff5da2','#8fe388','#f2b705','#cfa6ff','#ffffff','#26262e'];
+  var PALETTE = ['#ffffff','#e6112f','#ff5da2','#ff9ecf','#ff7b7b','#ff8c42','#f2b705','#ffd93d','#8fe388','#4caf50','#00bfa6','#67d7f2','#7ea2ff','#2979ff','#010159','#7c4dff','#cfa6ff','#b388ff','#8d6e63','#26262e'];
   var coloreUnico = '#ffffff';
   var FONTI = {
     sportivo: { etichetta: '800 36px "Nunito", sans-serif', nome: '900 72px "Nunito", sans-serif', statLabel: '800 27px "Nunito", sans-serif', statVal: '900 47px "Nunito", sans-serif' },
@@ -135,8 +135,30 @@
     x2.fillRect(0, 0, c.width, c.height);
     logoColorato = c;
   }
+  var logoBox = null;
+  function calcolaLogoBox(){
+    logoBox = null;
+    if (!(logo.complete && logo.naturalWidth)) return;
+    var c = document.createElement('canvas');
+    c.width = logo.naturalWidth; c.height = logo.naturalHeight;
+    var x2 = c.getContext('2d');
+    x2.drawImage(logo, 0, 0);
+    try {
+      var d = x2.getImageData(0, 0, c.width, c.height).data;
+      var minX = c.width, minY = c.height, maxX = -1, maxY = -1;
+      for (var yy = 0; yy < c.height; yy++) {
+        for (var xx = 0; xx < c.width; xx++) {
+          if (d[(yy * c.width + xx) * 4 + 3] > 10) {
+            if (xx < minX) minX = xx; if (xx > maxX) maxX = xx;
+            if (yy < minY) minY = yy; if (yy > maxY) maxY = yy;
+          }
+        }
+      }
+      if (maxX >= 0) logoBox = { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+    } catch (e) {}
+  }
   var logo = new Image();
-  logo.onload = function(){ creaLogoColorato(); disegna(); };
+  logo.onload = function(){ calcolaLogoBox(); creaLogoColorato(); disegna(); };
   logo.onerror = function(){ disegna(); };
   logo.src = 'logo-bianco.png';
 
@@ -161,12 +183,13 @@
     ctx.shadowBlur = 14;
     ctx.shadowOffsetY = 3;
     ctx.textAlign = 'left';
-    // logo piccolo in alto a sinistra
+    // logo in alto, centrato sul disegno visibile (senza i margini trasparenti)
     if (logo.complete && logo.naturalWidth) {
       var sorgente = logoColorato || logo;
-      var lh = logoMisura, lw = lh * logo.naturalWidth / logo.naturalHeight;
+      var bx = logoBox || { x: 0, y: 0, w: logo.naturalWidth, h: logo.naturalHeight };
+      var lh = logoMisura, lw = lh * bx.w / bx.h;
       var lx = logoPos === 'sinistra' ? 60 : (logoPos === 'destra' ? W - lw - 60 : (W - lw) / 2);
-      ctx.drawImage(sorgente, lx, 56, lw, lh);
+      ctx.drawImage(sorgente, bx.x, bx.y, bx.w, bx.h, lx, 56, lw, lh);
     }
     var x = 64;
     var yBase = H - 336;
