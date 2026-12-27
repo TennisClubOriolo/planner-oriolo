@@ -84,12 +84,13 @@ var QUIZ = {
   };
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
-  const nodo = ref(db, "quiz/" + QUIZ.edizione);
+  const chiave = QUIZ.edizione + (QUIZ.serie ? "-" + QUIZ.serie : "");
+  const nodo = ref(db, "quiz/" + chiave);
   const box = document.getElementById("boxQuiz");
   const boxClass = document.getElementById("boxClass");
   let nome = localStorage.getItem("quizNome") || "";
   let idx = 0, punti = 0;
-  const fatto = localStorage.getItem("quizFatto-" + QUIZ.edizione);
+  const fatto = localStorage.getItem("quizFatto-" + chiave);
 
   function mostraClassifica() {
     boxClass.style.display = "block";
@@ -109,7 +110,7 @@ var QUIZ = {
     const msg = punti === max ? "🏆 Perfetto! Sei un vero campione di tennis!" : punti >= max - 1 ? "💪 Ottimo! Ci sei quasi, campione in arrivo." : punti >= Math.ceil(max / 2) ? "🙂 Buon inizio! La prossima settimana andrà meglio." : "😅 Stavolta è andata così: riprova lunedì prossimo!";
     box.innerHTML = '<div class="punteggio">' + punti + " / " + QUIZ.domande.length + "</div><p class='esito'>" + msg + "<br><span style='color:#55556e;font-size:.9rem'>Punteggio salvato in classifica, " + nome.replace(/</g, "&lt;") + "!</span></p>";
     push(nodo, { nome: nome, punti: punti, ts: Date.now() });
-    localStorage.setItem("quizFatto-" + QUIZ.edizione, String(punti));
+    localStorage.setItem("quizFatto-" + chiave, String(punti));
     mostraClassifica();
   }
 
