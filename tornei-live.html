@@ -167,6 +167,7 @@ h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-
 
 <script>
 var TORNEO = {
+  "aggiornato": "2026-12-27T09:55",
   "partecipanti": ["Guglielmo Droghini", "Francesco Bevilacqua", "Simone Facchini", "Alessandro Culoma", "Alessandro Gentili", "Mirko Ippolito"],
   "pronostici": {"Guglielmo Droghini": 1, "Alessandro Culoma": 1},
   "gironi": {
@@ -479,6 +480,9 @@ var TORNEO = {
     else canvas.remove();
   })();
 })();
+</script>
+<script>
+  try { if (window.TORNEO && TORNEO.aggiornato) localStorage.setItem('torneiAggVisto', TORNEO.aggiornato); } catch (e) {}
 </script>
 </body>
 </html>
