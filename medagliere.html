@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Nunito',sans-serif;background:#f2f3fa;color:#17172b;padding:14px 12px 60px}
+  .wrap{max-width:560px;margin:0 auto}
+  header{background:linear-gradient(135deg,#010159,#0a0a8a 55%,#e6112f 130%);border-radius:20px;padding:18px 16px 14px;color:#fff;text-align:center;box-shadow:0 4px 18px rgba(1,1,89,.25)}
+  header img{height:52px}
+  header h1{font-family:'Bebas Neue',sans-serif;font-weight:400;letter-spacing:.05em;font-size:1.9rem;margin-top:4px}
+  header p{font-size:.88rem;opacity:.92}
+  .back{display:inline-block;margin:12px 0 4px;color:#010159;font-weight:800;text-decoration:none;font-size:.95rem}
+  .card{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(1,1,89,.12);padding:18px 16px;margin-top:14px}
+  footer{text-align:center;margin-top:22px;font-size:.82rem;color:#55556e;line-height:1.5}
+</style>
+<title>🏅 Medagliere del club — Tennis Club Oriolo</title>
+<style>
+  .anno{font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:.05em;color:#010159;margin:20px 0 2px}
+  .oro{background:linear-gradient(160deg,#fff8e1,#ffecb3);border:2px solid #e8b90f;border-radius:16px;box-shadow:0 2px 10px rgba(232,185,15,.25);padding:16px;margin-top:12px;text-align:center}
+  .oro .medaglia{font-size:2.4rem}
+  .oro .chi{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:.04em;color:#010159;margin-top:2px}
+  .oro .torneo{font-weight:900;color:#6b5510;margin-top:2px}
+  .oro .det{font-size:.88rem;color:#55556e;font-weight:700;margin-top:4px;line-height:1.45}
+  .nota{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(1,1,89,.12);padding:16px;margin-top:14px;text-align:center;font-weight:700;color:#55556e;line-height:1.55}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo-bianco.png" alt="Tennis Club Oriolo">
+    <h1>🏅 MEDAGLIERE DEL CLUB</h1>
+    <p>La bacheca d'onore: i campioni del Tennis Club Oriolo 🏆</p>
+  </header>
+  <a class="back" href="index.html">← Torna al planner</a>
+  <div id="lista"></div>
+  <div class="nota">🎾 Il prossimo nome su questa bacheca potrebbe essere il tuo:<br>partecipa ai tornei del club!</div>
+  <footer>Tennis Club Oriolo · Via delle Olmate, Oriolo Romano</footer>
+</div>
+<script>
+var MEDAGLIERE = [
+  { anno: "2026", eventi: [
+    { torneo: "🏆 Torneo di Natale — Adulti maschile", vincitore: "Francesco Bevilacqua", dettaglio: "Finale 4–2 su Simone Facchini · Domenica 27 dicembre 2026" }
+  ] }
+];
+const lista = document.getElementById("lista");
+lista.innerHTML = MEDAGLIERE.map(a =>
+  '<div class="anno">📅 ' + a.anno + "</div>" + a.eventi.map(e =>
+    '<div class="oro"><div class="medaglia">🥇</div><div class="chi">' + e.vincitore + '</div><div class="torneo">' + e.torneo + '</div><div class="det">' + e.dettaglio + "</div></div>"
+  ).join("")
+).join("");
+</script>
+</body>
+</html>
