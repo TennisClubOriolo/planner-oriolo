@@ -49,7 +49,7 @@
   <header>
     <img src="logo-bianco.png" alt="Tennis Club Oriolo">
     <h1>🎾 QUIZ DEL TENNIS</h1>
-    <p>3 domande a settimana: quanto ne sai di tennis? 🏆</p>
+    <p>Le domande della settimana: quanto ne sai di tennis? 🏆</p>
   </header>
   <a class="back" href="index.html">← Torna al planner</a>
   <div class="card" id="boxQuiz"></div>
@@ -99,14 +99,15 @@ var QUIZ = {
       Object.values(dati).forEach(v => { if (v && v.nome) { const k = v.nome.toLowerCase(); if (!(k in best) || v.punti > best[k].punti) best[k] = v; } });
       const righe = Object.values(best).sort((a, b) => b.punti - a.punti || a.ts - b.ts);
       document.getElementById("listaClass").innerHTML = righe.length ? righe.map((v, i) =>
-        '<div class="riga' + (nome && v.nome.toLowerCase() === nome.toLowerCase() ? " io" : "") + '"><span class="pos">' + (v.punti === 3 ? "🥇" : v.punti === 2 ? "🥈" : v.punti === 1 ? "🥉" : (i + 1) + "°") + '</span><span class="chi">' + v.nome.replace(/</g, "&lt;") + '</span><span>' + v.punti + "/3</span></div>"
+        '<div class="riga' + (nome && v.nome.toLowerCase() === nome.toLowerCase() ? " io" : "") + '"><span class="pos">' + (v.punti === QUIZ.domande.length ? "🥇" : v.punti === QUIZ.domande.length - 1 ? "🥈" : v.punti === QUIZ.domande.length - 2 ? "🥉" : (i + 1) + "°") + '</span><span class="chi">' + v.nome.replace(/</g, "&lt;") + '</span><span>' + v.punti + "/" + QUIZ.domande.length + "</span></div>"
       ).join("") : '<p style="text-align:center;color:#55556e;font-weight:700">Nessun punteggio ancora: sii il primo! 💪</p>';
     });
   }
 
   function fine() {
-    const msg = punti === 3 ? "🏆 Perfetto! Sei un vero campione di tennis!" : punti === 2 ? "💪 Ottimo! Ci sei quasi, campione in arrivo." : punti === 1 ? "🙂 Buon inizio! La prossima settimana andrà meglio." : "😅 Stavolta è andata così: riprova lunedì prossimo!";
-    box.innerHTML = '<div class="punteggio">' + punti + " / 3</div><p class='esito'>" + msg + "<br><span style='color:#55556e;font-size:.9rem'>Punteggio salvato in classifica, " + nome.replace(/</g, "&lt;") + "!</span></p>";
+    const max = QUIZ.domande.length;
+    const msg = punti === max ? "🏆 Perfetto! Sei un vero campione di tennis!" : punti >= max - 1 ? "💪 Ottimo! Ci sei quasi, campione in arrivo." : punti >= Math.ceil(max / 2) ? "🙂 Buon inizio! La prossima settimana andrà meglio." : "😅 Stavolta è andata così: riprova lunedì prossimo!";
+    box.innerHTML = '<div class="punteggio">' + punti + " / " + QUIZ.domande.length + "</div><p class='esito'>" + msg + "<br><span style='color:#55556e;font-size:.9rem'>Punteggio salvato in classifica, " + nome.replace(/</g, "&lt;") + "!</span></p>";
     push(nodo, { nome: nome, punti: punti, ts: Date.now() });
     localStorage.setItem("quizFatto-" + QUIZ.edizione, String(punti));
     mostraClassifica();
@@ -128,7 +129,7 @@ var QUIZ = {
   }
 
   if (fatto !== null) {
-    box.innerHTML = '<div class="punteggio">' + fatto + ' / 3</div><p class="esito">Hai già completato il quiz di questa settimana, ' + (nome ? nome.replace(/</g, "&lt;") : "campione") + '!<br><span style="color:#55556e;font-size:.9rem">Nuove domande lunedì prossimo 🎾</span></p>';
+    box.innerHTML = '<div class="punteggio">' + fatto + ' / ' + QUIZ.domande.length + '</div><p class="esito">Hai già completato il quiz di questa settimana, ' + (nome ? nome.replace(/</g, "&lt;") : "campione") + '!<br><span style="color:#55556e;font-size:.9rem">Nuove domande lunedì prossimo 🎾</span></p>';
     mostraClassifica();
   } else if (!nome) {
     box.innerHTML = '<p class="domanda">Come ti chiami?</p><input id="nome" type="text" maxlength="30" placeholder="Il tuo nome" autocomplete="off"><button class="btn" id="start">Inizia il quiz 🎾</button>';
