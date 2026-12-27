@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Nunito',sans-serif;background:#f2f3fa;color:#17172b;padding:14px 12px 60px}
+  .wrap{max-width:560px;margin:0 auto}
+  header{background:linear-gradient(135deg,#010159,#0a0a8a 55%,#e6112f 130%);border-radius:20px;padding:18px 16px 14px;color:#fff;text-align:center;box-shadow:0 4px 18px rgba(1,1,89,.25)}
+  header img{height:52px}
+  header h1{font-family:'Bebas Neue',sans-serif;font-weight:400;letter-spacing:.05em;font-size:1.9rem;margin-top:4px}
+  header p{font-size:.88rem;opacity:.92}
+  .back{display:inline-block;margin:12px 0 4px;color:#010159;font-weight:800;text-decoration:none;font-size:.95rem}
+  .card{background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(1,1,89,.12);padding:18px 16px;margin-top:14px}
+  footer{text-align:center;margin-top:22px;font-size:.82rem;color:#55556e;line-height:1.5}
+</style>
+<title>🎾 Quiz del tennis — Tennis Club Oriolo</title>
+<style>
+  .prog{font-weight:800;color:#55556e;font-size:.85rem;text-align:center}
+  .domanda{font-size:1.15rem;font-weight:900;color:#010159;line-height:1.35;margin:10px 0 14px;text-align:center}
+  .opz{display:block;width:100%;text-align:left;background:#f2f3fa;border:2px solid #dfe1f2;border-radius:12px;padding:13px 14px;font-family:inherit;font-weight:800;font-size:1rem;color:#17172b;margin-bottom:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .opz.ok{background:#e6f6e8;border-color:#2e9e44;color:#1d6f31}
+  .opz.ko{background:#fdecec;border-color:#e6112f;color:#a30d22}
+  .opz:disabled{opacity:.85;cursor:default}
+  .curio{background:#fff8e1;border-radius:10px;padding:10px 12px;font-size:.9rem;line-height:1.45;margin-top:4px;display:none}
+  .btn{display:block;width:100%;background:#e6112f;color:#fff;border:0;border-radius:99px;padding:13px;font-family:inherit;font-weight:900;font-size:1rem;cursor:pointer;margin-top:12px;-webkit-tap-highlight-color:transparent}
+  .btn:disabled{background:#b9bdd6}
+  input#nome{width:100%;border:2px solid #dfe1f2;border-radius:12px;padding:12px 14px;font-family:inherit;font-weight:700;font-size:1rem}
+  .punteggio{font-family:'Bebas Neue',sans-serif;font-size:3rem;color:#010159;text-align:center;letter-spacing:.04em}
+  .esito{text-align:center;font-weight:800;line-height:1.5}
+  .riga{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #eeeef6;font-weight:800}
+  .riga:last-child{border-bottom:0}
+  .riga .pos{width:34px;text-align:center;font-size:1.05rem}
+  .riga .chi{flex:1}
+  .riga.io{color:#010159;background:#eef0ff;border-radius:8px}
+  .tit-class{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;letter-spacing:.05em;color:#010159;text-align:center;margin-bottom:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo-bianco.png" alt="Tennis Club Oriolo">
+    <h1>🎾 QUIZ DEL TENNIS</h1>
+    <p>3 domande a settimana: quanto ne sai di tennis? 🏆</p>
+  </header>
+  <a class="back" href="index.html">← Torna al planner</a>
+  <div class="card" id="boxQuiz"></div>
+  <div class="card" id="boxClass" style="display:none">
+    <div class="tit-class">🏆 CLASSIFICA DELLA SETTIMANA</div>
+    <div id="listaClass"><p style="text-align:center;color:#55556e;font-weight:700">Caricamento…</p></div>
+  </div>
+  <footer>Tennis Club Oriolo · Via delle Olmate, Oriolo Romano<br>Nuove domande ogni lunedì! 🎾</footer>
+</div>
+<script>
+var QUIZ = {
+  edizione: "2026-12-28",
+  titolo: "Settimana 28 dicembre – 3 gennaio",
+  domande: [
+    { d: "Quanti game servono per vincere un set (senza tie-break)?", opzioni: ["4", "5", "6", "7"], giusta: 2, curio: "Con il 6-6 si gioca il tie-break: chi arriva a 7 punti (con 2 di scarto) vince il set." },
+    { d: "Su quale superficie si gioca Wimbledon?", opzioni: ["Terra rossa", "Cemento", "Erba", "Sintetico"], giusta: 2, curio: "Wimbledon è l'unico Slam sull'erba e si gioca dal 1877: il torneo più antico del mondo." },
+    { d: "Come si chiama il torneo su terra rossa che si gioca a Parigi?", opzioni: ["US Open", "Roland Garros", "Internazionali d'Italia", "Australian Open"], giusta: 1, curio: "Il Roland Garros si gioca tra fine maggio e inizio giugno ed è la casa di Rafa Nadal, 14 volte campione." }
+  ]
+};
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+  import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyCp-uwHqUh1gQtfUXERrYEwdLOlExKzUD8",
+    authDomain: "planner-oriolo-chat.firebaseapp.com",
+    databaseURL: "https://planner-oriolo-chat-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "planner-oriolo-chat",
+    storageBucket: "planner-oriolo-chat.firebasestorage.app",
+    messagingSenderId: "328774969302",
+    appId: "1:328774969302:web:3811b80caa60bc8c316677"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const nodo = ref(db, "quiz/" + QUIZ.edizione);
+  const box = document.getElementById("boxQuiz");
+  const boxClass = document.getElementById("boxClass");
+  let nome = localStorage.getItem("quizNome") || "";
+  let idx = 0, punti = 0;
+  const fatto = localStorage.getItem("quizFatto-" + QUIZ.edizione);
+
+  function mostraClassifica() {
+    boxClass.style.display = "block";
+    onValue(nodo, (snap) => {
+      const dati = snap.val() || {};
+      const best = {};
+      Object.values(dati).forEach(v => { if (v && v.nome) { const k = v.nome.toLowerCase(); if (!(k in best) || v.punti > best[k].punti) best[k] = v; } });
+      const righe = Object.values(best).sort((a, b) => b.punti - a.punti || a.ts - b.ts);
+      const med = ["🥇", "🥈", "🥉"];
+      document.getElementById("listaClass").innerHTML = righe.length ? righe.map((v, i) =>
+        '<div class="riga' + (nome && v.nome.toLowerCase() === nome.toLowerCase() ? " io" : "") + '"><span class="pos">' + (med[i] || (i + 1) + "°") + '</span><span class="chi">' + v.nome.replace(/</g, "&lt;") + '</span><span>' + v.punti + "/3</span></div>"
+      ).join("") : '<p style="text-align:center;color:#55556e;font-weight:700">Nessun punteggio ancora: sii il primo! 💪</p>';
+    });
+  }
+
+  function fine() {
+    const msg = punti === 3 ? "🏆 Perfetto! Sei un vero campione di tennis!" : punti === 2 ? "💪 Ottimo! Ci sei quasi, campione in arrivo." : punti === 1 ? "🙂 Buon inizio! La prossima settimana andrà meglio." : "😅 Stavolta è andata così: riprova lunedì prossimo!";
+    box.innerHTML = '<div class="punteggio">' + punti + " / 3</div><p class='esito'>" + msg + "<br><span style='color:#55556e;font-size:.9rem'>Punteggio salvato in classifica, " + nome.replace(/</g, "&lt;") + "!</span></p>";
+    push(nodo, { nome: nome, punti: punti, ts: Date.now() });
+    localStorage.setItem("quizFatto-" + QUIZ.edizione, String(punti));
+    mostraClassifica();
+  }
+
+  function domanda() {
+    const q = QUIZ.domande[idx];
+    box.innerHTML = '<p class="prog">📅 ' + QUIZ.titolo + " · Domanda " + (idx + 1) + " di " + QUIZ.domande.length + '</p><p class="domanda">' + q.d + '</p>' +
+      q.opzioni.map((o, i) => '<button class="opz" data-i="' + i + '">' + o + "</button>").join("") +
+      '<div class="curio" id="curio">💡 ' + q.curio + '</div><button class="btn" id="avanti" style="display:none">' + (idx === QUIZ.domande.length - 1 ? "Vedi il risultato 🏆" : "Avanti ➜") + "</button>";
+    box.querySelectorAll(".opz").forEach(b => b.addEventListener("click", () => {
+      const i = parseInt(b.dataset.i, 10);
+      box.querySelectorAll(".opz").forEach(x => { x.disabled = true; if (parseInt(x.dataset.i, 10) === q.giusta) x.classList.add("ok"); });
+      if (i === q.giusta) { punti++; } else { b.classList.add("ko"); }
+      document.getElementById("curio").style.display = "block";
+      const av = document.getElementById("avanti"); av.style.display = "block";
+      av.addEventListener("click", () => { idx++; if (idx < QUIZ.domande.length) domanda(); else fine(); });
+    }));
+  }
+
+  if (fatto !== null) {
+    box.innerHTML = '<div class="punteggio">' + fatto + ' / 3</div><p class="esito">Hai già giocato l'edizione di questa settimana, ' + (nome ? nome.replace(/</g, "&lt;") : "campione") + '!<br><span style="color:#55556e;font-size:.9rem">Nuove domande lunedì prossimo 🎾</span></p>';
+    mostraClassifica();
+  } else if (!nome) {
+    box.innerHTML = '<p class="domanda">Come ti chiami?</p><input id="nome" type="text" maxlength="30" placeholder="Il tuo nome" autocomplete="off"><button class="btn" id="start">Inizia il quiz 🎾</button>';
+    document.getElementById("start").addEventListener("click", () => {
+      const v = document.getElementById("nome").value.trim();
+      if (!v) { document.getElementById("nome").focus(); return; }
+      nome = v; localStorage.setItem("quizNome", nome); domanda();
+    });
+  } else { domanda(); }
+</script>
+</body>
+</html>
