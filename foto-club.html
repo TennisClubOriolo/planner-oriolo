@@ -37,6 +37,7 @@
   #lbPrev{left:10px} #lbNext{right:10px}
   #lbClose{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;background:rgba(255,255,255,.16);color:#fff;border:0;width:44px;height:44px;border-radius:50%;font-size:1.25rem;cursor:pointer}
   #lbCount{position:absolute;top:calc(18px + env(safe-area-inset-top));left:16px;color:#fff;font-weight:800;font-size:.9rem;background:rgba(255,255,255,.16);padding:5px 12px;border-radius:99px}
+  #lbSave{align-self:center;margin:0 auto calc(16px + env(safe-area-inset-bottom));background:#e6112f;color:#fff;font-weight:800;font-size:.95rem;text-decoration:none;padding:11px 26px;border-radius:99px;box-shadow:0 3px 12px rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -54,6 +55,7 @@
 <div id="lightbox">
   <img id="lbImg" src="" alt="Foto del club">
   <div id="lbCap"></div>
+  <a id="lbSave" href="#" download="foto-tennis-club-oriolo.jpg">⬇️ Salva la foto</a>
   <div id="lbCount"></div>
   <button class="lb-btn" id="lbPrev" type="button" aria-label="Foto precedente">‹</button>
   <button class="lb-btn" id="lbNext" type="button" aria-label="Foto successiva">›</button>
@@ -98,9 +100,11 @@ var FOTO = [
   var lbImg = document.getElementById('lbImg');
   var lbCap = document.getElementById('lbCap');
   var lbCount = document.getElementById('lbCount');
+  var lbSave = document.getElementById('lbSave');
   var cur = 0;
   function mostra(){
     lbImg.src = FOTO[cur].src;
+    lbSave.href = FOTO[cur].src;
     lbCap.textContent = FOTO[cur].titolo || '';
     lbCount.textContent = (cur + 1) + ' / ' + FOTO.length;
   }
