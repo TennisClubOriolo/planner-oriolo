@@ -167,12 +167,20 @@ h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-
 
 <script>
 var TORNEO = {
-  "aggiornato": "2026-12-27T09:55",
+  "aggiornato": "2026-12-27T10:09",
   "partecipanti": ["Guglielmo Droghini", "Francesco Bevilacqua", "Simone Facchini", "Alessandro Culoma", "Alessandro Gentili", "Mirko Ippolito"],
   "pronostici": {"Guglielmo Droghini": 1, "Alessandro Culoma": 1},
   "gironi": {
-    "A": {"giocatori": [], "partite": []},
-    "B": {"giocatori": [], "partite": []}
+    "A": {"giocatori": ["Mirko Ippolito", "Alessandro Culoma", "Alessandro Gentili"], "partite": [
+      {"casa": "Mirko Ippolito", "ospite": "Alessandro Culoma", "punti": "", "stato": "da_giocare"},
+      {"casa": "Mirko Ippolito", "ospite": "Alessandro Gentili", "punti": "", "stato": "da_giocare"},
+      {"casa": "Alessandro Culoma", "ospite": "Alessandro Gentili", "punti": "", "stato": "da_giocare"}
+    ]},
+    "B": {"giocatori": ["Simone Facchini", "Francesco Bevilacqua", "Guglielmo Droghini"], "partite": [
+      {"casa": "Simone Facchini", "ospite": "Francesco Bevilacqua", "punti": "", "stato": "da_giocare"},
+      {"casa": "Simone Facchini", "ospite": "Guglielmo Droghini", "punti": "", "stato": "da_giocare"},
+      {"casa": "Francesco Bevilacqua", "ospite": "Guglielmo Droghini", "punti": "", "stato": "da_giocare"}
+    ]}
   },
   "semifinali": [
     {"casa": "1° Girone A", "ospite": "2° Girone B", "punti": "", "stato": "da_giocare"},
