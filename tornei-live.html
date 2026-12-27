@@ -167,9 +167,9 @@ h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-
 
 <script>
 var TORNEO = {
-  "aggiornato": "2026-12-27T10:20",
+  "aggiornato": "2026-12-27T10:24",
   "partecipanti": ["Guglielmo Droghini", "Francesco Bevilacqua", "Simone Facchini", "Alessandro Culoma", "Alessandro Gentili", "Mirko Ippolito"],
-  "pronostici": {"Guglielmo Droghini": 1, "Alessandro Culoma": 5},
+  "pronostici": {"Guglielmo Droghini": 1, "Alessandro Culoma": 6},
   "gironi": {
     "A": {"giocatori": ["Mirko Ippolito", "Francesco Bevilacqua", "Alessandro Gentili"], "partite": [
       {"casa": "Mirko Ippolito", "ospite": "Francesco Bevilacqua", "punti": "", "stato": "da_giocare"},
@@ -372,122 +372,130 @@ var TORNEO = {
 .pronoRiga.mio{background:#f3e8fd;border-radius:10px}
 .pronoRiga .tuo{color:#7b1fa2;font-weight:900;font-size:12px;white-space:nowrap}
 </style>
-<script>
-/* 🔮 Pronostica il vincitore */
-(function(){
-  var box = document.getElementById('pronoBox');
-  if (!box) return;
-  var partecipanti = TORNEO.partecipanti || [];
-  var prono = TORNEO.pronostici || {};
-  var scelto = null;
-  var scelteEl = document.getElementById('pronoScelte');
-  partecipanti.forEach(function(nome){
-    var b = document.createElement('button');
+<script type="module">
+/* 🔮 Pronostica il vincitore — voti in TEMPO REALE (Firebase) */
+let F = null;
+try {
+  const a = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js");
+  const d = await import("https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js");
+  F = { initializeApp: a.initializeApp, getDatabase: d.getDatabase, ref: d.ref, get: d.get, set: d.set, onValue: d.onValue, runTransaction: d.runTransaction };
+} catch (e) { F = null; }
+
+const pronoBoxEl = document.getElementById('pronoBox');
+if (pronoBoxEl) {
+  const partecipanti = (window.TORNEO && TORNEO.partecipanti) || [];
+  const seed = Object.assign({}, (window.TORNEO && TORNEO.pronostici) || {});
+  let prono = Object.assign({}, seed);
+  let scelto = null;
+  let mioVoto = null;
+  try { mioVoto = localStorage.getItem('pronoVoto27'); } catch (e) {}
+  const scelteEl = document.getElementById('pronoScelte');
+  const msg = document.getElementById('pronoMsg');
+
+  partecipanti.forEach(function (nome) {
+    const b = document.createElement('button');
     b.type = 'button'; b.className = 'pronoChip'; b.textContent = nome;
-    b.addEventListener('click', function(){
+    b.addEventListener('click', function () {
       scelto = nome;
-      Array.prototype.forEach.call(scelteEl.children, function(c){ c.classList.remove('sel'); });
+      Array.prototype.forEach.call(scelteEl.children, function (c) { c.classList.remove('sel'); });
       b.classList.add('sel');
-      document.getElementById('pronoMsg').textContent = '';
+      msg.textContent = '';
       document.getElementById('pronoSceltoTesto').innerHTML = 'Hai scelto <b>' + nome + '</b>. Confermi il pronostico?';
       document.getElementById('pronoConferma').style.display = 'block';
     });
     scelteEl.appendChild(b);
   });
-  function disegnaRisultati(evidenzia){
-    var tot = 0, k;
+
+  function disegnaRisultati() {
+    let tot = 0, k;
     for (k in prono) tot += prono[k];
-    var el = document.getElementById('pronoRisultati');
+    const el = document.getElementById('pronoRisultati');
     if (!tot) { el.innerHTML = ''; return; }
-    var righe = partecipanti.slice().sort(function(a, b){ return (prono[b] || 0) - (prono[a] || 0); }).map(function(nome){
-      var v = prono[nome] || 0, pct = Math.round(v / tot * 100);
-      var mio = (evidenzia && nome === evidenzia);
+    const righe = partecipanti.slice().sort(function (x, y) { return (prono[y] || 0) - (prono[x] || 0); }).map(function (nome) {
+      const v = prono[nome] || 0, pct = Math.round(v / tot * 100);
+      const mio = (nome === mioVoto);
       return '<div class="pronoRiga' + (mio ? ' mio' : '') + '"><span>' + nome + (mio ? ' <span class="tuo">👈 il tuo voto</span>' : '') + '</span><div class="pronoBarra"><i data-pct="' + pct + '" style="width:0%"></i></div><b>' + pct + '%</b></div>';
     }).join('');
-    el.innerHTML = '<div style="font-size:13px;color:#55556e;margin:10px 0 6px">📊 Come sta votando il pubblico (' + tot + (tot === 1 ? ' voto' : ' voti') + '):</div>' + righe;
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){
-      Array.prototype.forEach.call(el.querySelectorAll('.pronoBarra i'), function(i){ i.style.width = i.getAttribute('data-pct') + '%'; });
+    el.innerHTML = '<div style="font-size:13px;color:#55556e;margin:10px 0 6px">📊 Come sta votando il pubblico (' + tot + (tot === 1 ? ' voto' : ' voti') + ') — in diretta 🔴:</div>' + righe;
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      Array.prototype.forEach.call(el.querySelectorAll('.pronoBarra i'), function (i) { i.style.width = i.getAttribute('data-pct') + '%'; });
     }); });
   }
-  disegnaRisultati(null);
-  if (TORNEO.vincitore) {
+  disegnaRisultati();
+
+  const finito = !!(window.TORNEO && TORNEO.vincitore);
+  if (finito) {
     document.getElementById('pronoForm').style.display = 'none';
     document.getElementById('pronoChiuso').style.display = 'block';
-    return;
-  }
-  document.getElementById('pronoCambia').addEventListener('click', function(){
-    scelto = null;
-    Array.prototype.forEach.call(scelteEl.children, function(c){ c.classList.remove('sel'); });
+  } else if (mioVoto) {
     document.getElementById('pronoConferma').style.display = 'none';
-    document.getElementById('pronoMsg').textContent = '';
-  });
-  document.getElementById('pronoInvia').addEventListener('click', function(){
-    var msg = document.getElementById('pronoMsg');
-    if (!scelto) { msg.textContent = 'Prima tocca il nome di chi vincerà 👆'; return; }
-    var btn = this; btn.disabled = true; msg.textContent = 'Invio in corso… può metterci qualche secondo ⏳';
-    var ctrl = ('AbortController' in window) ? new AbortController() : null;
-    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 25000) : null;
-    fetch('https://formsubmit.co/ajax/desiree.calzolaio03@gmail.com', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-      body: JSON.stringify({
-        _subject: '🔮 Pronostico torneo: ' + scelto,
-        _template: 'table',
-        'Torneo': 'Torneo adulti maschile — domenica 27 dicembre 2026',
-        'Pronostico': scelto
-      }),
-      signal: ctrl ? ctrl.signal : undefined
-    }).then(function(r){
-      if (timer) clearTimeout(timer);
-      if (!r.ok) throw new Error('ko');
-      document.getElementById('pronoConferma').style.display = 'none';
-      msg.innerHTML = '✅ Pronostico inviato: <b>' + scelto + '</b>! Buona fortuna 🍀';
-      prono[scelto] = (prono[scelto] || 0) + 1;
-      disegnaRisultati(scelto);
-      setTimeout(function(){ document.getElementById('pronoRisultati').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
-    }).catch(function(){
-      if (timer) clearTimeout(timer);
-      btn.disabled = false;
-      msg.textContent = 'Il servizio è lento in questo momento: riprova tra un attimo 🙏';
-    });
-  });
-})();
-
-/* 🎊 Coriandoli quando c'è il vincitore */
-(function(){
-  if (!TORNEO.vincitore) return;
-  var colori = ['#010159', '#e6112f', '#f2b705', '#c6d92e', '#ffffff'];
-  var canvas = document.createElement('canvas');
-  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:999';
-  document.body.appendChild(canvas);
-  var ctx = canvas.getContext('2d');
-  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-  var pezzi = [], inizio = Date.now();
-  function lancia(n){
-    for (var i = 0; i < n; i++) pezzi.push({
-      x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * 0.3,
-      w: 6 + Math.random() * 7, h: 8 + Math.random() * 10,
-      vy: 2 + Math.random() * 3, vx: -1.5 + Math.random() * 3,
-      rot: Math.random() * Math.PI, vr: -0.1 + Math.random() * 0.2,
-      colore: colori[Math.floor(Math.random() * colori.length)]
-    });
+    scelteEl.style.display = 'none';
+    msg.innerHTML = '✅ Hai già votato: <b>' + mioVoto + '</b> — le percentuali qui sotto si aggiornano in diretta 🔴';
   }
-  lancia(120);
-  setTimeout(function(){ lancia(80); }, 700);
-  setTimeout(function(){ lancia(80); }, 1400);
-  (function anima(){
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    pezzi.forEach(function(p){
-      p.y += p.vy; p.x += p.vx + Math.sin(p.y / 30); p.rot += p.vr;
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-      ctx.fillStyle = p.colore; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-      ctx.restore();
-    });
-    pezzi = pezzi.filter(function(p){ return p.y < canvas.height + 30; });
-    if (Date.now() - inizio < 7000) requestAnimationFrame(anima);
-    else canvas.remove();
-  })();
-})();
+
+  let db = null, votiRef = null;
+  if (F) {
+    try {
+      const app = F.initializeApp({
+        apiKey: "AIzaSyCp-uwHqUh1gQtfUXERrYEwdLOlExKzUD8",
+        authDomain: "planner-oriolo-chat.firebaseapp.com",
+        databaseURL: "https://planner-oriolo-chat-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "planner-oriolo-chat",
+        storageBucket: "planner-oriolo-chat.firebasestorage.app",
+        messagingSenderId: "328774969302",
+        appId: "1:328774969302:web:3811b80caa60bc8c316677"
+      }, 'tornei');
+      db = F.getDatabase(app);
+      votiRef = F.ref(db, 'pronostici');
+      F.get(votiRef).then(function (snap) {
+        if (!snap.exists()) { F.set(votiRef, seed).catch(function () {}); }
+      }).catch(function () {});
+      F.onValue(votiRef, function (snap) {
+        const v = snap.val();
+        if (v) { prono = v; disegnaRisultati(); }
+      }, function () {});
+    } catch (e) { db = null; votiRef = null; }
+  }
+
+  document.getElementById('pronoCambia').addEventListener('click', function () {
+    scelto = null;
+    Array.prototype.forEach.call(scelteEl.children, function (c) { c.classList.remove('sel'); });
+    document.getElementById('pronoConferma').style.display = 'none';
+    msg.textContent = '';
+  });
+
+  document.getElementById('pronoInvia').addEventListener('click', function () {
+    if (!scelto) { msg.textContent = 'Prima tocca il nome di chi vincerà 👆'; return; }
+    const nome = scelto;
+    const btn = this; btn.disabled = true; msg.textContent = 'Invio in corso… ⏳';
+    function fatto() {
+      mioVoto = nome;
+      try { localStorage.setItem('pronoVoto27', nome); } catch (e) {}
+      document.getElementById('pronoConferma').style.display = 'none';
+      scelteEl.style.display = 'none';
+      msg.innerHTML = '✅ Pronostico registrato: <b>' + nome + '</b>! Le percentuali si aggiornano in diretta 🔴';
+      if (!votiRef) disegnaRisultati();
+      setTimeout(function () { document.getElementById('pronoRisultati').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 150);
+    }
+    // Avviso email alla segreteria, in sottofondo: non rallenta il voto
+    try {
+      fetch('https://formsubmit.co/ajax/desiree.calzolaio03@gmail.com', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ _subject: '🔮 Pronostico torneo: ' + nome, _template: 'table', 'Torneo': 'Torneo adulti maschile — domenica 27 dicembre 2026', 'Pronostico': nome }),
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+    if (votiRef && db) {
+      F.runTransaction(F.ref(db, 'pronostici/' + nome), function (cur) { return (cur || 0) + 1; })
+        .then(function () { fatto(); })
+        .catch(function () { btn.disabled = false; msg.textContent = 'Connessione lenta: riprova tra un attimo 🙏'; });
+    } else {
+      prono[nome] = (prono[nome] || 0) + 1;
+      fatto();
+    }
+  });
+}
 </script>
 <script>
   try { if (window.TORNEO && TORNEO.aggiornato) localStorage.setItem('torneiAggVisto', TORNEO.aggiornato); } catch (e) {}
