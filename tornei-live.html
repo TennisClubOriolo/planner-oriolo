@@ -28,6 +28,7 @@
   .partita:last-child{border-bottom:0}
   .partita .nomi{flex:1;line-height:1.35;min-width:0}
   .partita .punti{font-size:18px;font-weight:bold;color:#010159;white-space:nowrap}
+.partita .nomi b.vincente{font-weight:900;color:#010159;text-decoration:underline;text-decoration-color:#c6d92e;text-decoration-thickness:3px;text-underline-offset:3px}
   .badge{font-size:11px;font-weight:bold;padding:3px 8px;border-radius:999px;white-space:nowrap}
   .badge.attesa{background:#ececf4;color:#55556e}
   .badge.corso{background:#fdecec;color:#b71c1c;animation:pulsa 1.2s infinite}
@@ -167,13 +168,13 @@ h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-
 
 <script>
 var TORNEO = {
-  "aggiornato": "2026-12-27T11:02",
+  "aggiornato": "2026-12-27T11:04",
   "partecipanti": ["Guglielmo Droghini", "Francesco Bevilacqua", "Simone Facchini", "Alessandro Culoma", "Alessandro Gentili", "Mirko Ippolito"],
   "pronostici": {"Guglielmo Droghini": 1, "Alessandro Culoma": 6},
   "gironi": {
     "A": {"giocatori": ["Mirko Ippolito", "Francesco Bevilacqua", "Alessandro Gentili"], "partite": [
       {"casa": "Mirko Ippolito", "ospite": "Francesco Bevilacqua", "punti": "0-4", "stato": "finita"},
-      {"casa": "Mirko Ippolito", "ospite": "Alessandro Gentili", "punti": "", "stato": "da_giocare"},
+      {"casa": "Mirko Ippolito", "ospite": "Alessandro Gentili", "punti": "", "stato": "in_corso"},
       {"casa": "Francesco Bevilacqua", "ospite": "Alessandro Gentili", "punti": "", "stato": "da_giocare"}
     ]},
     "B": {"giocatori": ["Alessandro Culoma", "Simone Facchini", "Guglielmo Droghini"], "partite": [
@@ -199,7 +200,16 @@ var TORNEO = {
     return '<span class="badge attesa">Da giocare</span>';
   }
   function rigaPartita(p){
-    return '<div class="partita"><div class="nomi">' + esc(p.casa) + '<br>' + esc(p.ospite) + '</div>' +
+    var casa = esc(p.casa), ospite = esc(p.ospite);
+    if (p.stato === 'finita' && p.punti) {
+      var parti = p.punti.split('-');
+      var a = parseInt(parti[0], 10), b = parseInt(parti[1], 10);
+      if (!isNaN(a) && !isNaN(b)) {
+        if (a > b) casa = '<b class="vincente">' + casa + '</b>';
+        else if (b > a) ospite = '<b class="vincente">' + ospite + '</b>';
+      }
+    }
+    return '<div class="partita"><div class="nomi">' + casa + '<br>' + ospite + '</div>' +
       (p.punti ? '<div class="punti">' + esc(p.punti) + '</div>' : '') + badge(p.stato) + '</div>';
   }
   function classifica(g){
