@@ -179,6 +179,9 @@ h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-
   .actions a{position:relative}
   .bollino{position:absolute;top:-6px;right:-6px;width:14px;height:14px;border-radius:50%;background:#e6112f;border:2px solid #fff;display:none;box-shadow:0 1px 4px rgba(0,0,0,.35);z-index:3}
   .bollino.on{display:block}
+  /* LIVE 27/12: contorno lampeggiante sul pulsante Tornei Live mentre si gioca (togliere a torneo finito) */
+  #btnTornei{border:2.5px solid #e6112f !important;animation:pulsoLive 1.1s ease-in-out infinite}
+  @keyframes pulsoLive{0%,100%{box-shadow:0 0 0 0 rgba(230,17,47,.55)}50%{box-shadow:0 0 0 8px rgba(230,17,47,0)}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
