@@ -187,6 +187,13 @@ h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-
     .updated{margin-top:8px}
   }
 
+  /* ===== Versione desktop: si vedono 3 giorni, poi si scorre ===== */
+  @media (min-width:1024px){
+    .wrap{max-width:920px;padding:0 16px 120px}
+    table{table-layout:fixed;width:1984px}
+    thead tr.row-courts th{min-width:0}
+  }
+
   .actions a{position:relative}
   .bollino{position:absolute;top:-6px;right:-6px;width:14px;height:14px;border-radius:50%;background:#e6112f;border:2px solid #fff;display:none;box-shadow:0 1px 4px rgba(0,0,0,.35);z-index:3}
   .bollino.on{display:block}
