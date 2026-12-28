@@ -659,7 +659,7 @@ window.__decoratePlanner();
 </script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+  import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
   const statoDot = { agg: false, voti: false };
   function aggiornaDotTornei() {
     const dot = document.getElementById('dotTornei');
@@ -676,6 +676,24 @@ window.__decoratePlanner();
     const db = getDatabase(app);
     const d = new Date();
     const oggiKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    // Conteggio visite anonimo dell'app (solo numeri, nessun dato personale)
+    try {
+      let dev = localStorage.getItem('appDeviceId');
+      if (!dev) { dev = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9); localStorage.setItem('appDeviceId', dev); }
+      const ultimo = parseInt(localStorage.getItem('appUltimaVisita') || '0', 10);
+      if (Date.now() - ultimo > 30 * 60 * 1000) {
+        localStorage.setItem('appUltimaVisita', String(Date.now()));
+        const oggi = new Date();
+        const key = oggi.getFullYear() + '-' + String(oggi.getMonth() + 1).padStart(2, '0') + '-' + String(oggi.getDate()).padStart(2, '0');
+        runTransaction(ref(db, 'visite/' + key), (cur) => {
+          const o = cur || { tot: 0, devices: {} };
+          o.tot = (o.tot || 0) + 1;
+          o.devices = o.devices || {};
+          o.devices[dev] = 1;
+          return o;
+        });
+      }
+    } catch (e) {}
     onValue(ref(db, 'prenotazioni'), (snap) => {
       const fb = {};
       if (snap.exists()) {
