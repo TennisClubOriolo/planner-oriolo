@@ -372,7 +372,8 @@ function renderWeek(){
           var bookable = (court !== "Indoor");
           if (bookable) {
             var runMin = 0;
-            for (var k = si; k < cells.length && !cells[k].booking; k++) runMin += 30;
+            var pcells = allPlans[di][court];
+            for (var k = si; k < pcells.length && !pcells[k].booking; k++) runMin += 30;
             if (runMin < 60) bookable = false;
           }
           if (bookable) {
