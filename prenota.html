@@ -161,7 +161,7 @@
 
   function prezzoTesto() {
     const p = PREZZI[sel.tipo][sel.durata];
-    return 'Totale in campo: ' + eur(p[0] * p[1]) + ' (' + eur(p[0]) + ' a testa)';
+    return 'Totale ' + eur(p[0] * p[1]) + ' · ' + eur(p[0]) + ' a testa';
   }
 
   function render() {
@@ -247,7 +247,8 @@
                 '<button data-az="annulla" data-id="' + m.id + '">No, tienila</button></div>';
       } else {
         html += '<div class="row"><button data-az="sposta" data-id="' + m.id + '" data-data="' + m.data + '">↔️ Sposta</button>' +
-                '<button class="del" data-az="cancella" data-id="' + m.id + '" data-data="' + m.data + '">🗑️ Cancella</button></div>';
+                '<button class="del" data-az="cancella" data-id="' + m.id + '" data-data="' + m.data + '">🗑️ Cancella</button></div>' +
+                '<div class="row" style="margin-top:7px"><button data-az="ics" data-id="' + m.id + '" data-data="' + m.data + '">📅 Aggiungi al calendario</button></div>';
       }
       card.innerHTML = html;
       lista.appendChild(card);
@@ -257,10 +258,41 @@
     });
   }
 
+  function scaricaIcs(dataIso, b, id) {
+    const dt = s => dataIso.replace(/-/g, '') + 'T' + s.replace(':', '') + '00';
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    const righe = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Planner Oriolo//IT',
+      'BEGIN:VEVENT',
+      'UID:pren-' + id + '@planner-oriolo',
+      'DTSTAMP:' + stamp,
+      'DTSTART:' + dt(b.s),
+      'DTEND:' + dt(b.e),
+      'SUMMARY:Partita di tennis · ' + b.campo + ' — Planner Oriolo',
+      'LOCATION:Tennis Club Oriolo\\, Via delle Olmate\\, Oriolo Romano',
+      'BEGIN:VALARM',
+      'TRIGGER:-PT60M',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:Promemoria: la tua partita di tennis al Tennis Club Oriolo inizia tra un\'ora!',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ];
+    const a = document.createElement('a');
+    a.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(righe.join('\r\n'));
+    a.download = 'partita-oriolo-' + dataIso + '.ics';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
   async function mieAzione(az, id, dataIso) {
     const b = (FB[dataIso] || {})[id];
     if (az === 'annulla') { confermaCancella = null; renderMie(); return; }
     if (!b) { renderMie(); return; }
+    if (az === 'ics') { scaricaIcs(dataIso, b, id); return; }
     if (!modificabile(dataIso, b)) {
       mieAvviso('⏰ Mancano meno di ' + ORE_LIMITE + ' ore all\'inizio: questa prenotazione non si può più cancellare né spostare ed è da saldare. Per qualsiasi problema scrivi alla segreteria su WhatsApp: <b>392 654 0830</b>.');
       return;
