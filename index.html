@@ -370,7 +370,12 @@ function renderWeek(){
         if (cell.skip) return;
         var de = ci === COURTS.length - 1 ? " day-end" : "";
         if (!cell.booking) {
-          var bookable = (court !== "Indoor");
+          var bookable = true;
+          if (court === "Indoor" && day.giorno !== "Domenica" && toMin(slot) >= 15 * 60) bookable = false;
+          if (bookable) {
+            var dl = (day.courts[court] || []);
+            for (var zi = 0; zi < dl.length; zi++) { if (dl[zi].c === "chiuso" && toMin(dl[zi].s) <= 8 * 60) { bookable = false; break; } }
+          }
           if (bookable) {
             var runMin = 0;
             var pcells = allPlans[di][court];
@@ -700,7 +705,7 @@ window.__decoratePlanner();
       if (snap.exists()) {
         const v = snap.val();
         for (const data in v) {
-          fb[data] = { Terra: [], Sintetico: [] };
+          fb[data] = { Terra: [], Sintetico: [], Indoor: [] };
           for (const id in v[data]) {
             const b = v[data][id];
             if (b && b.campo && fb[data][b.campo]) fb[data][b.campo].push({ s: b.s, e: b.e, t: b.nome, c: 'pubblico' });
