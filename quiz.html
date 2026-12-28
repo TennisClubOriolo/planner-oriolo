@@ -108,12 +108,26 @@ var QUIZ = {
     });
   }
 
+  function aggiungiCondividi(p) {
+    const b = document.createElement("button");
+    b.className = "btn";
+    b.textContent = "📣 Condividi il tuo punteggio";
+    b.style.marginTop = "10px";
+    b.addEventListener("click", () => {
+      const testo = "Ho fatto " + p + "/" + QUIZ.domande.length + " al Quiz del tennis del Tennis Club Oriolo! Gioca anche tu: https://tinyurl.com/58um7u6w";
+      if (navigator.share) { navigator.share({ text: testo }).catch(() => {}); }
+      else { window.open("https://wa.me/?text=" + encodeURIComponent(testo), "_blank"); }
+    });
+    box.appendChild(b);
+  }
+
   function fine() {
     const max = QUIZ.domande.length;
     const msg = punti === max ? "🏆 Perfetto! Sei un vero campione di tennis!" : punti >= max - 1 ? "💪 Ottimo! Ci sei quasi, campione in arrivo." : punti >= Math.ceil(max / 2) ? "🙂 Buon inizio! La prossima settimana andrà meglio." : "😅 Stavolta è andata così: riprova lunedì prossimo!";
     box.innerHTML = '<div class="punteggio">' + punti + " / " + QUIZ.domande.length + "</div><p class='esito'>" + msg + "<br><span style='color:#55556e;font-size:.9rem'>Punteggio salvato in classifica, " + nome.replace(/</g, "&lt;") + "!</span></p>";
     push(nodo, { nome: nome, punti: punti, ts: Date.now() });
     localStorage.setItem("quizFatto-" + chiave, String(punti));
+    aggiungiCondividi(punti);
     mostraClassifica();
   }
 
@@ -134,6 +148,7 @@ var QUIZ = {
 
   if (fatto !== null) {
     box.innerHTML = '<div class="punteggio">' + fatto + ' / ' + QUIZ.domande.length + '</div><p class="esito">Hai già completato il quiz di questa settimana, ' + (nome ? nome.replace(/</g, "&lt;") : "campione") + '!<br><span style="color:#55556e;font-size:.9rem">Nuove domande lunedì prossimo 🎾</span></p>';
+    aggiungiCondividi(parseInt(fatto, 10));
     mostraClassifica();
   } else if (!nome) {
     box.innerHTML = '<p class="domanda">Come ti chiami?</p><input id="nome" type="text" maxlength="30" placeholder="Il tuo nome" autocomplete="off"><button class="btn" id="start">Inizia il quiz 🎾</button>';
