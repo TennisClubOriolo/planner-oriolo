@@ -225,8 +225,11 @@
       mieSalva(mie);
     }
     const visibili = mie.filter(m => { const b = (FB[m.data] || {})[m.id]; return b && inizioMs(m.data, b.e) > Date.now(); });
-    if (!visibili.length) { box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
+    if (!visibili.length) {
+      $('mieLista').innerHTML = '<div class="mia"><div class="r1">Nessuna prenotazione da questo telefono</div><div class="r2">Quando prenoti un campo da questa app, la tua prenotazione compare qui: potrai spostarla o cancellarla fino a 12 ore prima dell\'inizio.</div></div>';
+      return;
+    }
     const lista = $('mieLista'); lista.innerHTML = '';
     visibili.forEach(m => {
       const b = (FB[m.data] || {})[m.id];
@@ -402,6 +405,7 @@
       $('formBox').classList.remove('hidden');
       render();
       renderMie();
+      if (location.hash === '#mie') setTimeout(() => { const b = $('mieBox'); if (b) b.scrollIntoView({ behavior: 'smooth' }); }, 350);
     })
     .catch(() => { $('loading').textContent = 'Non riesco a caricare le disponibilità: riprova tra un attimo.'; });
 </script>
