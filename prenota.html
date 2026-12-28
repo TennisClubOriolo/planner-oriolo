@@ -105,7 +105,7 @@
   import { getDatabase, ref, onValue, push, runTransaction, remove } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
   const PREZZI = { 'Singolo': { 60: [5, 2], 90: [7.5, 2] }, 'Doppio': { 60: [4, 4], 90: [6, 4] } };
-  const CAMPI = ['Terra', 'Sintetico'];
+  const CAMPI = ['Terra', 'Sintetico', 'Indoor'];
   let DATA = null, FB = {}, fbPronto = false;
   let sel = { data: null, campo: 'Terra', tipo: 'Singolo', durata: 60, ora: null };
   let sposta = null; // {id, data, booking} quando si sta spostando una prenotazione
@@ -143,11 +143,16 @@
 
   function orariLiberi() {
     if (!sel.data) return [];
+    const dayCh = (DATA.days || []).find(d => d.data === sel.data);
+    const listCh = dayCh ? (dayCh.courts[sel.campo] || []) : [];
+    if (listCh.some(b => b.c === 'chiuso' && toMin(b.s) <= 8 * 60)) return [];
     const out = [];
     const now = new Date();
     const oggiIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     const minNow = now.getHours() * 60 + now.getMinutes() + 30;
-    for (let m = 7 * 60; m + sel.durata <= 21 * 60; m += 30) {
+    const daySel = (DATA.days || []).find(d => d.data === sel.data);
+    const maxEnd = (sel.campo === 'Indoor' && !(daySel && daySel.giorno === 'Domenica')) ? 15 * 60 : 21 * 60;
+    for (let m = 7 * 60; m + sel.durata <= maxEnd; m += 30) {
       if (sel.data === oggiIso && m < minNow) continue;
       if (!occupato(sel.data, sel.campo, m, m + sel.durata)) out.push(toHHMM(m));
     }
@@ -317,6 +322,12 @@
       return;
     }
     const sMin = toMin(sel.ora), eMin = sMin + sel.durata;
+    const daySel2 = (DATA.days || []).find(d => d.data === sel.data);
+    if (sel.campo === 'Indoor' && !(daySel2 && daySel2.giorno === 'Domenica') && eMin > 15 * 60) {
+      btn.disabled = false; btn.textContent = sposta ? '✅ Conferma spostamento' : '✅ Conferma prenotazione';
+      mostraErrore('La palestra Indoor si può prenotare fino alle 15:00 (la domenica tutto il giorno).');
+      return;
+    }
     const pren = {
       nome: nome, tel: tel, campo: sel.campo, s: sel.ora, e: toHHMM(eMin),
       tipo: sel.tipo, durata: sel.durata, prezzo: PREZZI[sel.tipo][sel.durata][0] * PREZZI[sel.tipo][sel.durata][1],
