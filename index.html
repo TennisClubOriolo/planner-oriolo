@@ -234,7 +234,6 @@ th.oggi-h{animation:oggiPulse 2.2s ease-in-out infinite}
     <div class="actions">
       <a href="bacheca-sfide.html">🏆 Bacheca delle sfide</a>
       <a href="tornei-live.html" id="btnTornei">🏆 Tornei Live<span class="bollino" id="dotTornei"></span></a>
-      <a href="chat-giorno.html" id="btnChat">💬 Chat del giorno<span class="bollino" id="dotChat"></span></a>
     </div>
     <div class="actions">
       <a href="classifica.html">🔒 Giocatore del mese</a>
@@ -636,17 +635,6 @@ if ('serviceWorker' in navigator) {
     const db = getDatabase(app);
     const d = new Date();
     const oggiKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    onValue(ref(db, 'chat/' + oggiKey), (snap) => {
-      const n = snap.exists() ? Object.keys(snap.val()).length : 0;
-      let visti = null;
-      try { if (localStorage.getItem('chatLettiData') === oggiKey) visti = parseInt(localStorage.getItem('chatLetti') || '0', 10) || 0; } catch (e) {}
-      if (visti === null) {
-        try { localStorage.setItem('chatLettiData', oggiKey); localStorage.setItem('chatLetti', String(n)); } catch (e) {}
-        visti = n;
-      }
-      const dot = document.getElementById('dotChat');
-      if (dot) dot.classList.toggle('on', n > visti);
-    }, () => {});
     onValue(ref(db, 'pronostici'), (snap) => {
       let tot = 0;
       if (snap.exists()) { const v = snap.val(); for (const k in v) tot += (v[k] || 0); }
