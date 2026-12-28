@@ -193,9 +193,6 @@ h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-
   .corso-badge{display:inline-flex;align-items:center;gap:5px;background:#e6112f;color:#fff;font-size:.62rem;font-weight:900;letter-spacing:.05em;border-radius:99px;padding:2px 8px;margin-bottom:3px}
   .corso-badge i{width:7px;height:7px;border-radius:50%;background:#fff;animation:corsoPulse 1.1s ease-in-out infinite}
   @keyframes corsoPulse{0%,100%{opacity:1}50%{opacity:.25}}
-  tbody th.ora-adesso{color:#e6112f;font-weight:900}
-  #lineaAdesso{position:absolute;height:3px;background:#e6112f;border-radius:2px;z-index:2;pointer-events:none;box-shadow:0 0 6px rgba(230,17,47,.7);display:none}
-  #lineaAdesso:before{content:"";position:absolute;left:-5px;top:-3.5px;width:10px;height:10px;border-radius:50%;background:#e6112f}
 
   /* ===== Versione desktop: pagina larga, colonne comode, poi si scorre ===== */
   @media (min-width:1024px){
@@ -720,8 +717,6 @@ function segnaAdesso(){
     var sc = document.querySelector(".week-scroll");
     var body = document.getElementById("gridBody");
     if (!sc || !body) return;
-    var line = document.getElementById("lineaAdesso");
-    if (!line) { line = document.createElement("div"); line.id = "lineaAdesso"; sc.appendChild(line); }
     document.querySelectorAll(".corso-badge").forEach(function(b){ b.remove(); });
     document.querySelectorAll("td.in-corso").forEach(function(td){ td.classList.remove("in-corso"); });
     document.querySelectorAll("th.ora-adesso").forEach(function(th){ th.classList.remove("ora-adesso"); });
@@ -730,7 +725,7 @@ function segnaAdesso(){
     var di = -1;
     DATA.days.forEach(function(d, i){ if (d.data === iso) di = i; });
     var nowMin = now.getHours() * 60 + now.getMinutes();
-    if (di < 0 || nowMin < 7 * 60 || nowMin >= 21 * 60) { line.style.display = "none"; return; }
+    if (di < 0) return;
     var rows = body.querySelectorAll("tr");
     var plans = DATA.days.map(planDay);
     /* Badge IN CORSO sulle celle di oggi in svolgimento adesso */
@@ -755,23 +750,6 @@ function segnaAdesso(){
         });
       });
     });
-    /* Linea rossa all'ora attuale, solo sulle 3 colonne di oggi */
-    var si2 = Math.floor((nowMin - 7 * 60) / 30);
-    var row2 = rows[si2];
-    var headC = document.getElementById("headCourts");
-    if (!row2 || !headC) { line.style.display = "none"; return; }
-    var ths = headC.querySelectorAll("th");
-    var first = ths[1 + di * 3], last = ths[3 + di * 3];
-    if (!first || !last) { line.style.display = "none"; return; }
-    var scR = sc.getBoundingClientRect();
-    var fR = first.getBoundingClientRect(), lR = last.getBoundingClientRect(), rR = row2.getBoundingClientRect();
-    var frac = (nowMin - (7 * 60 + si2 * 30)) / 30;
-    line.style.left = ((fR.left - scR.left) + sc.scrollLeft) + "px";
-    line.style.width = (lR.right - fR.left) + "px";
-    line.style.top = ((rR.top - scR.top) + sc.scrollTop + frac * rR.height - 1) + "px";
-    line.style.display = "block";
-    var thOra = row2.querySelector("th");
-    if (thOra) thOra.classList.add("ora-adesso");
   } catch(e) {}
 }
 (function(){
