@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Prenota un campo — Tennis Club Oriolo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Nunito',system-ui,sans-serif;background:#f2f5fa;color:#14243d}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 12px 40px}
+  header{background:linear-gradient(135deg,#0b2545,#123c6e);border-radius:16px;color:#fff;padding:16px;text-align:center}
+  header h1{font-family:'Bebas Neue',sans-serif;letter-spacing:1.5px;margin:4px 0 2px;font-size:30px}
+  header p{margin:0;font-size:13px;opacity:.88}
+  .back{display:inline-block;margin-top:10px;color:#fff;font-weight:800;font-size:13px;text-decoration:none;border:2px solid rgba(255,255,255,.7);padding:6px 14px;border-radius:99px}
+  h2{font-size:16px;margin:20px 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{border:2px solid #c9d4e6;background:#fff;border-radius:99px;padding:8px 13px;font-weight:800;font-size:14px;cursor:pointer;color:#14243d}
+  .chip.on{background:#0b2545;color:#fff;border-color:#0b2545}
+  .chip:disabled{opacity:.35;cursor:not-allowed}
+  .times{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .time{background:#fff5b8;border:2px solid #d8c95a;color:#5b5300;border-radius:10px;padding:10px 2px;font-weight:900;font-size:15px;text-align:center;cursor:pointer}
+  .time.on{background:#e6112f;border-color:#e6112f;color:#fff}
+  label{font-size:12px;font-weight:900;display:block;margin:14px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+  input{width:100%;padding:12px;border-radius:10px;border:2px solid #c9d4e6;font-size:16px;font-family:inherit;background:#fff;color:#14243d}
+  .price{background:#fff5b8;color:#5b5300;border-radius:10px;padding:11px;text-align:center;font-weight:900;margin-top:16px;font-size:16px}
+  .big{width:100%;margin-top:14px;background:#e6112f;color:#fff;border:none;padding:15px;border-radius:12px;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit}
+  .big:disabled{opacity:.5}
+  .note{font-size:13px;color:#5a6a84;text-align:center;margin-top:10px;line-height:1.45}
+  .err{background:#fdecea;color:#a11;border:1.5px solid #e5a3a3;border-radius:10px;padding:10px;font-weight:800;font-size:14px;margin-top:12px;display:none}
+  .okbox{text-align:center;padding:26px 10px}
+  .okbox .ck{font-size:52px}
+  .okbox h2{font-size:22px;margin:8px 0}
+  .okbox p{font-size:15px;color:#44536b;margin:5px 0;line-height:1.5}
+  .hidden{display:none}
+  .loading{text-align:center;color:#5a6a84;font-weight:700;padding:24px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🎾 Prenota un campo</h1>
+    <p>Tennis Club Oriolo · la prenotazione è immediata</p>
+    <a class="back" href="index.html">← Torna al planner</a>
+  </header>
+
+  <div id="loading" class="loading">Carico le disponibilità…</div>
+
+  <div id="formBox" class="hidden">
+    <h2>1 · Giorno</h2>
+    <div class="chips" id="chipsGiorni"></div>
+    <h2>2 · Campo</h2>
+    <div class="chips" id="chipsCampi"></div>
+    <h2>3 · Partita e durata</h2>
+    <div class="chips" id="chipsTipo"></div>
+    <div class="chips" id="chipsDurata" style="margin-top:7px"></div>
+    <h2>4 · Orario di inizio libero</h2>
+    <div class="times" id="grigliaOrari"></div>
+    <p class="note" id="nessunOrario" style="display:none">Nessun orario libero con queste scelte: prova un altro giorno o campo.</p>
+    <h2>5 · I tuoi dati</h2>
+    <label for="nome">Nome e cognome</label>
+    <input id="nome" autocomplete="name" placeholder="Es. Mario Rossi">
+    <label for="tel">Telefono</label>
+    <input id="tel" type="tel" autocomplete="tel" placeholder="Es. 333 000 0000">
+    <div class="price" id="prezzoBox">Scegli giorno, campo e orario</div>
+    <div class="err" id="errBox"></div>
+    <button class="big" id="btnPrenota">✅ Conferma prenotazione</button>
+    <p class="note">Si paga in campo, come sempre. Per cancellare o spostare, scrivi alla segreteria su WhatsApp: <b>392 654 0830</b>.</p>
+  </div>
+
+  <div id="okBox" class="hidden">
+    <div class="okbox">
+      <div class="ck">🎉</div>
+      <h2>Prenotazione confermata!</h2>
+      <p id="okTesto"></p>
+      <p>Il campo è già segnato come occupato sul planner.<br>La segreteria ha ricevuto il tuo numero.</p>
+      <a class="big" href="index.html" style="display:block;text-decoration:none">Vedi il planner</a>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+  import { getDatabase, ref, onValue, push, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+  const PREZZI = { 'Singolo': { 60: [5, 2], 90: [7.5, 2] }, 'Doppio': { 60: [4, 4], 90: [6, 4] } };
+  const CAMPI = ['Terra', 'Sintetico'];
+  let DATA = null, FB = {};
+  let sel = { data: null, campo: 'Terra', tipo: 'Singolo', durata: 60, ora: null };
+
+  const $ = id => document.getElementById(id);
+  const toMin = t => { const p = t.split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); };
+  const toHHMM = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const eur = n => n.toFixed(2).replace('.', ',') + ' €';
+  const esc = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+
+  try { $('nome').value = localStorage.getItem('prenotaNome') || ''; } catch (e) {}
+  try { $('tel').value = localStorage.getItem('prenotaTel') || ''; } catch (e) {}
+
+  function occupato(dataIso, campo, sMin, eMin) {
+    const day = (DATA.days || []).find(d => d.data === dataIso);
+    const list = day ? (day.courts[campo] || []) : [];
+    for (const b of list) if (toMin(b.s) < eMin && toMin(b.e) > sMin) return true;
+    const fbl = (FB[dataIso] && FB[dataIso][campo]) || [];
+    for (const b of fbl) if (toMin(b.s) < eMin && toMin(b.e) > sMin) return true;
+    return false;
+  }
+
+  function orariLiberi() {
+    if (!sel.data) return [];
+    const out = [];
+    const now = new Date();
+    const oggiIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    const minNow = now.getHours() * 60 + now.getMinutes() + 30;
+    for (let m = 7 * 60; m + sel.durata <= 21 * 60; m += 30) {
+      if (sel.data === oggiIso && m < minNow) continue;
+      if (!occupato(sel.data, sel.campo, m, m + sel.durata)) out.push(toHHMM(m));
+    }
+    return out;
+  }
+
+  function prezzoTesto() {
+    const p = PREZZI[sel.tipo][sel.durata];
+    return 'Totale in campo: ' + eur(p[0] * p[1]) + ' (' + eur(p[0]) + ' a testa)';
+  }
+
+  function render() {
+    const cg = $('chipsGiorni'); cg.innerHTML = '';
+    (DATA.days || []).forEach(d => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (sel.data === d.data ? ' on' : '');
+      const p = d.data.split('-');
+      b.textContent = d.giorno + ' ' + p[2] + '/' + p[1];
+      b.onclick = () => { sel.data = d.data; sel.ora = null; render(); };
+      cg.appendChild(b);
+    });
+    const cc = $('chipsCampi'); cc.innerHTML = '';
+    CAMPI.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (sel.campo === c ? ' on' : '');
+      b.textContent = c;
+      b.onclick = () => { sel.campo = c; sel.ora = null; render(); };
+      cc.appendChild(b);
+    });
+    const ct = $('chipsTipo'); ct.innerHTML = '';
+    ['Singolo', 'Doppio'].forEach(t => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (sel.tipo === t ? ' on' : '');
+      b.textContent = t;
+      b.onclick = () => { sel.tipo = t; render(); };
+      ct.appendChild(b);
+    });
+    const cd = $('chipsDurata'); cd.innerHTML = '';
+    [[60, '1 ora'], [90, '1 ora e mezza']].forEach(([v, lab]) => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (sel.durata === v ? ' on' : '');
+      b.textContent = lab;
+      b.onclick = () => { sel.durata = v; sel.ora = null; render(); };
+      cd.appendChild(b);
+    });
+    const go = $('grigliaOrari'); go.innerHTML = '';
+    const liberi = orariLiberi();
+    $('nessunOrario').style.display = liberi.length ? 'none' : 'block';
+    liberi.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'time' + (sel.ora === o ? ' on' : '');
+      b.textContent = o;
+      b.onclick = () => { sel.ora = o; render(); };
+      go.appendChild(b);
+    });
+    if (sel.ora && !liberi.includes(sel.ora)) sel.ora = null;
+    $('prezzoBox').textContent = sel.ora
+      ? sel.campo + ' · ' + sel.tipo + ' · ' + (sel.durata === 60 ? '1 ora' : '1 ora e mezza') + ' dalle ' + sel.ora + ' — ' + prezzoTesto()
+      : prezzoTesto() + ' · scegli un orario';
+  }
+
+  function mostraErrore(msg) {
+    const e = $('errBox');
+    e.textContent = msg;
+    e.style.display = 'block';
+  }
+
+  $('btnPrenota').onclick = async () => {
+    $('errBox').style.display = 'none';
+    const nome = $('nome').value.trim();
+    const tel = $('tel').value.trim();
+    if (!sel.data || !sel.ora) { mostraErrore('Scegli giorno, campo e orario di inizio.'); return; }
+    if (nome.length < 3) { mostraErrore('Scrivi nome e cognome.'); return; }
+    if (tel.replace(/\D/g, '').length < 9) { mostraErrore('Scrivi un numero di telefono valido.'); return; }
+    try { localStorage.setItem('prenotaNome', nome); localStorage.setItem('prenotaTel', tel); } catch (e) {}
+    const btn = $('btnPrenota');
+    btn.disabled = true; btn.textContent = 'Prenoto…';
+    const sMin = toMin(sel.ora), eMin = sMin + sel.durata;
+    const pren = {
+      nome: nome, tel: tel, campo: sel.campo, s: sel.ora, e: toHHMM(eMin),
+      tipo: sel.tipo, durata: sel.durata, prezzo: PREZZI[sel.tipo][sel.durata][0] * PREZZI[sel.tipo][sel.durata][1],
+      ts: Date.now()
+    };
+    try {
+      const dayRef = ref(db, 'prenotazioni/' + sel.data);
+      const newId = push(dayRef).key;
+      const res = await runTransaction(dayRef, cur => {
+        const obj = cur || {};
+        for (const id in obj) {
+          const b = obj[id];
+          if (b && b.campo === pren.campo && toMin(b.s) < eMin && toMin(b.e) > sMin) return; // occupato: annulla
+        }
+        // controllo anche contro i dati del planner (lezioni e altre prenotazioni)
+        const day = (DATA.days || []).find(d => d.data === sel.data);
+        const list = day ? (day.courts[pren.campo] || []) : [];
+        for (const b of list) if (toMin(b.s) < eMin && toMin(b.e) > sMin) return;
+        obj[newId] = pren;
+        return obj;
+      });
+      if (!res.committed) {
+        btn.disabled = false; btn.textContent = '✅ Conferma prenotazione';
+        mostraErrore('Questa fascia è appena stata presa da qualcun altro: scegli un altro orario.');
+        sel.ora = null; render();
+        return;
+      }
+      const day = (DATA.days || []).find(d => d.data === sel.data);
+      $('okTesto').innerHTML = '<b>' + esc(nome) + '</b> · ' + esc(sel.tipo) + ' · ' + (sel.durata === 60 ? '1 ora' : '1 ora e mezza') + '<br>' +
+        esc(sel.campo) + ' · ' + esc(day ? day.giorno : '') + ' ' + esc(sel.data.split('-')[2]) + '/' + esc(sel.data.split('-')[1]) + ' · dalle ' + esc(sel.ora) + ' alle ' + esc(pren.e) + '<br>' +
+        'Totale in campo: <b>' + eur(pren.prezzo) + '</b>';
+      $('formBox').classList.add('hidden');
+      $('okBox').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+      btn.disabled = false; btn.textContent = '✅ Conferma prenotazione';
+      mostraErrore('Non sono riuscito a completare la prenotazione: riprova tra un attimo.');
+    }
+  };
+
+  let db = null;
+  try {
+    const app = initializeApp({
+      apiKey: "AIzaSyCp-uwHqUh1gQtfUXERrYEwdLOlExKzUD8",
+      authDomain: "planner-oriolo-chat.firebaseapp.com",
+      databaseURL: "https://planner-oriolo-chat-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "planner-oriolo-chat",
+      appId: "1:328774969302:web:3811b80caa60bc8c316677"
+    });
+    db = getDatabase(app);
+    onValue(ref(db, 'prenotazioni'), snap => {
+      FB = snap.exists() ? snap.val() : {};
+      if (DATA) render();
+    }, () => {});
+  } catch (e) {}
+
+  fetch('index.html', { cache: 'no-store' })
+    .then(r => r.text())
+    .then(t => {
+      const m = t.match(/var DATA = (\{.*?\});/s);
+      DATA = JSON.parse(m[1]);
+      const now = new Date();
+      const oggiIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      DATA.days = DATA.days.filter(d => d.data >= oggiIso);
+      sel.data = DATA.days.length ? DATA.days[0].data : null;
+      $('loading').classList.add('hidden');
+      $('formBox').classList.remove('hidden');
+      render();
+    })
+    .catch(() => { $('loading').textContent = 'Non riesco a caricare le disponibilità: riprova tra un attimo.'; });
+</script>
+</body>
+</html>
