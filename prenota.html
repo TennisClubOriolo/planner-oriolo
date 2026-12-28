@@ -34,6 +34,16 @@
   .okbox .ck{font-size:52px}
   .okbox h2{font-size:22px;margin:8px 0}
   .okbox p{font-size:15px;color:#44536b;margin:5px 0;line-height:1.5}
+  .mia{background:#fff;border:2px solid #c9d4e6;border-radius:12px;padding:12px;margin-bottom:9px}
+  .mia .r1{font-weight:900;font-size:15px}
+  .mia .r2{font-size:13px;color:#5a6a84;margin:2px 0 9px}
+  .mia .row{display:flex;gap:7px}
+  .mia button{flex:1;padding:10px;border-radius:10px;border:2px solid #0b2545;background:#fff;color:#0b2545;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit}
+  .mia button.del{border-color:#e6112f;color:#e6112f}
+  .mia button.okb{background:#e6112f;color:#fff;border-color:#e6112f}
+  .mia .warn{background:#fff5b8;color:#5b5300;border-radius:8px;padding:8px;font-size:13px;font-weight:800;margin-top:8px}
+  .spostabanner{background:#fff5b8;color:#5b5300;border:2px solid #d8c95a;border-radius:10px;padding:10px;font-weight:800;font-size:14px;margin-top:14px}
+  .spostabanner button{margin-left:8px;background:#fff;border:2px solid #b3001b;color:#b3001b;border-radius:99px;padding:4px 12px;font-weight:900;cursor:pointer;font-family:inherit}
   .hidden{display:none}
   .loading{text-align:center;color:#5a6a84;font-weight:700;padding:24px 0}
 </style>
@@ -49,6 +59,7 @@
   <div id="loading" class="loading">Carico le disponibilità…</div>
 
   <div id="formBox" class="hidden">
+    <div id="spostaBanner" class="spostabanner hidden"></div>
     <h2>1 · Giorno</h2>
     <div class="chips" id="chipsGiorni"></div>
     <h2>2 · Campo</h2>
@@ -67,7 +78,14 @@
     <div class="price" id="prezzoBox">Scegli giorno, campo e orario</div>
     <div class="err" id="errBox"></div>
     <button class="big" id="btnPrenota">✅ Conferma prenotazione</button>
-    <p class="note">Si paga in campo, come sempre. Per cancellare o spostare, scrivi alla segreteria su WhatsApp: <b>392 654 0830</b>.</p>
+    <p class="note">Si paga in campo, come sempre. Puoi cancellare o spostare la prenotazione da qui sotto («Le mie prenotazioni»), fino a <b>12 ore prima</b> dell'inizio.</p>
+  </div>
+
+  <div id="mieBox" class="hidden">
+    <h2>📋 Le mie prenotazioni</h2>
+    <div id="mieMsg"></div>
+    <div id="mieLista"></div>
+    <p class="note">Cancellazioni e spostamenti sono possibili fino a <b>12 ore prima</b> dell'inizio. Sotto le 12 ore la prenotazione è da saldare: per qualsiasi problema scrivi alla segreteria su WhatsApp <b>392 654 0830</b>.</p>
   </div>
 
   <div id="okBox" class="hidden">
@@ -76,6 +94,7 @@
       <h2>Prenotazione confermata!</h2>
       <p id="okTesto"></p>
       <p>Il campo è già segnato come occupato sul planner.<br>La segreteria ha ricevuto il tuo numero.</p>
+      <p>Puoi spostarla o cancellarla dalla sezione «Le mie prenotazioni», fino a 12 ore prima dell'inizio.</p>
       <a class="big" href="index.html" style="display:block;text-decoration:none">Vedi il planner</a>
     </div>
   </div>
@@ -83,12 +102,22 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-  import { getDatabase, ref, onValue, push, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+  import { getDatabase, ref, onValue, push, runTransaction, remove } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
 
   const PREZZI = { 'Singolo': { 60: [5, 2], 90: [7.5, 2] }, 'Doppio': { 60: [4, 4], 90: [6, 4] } };
   const CAMPI = ['Terra', 'Sintetico'];
-  let DATA = null, FB = {};
+  let DATA = null, FB = {}, fbPronto = false;
   let sel = { data: null, campo: 'Terra', tipo: 'Singolo', durata: 60, ora: null };
+  let sposta = null; // {id, data, booking} quando si sta spostando una prenotazione
+  let confermaCancella = null;
+  const ORE_LIMITE = 12;
+
+  function mieLeggi() { try { return JSON.parse(localStorage.getItem('miePrenotazioni') || '[]'); } catch (e) { return []; } }
+  function mieSalva(arr) { try { localStorage.setItem('miePrenotazioni', JSON.stringify(arr)); } catch (e) {} }
+  function inizioMs(dataIso, ora) { const p = dataIso.split('-'); const t = ora.split(':'); return new Date(+p[0], +p[1] - 1, +p[2], +t[0], +t[1]).getTime(); }
+  function modificabile(dataIso, b) { return inizioMs(dataIso, b.s) - Date.now() >= ORE_LIMITE * 3600 * 1000; }
+  function fmtData(dataIso) { const p = dataIso.split('-'); return p[2] + '/' + p[1]; }
+  function giornoNome(dataIso) { const d = (DATA.days || []).find(x => x.data === dataIso); return d ? d.giorno : ''; }
 
   const $ = id => document.getElementById(id);
   const toMin = t => { const p = t.split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); };
@@ -103,8 +132,12 @@
     const day = (DATA.days || []).find(d => d.data === dataIso);
     const list = day ? (day.courts[campo] || []) : [];
     for (const b of list) if (toMin(b.s) < eMin && toMin(b.e) > sMin) return true;
-    const fbl = (FB[dataIso] && FB[dataIso][campo]) || [];
-    for (const b of fbl) if (toMin(b.s) < eMin && toMin(b.e) > sMin) return true;
+    const giorno = FB[dataIso] || {};
+    for (const id in giorno) {
+      const b = giorno[id];
+      if (sposta && sposta.data === dataIso && sposta.id === id) continue;
+      if (b && b.campo === campo && toMin(b.s) < eMin && toMin(b.e) > sMin) return true;
+    }
     return false;
   }
 
@@ -176,6 +209,88 @@
       : prezzoTesto() + ' · scegli un orario';
   }
 
+  function mieAvviso(html) { $('mieMsg').innerHTML = html ? '<div class="mia"><div class="warn">' + html + '</div></div>' : ''; }
+
+  function renderMie() {
+    const box = $('mieBox'); if (!box) return;
+    let mie = mieLeggi();
+    const now = new Date();
+    const oggiIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    if (fbPronto) {
+      mie = mie.filter(m => {
+        if (m.data < oggiIso) return false;
+        const b = (FB[m.data] || {})[m.id];
+        return !!b;
+      });
+      mieSalva(mie);
+    }
+    const visibili = mie.filter(m => { const b = (FB[m.data] || {})[m.id]; return b && inizioMs(m.data, b.e) > Date.now(); });
+    if (!visibili.length) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    const lista = $('mieLista'); lista.innerHTML = '';
+    visibili.forEach(m => {
+      const b = (FB[m.data] || {})[m.id];
+      const card = document.createElement('div');
+      card.className = 'mia';
+      let html = '<div class="r1">' + esc(b.campo) + ' · ' + esc(b.tipo) + ' · ' + esc(giornoNome(m.data)) + ' ' + fmtData(m.data) + '</div>' +
+        '<div class="r2">dalle ' + esc(b.s) + ' alle ' + esc(b.e) + ' · ' + esc(b.nome) + ' · totale in campo ' + eur(b.prezzo || 0) + '</div>';
+      if (confermaCancella === m.id) {
+        html += '<div class="row"><button class="okb" data-az="conf-canc" data-id="' + m.id + '" data-data="' + m.data + '">Sì, cancella</button>' +
+                '<button data-az="annulla" data-id="' + m.id + '">No, tienila</button></div>';
+      } else {
+        html += '<div class="row"><button data-az="sposta" data-id="' + m.id + '" data-data="' + m.data + '">↔️ Sposta</button>' +
+                '<button class="del" data-az="cancella" data-id="' + m.id + '" data-data="' + m.data + '">🗑️ Cancella</button></div>';
+      }
+      card.innerHTML = html;
+      lista.appendChild(card);
+    });
+    lista.querySelectorAll('button[data-az]').forEach(btn => {
+      btn.onclick = () => mieAzione(btn.getAttribute('data-az'), btn.getAttribute('data-id'), btn.getAttribute('data-data'));
+    });
+  }
+
+  async function mieAzione(az, id, dataIso) {
+    const b = (FB[dataIso] || {})[id];
+    if (az === 'annulla') { confermaCancella = null; renderMie(); return; }
+    if (!b) { renderMie(); return; }
+    if (!modificabile(dataIso, b)) {
+      mieAvviso('⏰ Mancano meno di ' + ORE_LIMITE + ' ore all\'inizio: questa prenotazione non si può più cancellare né spostare ed è da saldare. Per qualsiasi problema scrivi alla segreteria su WhatsApp: <b>392 654 0830</b>.');
+      return;
+    }
+    mieAvviso('');
+    if (az === 'cancella') { confermaCancella = id; renderMie(); return; }
+    if (az === 'conf-canc') {
+      confermaCancella = null;
+      try {
+        await remove(ref(db, 'prenotazioni/' + dataIso + '/' + id));
+        mieSalva(mieLeggi().filter(m => m.id !== id));
+        mieAvviso('✅ Prenotazione cancellata: il campo è di nuovo libero.');
+      } catch (e) { mieAvviso('Non sono riuscito a cancellare: riprova tra un attimo.'); }
+      renderMie();
+      return;
+    }
+    if (az === 'sposta') {
+      sposta = { id: id, data: dataIso, booking: b };
+      sel.campo = b.campo; sel.tipo = b.tipo; sel.durata = b.durata; sel.ora = null;
+      try { $('nome').value = b.nome || $('nome').value; $('tel').value = b.tel || $('tel').value; } catch (e) {}
+      const bn = $('spostaBanner');
+      bn.innerHTML = '↔️ Stai spostando la prenotazione di <b>' + esc(giornoNome(dataIso)) + ' ' + fmtData(dataIso) + ' · ' + esc(b.campo) + ' ' + esc(b.s) + '–' + esc(b.e) + '</b>: scegli il nuovo giorno e orario qui sotto e conferma.' +
+        '<button id="spostaAnnulla" type="button">Annulla</button>';
+      bn.classList.remove('hidden');
+      $('spostaAnnulla').onclick = () => annullaSposta();
+      $('btnPrenota').textContent = '✅ Conferma spostamento';
+      $('formBox').scrollIntoView({ behavior: 'smooth' });
+      render();
+    }
+  }
+
+  function annullaSposta() {
+    sposta = null;
+    $('spostaBanner').classList.add('hidden');
+    $('btnPrenota').textContent = '✅ Conferma prenotazione';
+    render();
+  }
+
   function mostraErrore(msg) {
     const e = $('errBox');
     e.textContent = msg;
@@ -192,6 +307,12 @@
     try { localStorage.setItem('prenotaNome', nome); localStorage.setItem('prenotaTel', tel); } catch (e) {}
     const btn = $('btnPrenota');
     btn.disabled = true; btn.textContent = 'Prenoto…';
+    if (sposta && !modificabile(sposta.data, sposta.booking)) {
+      btn.disabled = false; btn.textContent = '✅ Conferma spostamento';
+      mostraErrore('Mancano meno di ' + ORE_LIMITE + ' ore all\'inizio della prenotazione da spostare: è da saldare. Scrivi alla segreteria: 392 654 0830.');
+      annullaSposta();
+      return;
+    }
     const sMin = toMin(sel.ora), eMin = sMin + sel.durata;
     const pren = {
       nome: nome, tel: tel, campo: sel.campo, s: sel.ora, e: toHHMM(eMin),
@@ -204,6 +325,7 @@
       const res = await runTransaction(dayRef, cur => {
         const obj = cur || {};
         for (const id in obj) {
+          if (sposta && sposta.data === sel.data && sposta.id === id) continue;
           const b = obj[id];
           if (b && b.campo === pren.campo && toMin(b.s) < eMin && toMin(b.e) > sMin) return; // occupato: annulla
         }
@@ -215,12 +337,22 @@
         return obj;
       });
       if (!res.committed) {
-        btn.disabled = false; btn.textContent = '✅ Conferma prenotazione';
+        btn.disabled = false; btn.textContent = sposta ? '✅ Conferma spostamento' : '✅ Conferma prenotazione';
         mostraErrore('Questa fascia è appena stata presa da qualcun altro: scegli un altro orario.');
         sel.ora = null; render();
         return;
       }
+      const eraSposta = sposta;
+      if (eraSposta) {
+        try { await remove(ref(db, 'prenotazioni/' + eraSposta.data + '/' + eraSposta.id)); } catch (e) {}
+        mieSalva(mieLeggi().filter(m => m.id !== eraSposta.id));
+        sposta = null;
+        $('spostaBanner').classList.add('hidden');
+        btn.textContent = '✅ Conferma prenotazione';
+      }
+      mieSalva([...mieLeggi(), { id: newId, data: sel.data }]);
       const day = (DATA.days || []).find(d => d.data === sel.data);
+      if (eraSposta) document.querySelector('#okBox h2').textContent = 'Spostamento confermato!';
       $('okTesto').innerHTML = '<b>' + esc(nome) + '</b> · ' + esc(sel.tipo) + ' · ' + (sel.durata === 60 ? '1 ora' : '1 ora e mezza') + '<br>' +
         esc(sel.campo) + ' · ' + esc(day ? day.giorno : '') + ' ' + esc(sel.data.split('-')[2]) + '/' + esc(sel.data.split('-')[1]) + ' · dalle ' + esc(sel.ora) + ' alle ' + esc(pren.e) + '<br>' +
         'Totale in campo: <b>' + eur(pren.prezzo) + '</b>';
@@ -245,7 +377,8 @@
     db = getDatabase(app);
     onValue(ref(db, 'prenotazioni'), snap => {
       FB = snap.exists() ? snap.val() : {};
-      if (DATA) render();
+      fbPronto = true;
+      if (DATA) { render(); renderMie(); }
     }, () => {});
   } catch (e) {}
 
@@ -268,6 +401,7 @@
       $('loading').classList.add('hidden');
       $('formBox').classList.remove('hidden');
       render();
+      renderMie();
     })
     .catch(() => { $('loading').textContent = 'Non riesco a caricare le disponibilità: riprova tra un attimo.'; });
 </script>
