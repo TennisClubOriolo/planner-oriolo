@@ -143,7 +143,7 @@ h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-
 </div>
 
 <div id="mascotteBox">
-  <img class="ace" id="aceImg" src="ace/ace-capodanno.png" alt="Ace, la mascotte del club">
+  <img class="ace" id="aceImg" src="ace/ace-capodanno.webp" alt="Ace, la mascotte del club">
   <div class="fumetto" id="fumetto">Forza ragazzi! 🏆 Seguite i punteggi in diretta!</div>
 </div>
 
@@ -243,12 +243,12 @@ var TORNEO = {
     var md = (adesso.getMonth() + 1) * 100 + adesso.getDate();
     var fileAce = null;
     if (md >= 1220 && md <= 1226) fileAce = 'ace-natale.png';
-    else if (md >= 1227 || md <= 102) fileAce = 'ace-capodanno.png';
+    else if (md >= 1227 || md <= 102) fileAce = 'ace-capodanno.webp';
     else if (md >= 105 && md <= 107) fileAce = 'ace-strega.png';
     else if (md >= 1028 && md <= 1031) fileAce = 'ace-strega.png';
     else if (md >= 615 && md <= 915) fileAce = 'ace-estate.png';
     else {
-      var rotAce = ['ace-base.png', 'ace-coach.png', 'ace-inverno.png'];
+      var rotAce = ['ace-base.webp', 'ace-coach.png', 'ace-inverno.png'];
       var inizioAnno = new Date(adesso.getFullYear(), 0, 0);
       var giornoAnno = Math.floor((adesso - inizioAnno) / 86400000);
       fileAce = rotAce[giornoAnno % 3];
