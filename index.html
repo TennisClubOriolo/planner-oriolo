@@ -250,7 +250,7 @@ th.oggi-h{animation:oggiPulse 2.2s ease-in-out infinite}
   <p class="meteo">☔ Piano B pioggia: in caso di pioggia i campi scoperti (Terra e Sintetico) non sono agibili: riprogramma su WhatsApp o chiedi la palestra Indoor.</p>
 
   <div id="mascotteBox">
-    <img class="ace" id="aceImg" src="ace/ace-capodanno.png" alt="Ace, la mascotte del club">
+    <img class="ace" id="aceImg" src="ace/ace-capodanno.webp" alt="Ace, la mascotte del club">
     <div class="fumetto" id="fumetto">Ciao! Sono <b>Ace</b>, la mascotte del club 🎾</div>
   </div>
 
@@ -543,12 +543,12 @@ if (DATA.days.some(function(d){ return d.data.substring(5) === "01-06"; })) {
     var md = (adesso.getMonth() + 1) * 100 + adesso.getDate();
     var fileAce = null;
     if (md >= 1220 && md <= 1226) fileAce = 'ace-natale.png';
-    else if (md >= 1227 || md <= 102) fileAce = 'ace-capodanno.png';
+    else if (md >= 1227 || md <= 102) fileAce = 'ace-capodanno.webp';
     else if (md >= 105 && md <= 107) fileAce = 'ace-strega.png';
     else if (md >= 1028 && md <= 1031) fileAce = 'ace-strega.png';
     else if (md >= 615 && md <= 915) fileAce = 'ace-estate.png';
     else {
-      var rotAce = ['ace-base.png', 'ace-coach.png', 'ace-inverno.png'];
+      var rotAce = ['ace-base.webp', 'ace-coach.png', 'ace-inverno.png'];
       var inizioAnno = new Date(adesso.getFullYear(), 0, 0);
       var giornoAnno = Math.floor((adesso - inizioAnno) / 86400000);
       fileAce = rotAce[giornoAnno % 3];
