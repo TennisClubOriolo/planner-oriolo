@@ -263,7 +263,7 @@
         const qd = q.get('data'), qc = q.get('campo'), qo = q.get('ora');
         if (qd && DATA.days.some(d => d.data === qd)) sel.data = qd;
         if (qc && CAMPI.includes(qc)) sel.campo = qc;
-        if (qo) sel.ora = qo;
+        if (qo) sel.ora = qo.replace(':30', ':00');
       } catch (e) {}
       $('loading').classList.add('hidden');
       $('formBox').classList.remove('hidden');
