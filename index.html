@@ -187,11 +187,15 @@ h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-
     .updated{margin-top:8px}
   }
 
-  /* ===== Versione desktop: si vedono 3 giorni, poi si scorre ===== */
+  /* ===== Versione desktop: pagina larga, colonne comode, poi si scorre ===== */
   @media (min-width:1024px){
-    .wrap{max-width:920px;padding:0 16px 120px}
-    table{table-layout:fixed;width:1984px}
+    .wrap{max-width:1560px;padding:0 20px 120px}
+    table{table-layout:fixed;width:2572px}
     thead tr.row-courts th{min-width:0}
+    thead th{font-size:.88rem}
+    tbody td{font-size:.85rem;padding:8px 7px}
+    td.occ .t{font-size:.82rem}
+    header h1{font-size:2.3rem}
   }
 
   .actions a{position:relative}
