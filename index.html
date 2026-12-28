@@ -114,6 +114,8 @@
     padding:6px 5px;font-size:.78rem;line-height:1.35;vertical-align:middle;
     overflow-wrap:break-word;word-break:break-word;white-space:normal;
   }
+  td.free-book{cursor:pointer}
+  td.free-book:active{filter:brightness(.94)}
   td.free{background:var(--free-bg);color:var(--free-ink);color:color-mix(in srgb,var(--free-ink) 62%, var(--free-bg));text-align:center;font-size:.7rem;letter-spacing:.02em}
   td.occ{color:#fff;text-align:left}
   td.occ .t{display:block;font-weight:700;font-size:.74rem;margin-bottom:1px}
@@ -366,7 +368,18 @@ function renderWeek(){
         if (cell.skip) return;
         var de = ci === COURTS.length - 1 ? " day-end" : "";
         if (!cell.booking) {
-          html += "<td class='free" + de + "'>Libero</td>";
+          var bookable = (court !== "Indoor");
+          if (bookable) {
+            var nowD = new Date();
+            var isoNow = nowD.getFullYear() + "-" + String(nowD.getMonth() + 1).padStart(2, "0") + "-" + String(nowD.getDate()).padStart(2, "0");
+            if (day.data < isoNow) bookable = false;
+            else if (day.data === isoNow && toMin(slot) + 30 <= nowD.getHours() * 60 + nowD.getMinutes()) bookable = false;
+          }
+          if (bookable) {
+            html += "<td class='free free-book" + de + "' data-d='" + day.data + "' data-c='" + court + "' data-s='" + slot + "' title='Tocca per prenotare'>Libero</td>";
+          } else {
+            html += "<td class='free" + de + "'>Libero</td>";
+          }
         } else {
           var bk = cell.booking;
           var spanAttr = cell.span > 1 ? " rowspan='" + cell.span + "'" : "";
@@ -386,6 +399,11 @@ function renderWeek(){
   bodyEl.innerHTML = html;
 }
 renderWeek();
+document.getElementById("gridBody").addEventListener("click", function(ev){
+  var td = ev.target.closest ? ev.target.closest("td.free-book") : null;
+  if (!td) return;
+  location.href = "prenota.html?data=" + encodeURIComponent(td.getAttribute("data-d")) + "&campo=" + encodeURIComponent(td.getAttribute("data-c")) + "&ora=" + encodeURIComponent(td.getAttribute("data-s"));
+});
 
 /* Befana: streghette che volano sullo sfondo quando il 6 gennaio è in pagina */
 if (DATA.days.some(function(d){ return d.data.substring(5) === "01-06"; })) {
