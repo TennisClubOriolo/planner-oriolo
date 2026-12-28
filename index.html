@@ -190,6 +190,26 @@ h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-
   .bollino.on{display:block}
   .btn-foto-wide{position:relative;display:flex;align-items:center;justify-content:center;margin-top:8px;background:rgba(255,255,255,.13);color:#fff;font-weight:700;font-size:.9rem;line-height:1.3;text-align:center;padding:11px 8px;border-radius:99px;text-decoration:none;border:2.5px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}
   .btn-foto-wide:active{opacity:.85}
+  .come-arrivare{display:block;text-align:center;margin-top:9px;color:#fff;font-size:.84rem;font-weight:700;text-decoration:underline;opacity:.92}
+  .come-arrivare:active{opacity:.75}
+  /* ===== Banner partite aperte ===== */
+  .banner-pa{background:var(--card);border:2.5px solid #e6112f;border-radius:18px;padding:14px;margin:12px 0 0;box-shadow:0 4px 16px rgba(1,1,89,.13)}
+  .banner-pa h2{font-size:1.35rem;color:#010159;margin:0 0 2px}
+  .banner-pa .intro{font-size:.85rem;color:var(--muted);font-weight:700;margin:0 0 10px}
+  .banner-pa .pa-match{display:flex;align-items:center;gap:10px;background:#fdf3d8;border:1.5px solid #e8c95a;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+  .banner-pa .pa-match:last-child{margin-bottom:0}
+  .banner-pa .pa-info{flex:1;min-width:0}
+  .banner-pa .pa-quando{font-weight:900;color:#010159;font-size:.92rem;line-height:1.3}
+  .banner-pa .pa-manca{font-size:.8rem;font-weight:800;color:#b3540a;margin-top:1px}
+  .banner-pa .pa-join{background:#e6112f;color:#fff;font-weight:900;font-size:.82rem;padding:9px 13px;border-radius:99px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;min-height:40px}
+  .banner-pa .pa-join:active{opacity:.85}
+  .banner-pa .pa-none{font-size:.92rem;font-weight:700;color:var(--muted);line-height:1.45}
+  @media (prefers-color-scheme: dark){
+    .banner-pa h2{color:#cfd2ff}
+    .banner-pa .pa-match{background:#4d3f14;border-color:#8a6d1f}
+    .banner-pa .pa-quando{color:#ffe9a8}
+    .banner-pa .pa-manca{color:#ffcf87}
+  }
   /* LIVE 27/12: contorno lampeggiante sul pulsante Tornei Live mentre si gioca (togliere a torneo finito) */
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -227,13 +247,10 @@ th.oggi-h{animation:oggiPulse 2.2s ease-in-out infinite}
     </div>
     <p class="updated">Aggiornato: lunedì 28 dicembre 2026, ore 10:34</p>
     <div class="actions">
+      <a href="partite-aperte.html">👥 Crea partita aperta</a>
       <a class="btn-main" href="prenota.html">🎾 Prenota un campo</a>
       <a class="btn-wa" href="https://wa.me/393926540830?text=Ciao!%20Vorrei%20prenotare%20un%20campo%20da%20tennis." target="_blank" rel="noopener">💬 Scrivici su WhatsApp</a>
       <a href="prenota.html#mie">📋 Le mie prenotazioni</a>
-    </div>
-    <div class="actions">
-      <a href="cerco-compagno.html?tipo=singolo">🤝 Cerco compagno · Singolo</a>
-      <a href="cerco-compagno.html?tipo=doppio">👥 Cerco compagni · Doppio</a>
     </div>
     <div class="actions">
       <a href="bacheca-sfide.html">🏆 Bacheca delle sfide</a>
@@ -248,7 +265,10 @@ th.oggi-h{animation:oggiPulse 2.2s ease-in-out infinite}
       <a href="medagliere.html">🏅 Medagliere del club</a>
     </div>
     <a class="btn-foto-wide" href="foto-club.html">📸 Foto del club · Guarda le foto 🎾<span class="bollino" id="dotFoto"></span></a>
+    <a class="come-arrivare" href="https://www.google.com/maps/search/?api=1&query=Tennis+Club+Oriolo+Via+delle+Olmate+01010+Oriolo+Romano+VT" target="_blank" rel="noopener">📍 Come arrivare al club</a>
   </header>
+
+  <div id="bannerPartite" style="display:none"></div>
 
   <p class="meteo">☔ Piano B pioggia: in caso di pioggia i campi scoperti (Terra e Sintetico) non sono agibili: riprogramma su WhatsApp o chiedi la palestra Indoor.</p>
 
@@ -674,6 +694,40 @@ window.__decoratePlanner();
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
   import { getDatabase, ref, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
   const statoDot = { agg: false, voti: false };
+  function renderBannerPartite(pa) {
+    const box = document.getElementById('bannerPartite');
+    if (!box) return;
+    const escL = (s) => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+    const toMinL = (t) => { const p = String(t).split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); };
+    const n = new Date();
+    const oggi = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+    const nowMin = n.getHours() * 60 + n.getMinutes();
+    const giorni = (typeof DATA !== 'undefined' && DATA.days) || [];
+    const nomeGiorno = (iso) => { const d = giorni.find(x => x.data === iso); return d ? d.giorno : ''; };
+    const fmt = (iso) => { const p = String(iso).split('-'); return p[2] + '/' + p[1]; };
+    const primo = (nome) => (nome || '').trim().split(/\s+/)[0] || '';
+    const aperte = Object.keys(pa || {})
+      .map(id => ({ id: id, m: pa[id] }))
+      .filter(x => x.m && x.m.stato === 'aperta' && x.m.data >= oggi && !(x.m.data === oggi && toMinL(x.m.e) <= nowMin))
+      .sort((a, b) => (a.m.data + a.m.s) < (b.m.data + b.m.s) ? -1 : 1);
+    let html = "<div class='banner-pa'><h2>👥 Partite aperte</h2>";
+    if (!aperte.length) {
+      html += "<p class='pa-none'>👥 Nessuna partita aperta al momento: creane una tu dal menu «Crea partita aperta».</p>";
+    } else {
+      html += "<p class='intro'>Cerchi giocatori per la tua partita, o vuoi unirti a una già aperta? Qui sotto trovi quelle che cercano ancora giocatori:</p>";
+      aperte.slice(0, 4).forEach(({ id, m }) => {
+        const tot = m.tipo === 'Doppio' ? 4 : 2;
+        const manca = Math.max(tot - ((m.giocatori || []).length), 0);
+        html += "<div class='pa-match'><div class='pa-info'><div class='pa-quando'>" +
+          escL(nomeGiorno(m.data)) + ' ' + escL(fmt(m.data)) + ' · ' + escL(m.s) + '–' + escL(m.e) + ' · ' + escL(m.campo) + ' · ' + escL(m.tipo) +
+          "</div><div class='pa-manca'>⏳ " + (manca === 1 ? 'Manca 1 giocatore' : 'Mancano ' + manca + ' giocatori') + ' · Livello: ' + escL(m.livello || '') + ' · di ' + escL(primo(m.creatoreNome)) +
+          "</div></div><a class='pa-join' href='partite-aperte.html?join=" + encodeURIComponent(id) + "'>Mi aggiungo</a></div>";
+      });
+    }
+    html += '</div>';
+    box.innerHTML = html;
+    box.style.display = 'block';
+  }
   function aggiornaDotTornei() {
     const dot = document.getElementById('dotTornei');
     if (dot) dot.classList.toggle('on', statoDot.agg || statoDot.voti);
@@ -721,6 +775,9 @@ window.__decoratePlanner();
       }
       window.FBK = fb;
       if (typeof window.renderWeek === 'function') window.renderWeek();
+    }, () => {});
+    onValue(ref(db, 'partite-aperte'), (snap) => {
+      try { renderBannerPartite(snap.exists() ? snap.val() : {}); } catch (e) {}
     }, () => {});
     onValue(ref(db, 'pronostici'), (snap) => {
       let tot = 0;
