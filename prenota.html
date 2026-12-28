@@ -258,6 +258,13 @@
       const oggiIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
       DATA.days = DATA.days.filter(d => d.data >= oggiIso);
       sel.data = DATA.days.length ? DATA.days[0].data : null;
+      try {
+        const q = new URLSearchParams(location.search);
+        const qd = q.get('data'), qc = q.get('campo'), qo = q.get('ora');
+        if (qd && DATA.days.some(d => d.data === qd)) sel.data = qd;
+        if (qc && CAMPI.includes(qc)) sel.campo = qc;
+        if (qo) sel.ora = qo;
+      } catch (e) {}
       $('loading').classList.add('hidden');
       $('formBox').classList.remove('hidden');
       render();
