@@ -200,5 +200,8 @@ var FOTO = [
     });
   } catch (e) {}
 </script>
+<script>
+try { if (typeof FOTO !== 'undefined' && FOTO.length) localStorage.setItem('fotoViste', FOTO.length + ':' + FOTO[FOTO.length - 1].src); } catch (e) {}
+</script>
 </body>
 </html>
