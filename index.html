@@ -114,7 +114,8 @@
     padding:6px 5px;font-size:.78rem;line-height:1.35;vertical-align:middle;
     overflow-wrap:break-word;word-break:break-word;white-space:normal;
   }
-  td.free-book{cursor:pointer}
+  td.free-book{cursor:pointer;box-shadow:inset 0 0 0 2px rgba(182,0,27,.45)}
+  td.free-book .pren{display:block;font-size:.6rem;font-weight:900;color:#b3001b;letter-spacing:.02em;margin-top:1px}
   td.free-book:active{filter:brightness(.94)}
   td.free{background:var(--free-bg);color:var(--free-ink);color:color-mix(in srgb,var(--free-ink) 62%, var(--free-bg));text-align:center;font-size:.7rem;letter-spacing:.02em}
   td.occ{color:#fff;text-align:left}
@@ -376,7 +377,7 @@ function renderWeek(){
             else if (day.data === isoNow && toMin(slot) + 30 <= nowD.getHours() * 60 + nowD.getMinutes()) bookable = false;
           }
           if (bookable) {
-            html += "<td class='free free-book" + de + "' data-d='" + day.data + "' data-c='" + court + "' data-s='" + slot + "' title='Tocca per prenotare'>Libero</td>";
+            html += "<td class='free free-book" + de + "' data-d='" + day.data + "' data-c='" + court + "' data-s='" + slot + "' title='Tocca per prenotare'><span class='t'>Libero</span><span class='pren'>＋ tocca per prenotare</span></td>";
           } else {
             html += "<td class='free" + de + "'>Libero</td>";
           }
