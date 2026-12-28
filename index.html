@@ -537,15 +537,24 @@ if (DATA.days.some(function(d){ return d.data.substring(5) === "01-06"; })) {
       .catch(function(){});
   } catch(e){}
 
-    /* Mascotte Snoopy: le scene si alternano da sole */
+    /* Mascotte Snoopy: feste e scene a rotazione */
   try {
-    var sceneSnoopy = ['ace/snoopy.webp', 'ace/snoopy-pallone.webp'];
-    var idxScena = 0;
+    var mdS = (new Date().getMonth() + 1) * 100 + new Date().getDate();
     var imgSnoopy = document.getElementById('aceImg');
-    if (imgSnoopy) setInterval(function(){
-      idxScena = (idxScena + 1) % sceneSnoopy.length;
-      imgSnoopy.src = sceneSnoopy[idxScena];
-    }, 12000);
+    if (imgSnoopy) {
+      if (mdS >= 1227 || mdS <= 102) {
+        imgSnoopy.src = 'ace/snoopy-capodanno.webp';
+      } else if (mdS >= 105 && mdS <= 107) {
+        imgSnoopy.src = 'ace/snoopy-befana.webp';
+      } else {
+        var sceneSnoopy = ['ace/snoopy.webp', 'ace/snoopy-pallone.webp', 'ace/snoopy-corsa.webp', 'ace/snoopy-colpo.webp'];
+        var idxScena = 0;
+        setInterval(function(){
+          idxScena = (idxScena + 1) % sceneSnoopy.length;
+          imgSnoopy.src = sceneSnoopy[idxScena];
+        }, 12000);
+      }
+    }
   } catch(e){}
 
   /* Tocca Ace: capriola e battuta a caso */
