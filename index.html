@@ -224,7 +224,7 @@ th.oggi-h{animation:oggiPulse 2.2s ease-in-out infinite}
     </div>
     <p class="updated">Aggiornato: lunedì 28 dicembre 2026, ore 10:34</p>
     <div class="actions">
-      <a class="btn-main" href="https://provatennis.altervista.org" target="_blank" rel="noopener">🌐 Prenota sul portale</a>
+      <a class="btn-main" href="prenota.html">🎾 Prenota un campo</a>
       <a class="btn-wa" href="https://wa.me/393926540830?text=Ciao!%20Vorrei%20prenotare%20un%20campo%20da%20tennis." target="_blank" rel="noopener">💬 Scrivici su WhatsApp</a>
     </div>
     <div class="actions">
@@ -281,7 +281,7 @@ th.oggi-h{animation:oggiPulse 2.2s ease-in-out infinite}
   </section>
 
   <p class="home-help">Per salvare sulla Home: condividi ⤴︎ → Aggiungi a schermata Home</p>
-  <p class="src-note">Dati da provatennis.altervista.org — per prenotare usa i pulsanti in alto.</p>
+  <p class="src-note">Per prenotare tocca «🎾 Prenota un campo» in alto: la prenotazione è immediata.</p>
 </div>
 
 <script>
@@ -307,10 +307,11 @@ function fmtDate(iso){
 }
 // For each day and court, compute cell plan with rowspan merging of
 // consecutive slots sharing the same booking
+var FBK = {};
 function planDay(day){
   var plans = {};
   COURTS.forEach(function(court){
-    var list = (day.courts[court] || []);
+    var list = (day.courts[court] || []).concat((FBK[day.data] && FBK[day.data][court]) || []);
     var cells = []; // per slot index: {skip:true} or {booking, span}
     var i = 0;
     while (i < SLOTS.length){
@@ -635,6 +636,21 @@ if ('serviceWorker' in navigator) {
     const db = getDatabase(app);
     const d = new Date();
     const oggiKey = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    onValue(ref(db, 'prenotazioni'), (snap) => {
+      const fb = {};
+      if (snap.exists()) {
+        const v = snap.val();
+        for (const data in v) {
+          fb[data] = { Terra: [], Sintetico: [] };
+          for (const id in v[data]) {
+            const b = v[data][id];
+            if (b && b.campo && fb[data][b.campo]) fb[data][b.campo].push({ s: b.s, e: b.e, t: b.nome, c: 'pubblico' });
+          }
+        }
+      }
+      window.FBK = fb;
+      if (typeof window.renderWeek === 'function') window.renderWeek();
+    }, () => {});
     onValue(ref(db, 'pronostici'), (snap) => {
       let tot = 0;
       if (snap.exists()) { const v = snap.val(); for (const k in v) tot += (v[k] || 0); }
