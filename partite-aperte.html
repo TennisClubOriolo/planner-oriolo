@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Partite aperte — Tennis Club Oriolo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Nunito',system-ui,sans-serif;background:#f2f5fa;color:#14243d}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 12px 40px}
+  header{background:linear-gradient(135deg,#0b2545,#123c6e);border-radius:16px;color:#fff;padding:16px;text-align:center}
+  header h1{font-family:'Bebas Neue',sans-serif;letter-spacing:1.5px;margin:4px 0 2px;font-size:30px}
+  header p{margin:0;font-size:13px;opacity:.88}
+  .back{display:inline-block;margin-top:10px;color:#fff;font-weight:800;font-size:13px;text-decoration:none;border:2px solid rgba(255,255,255,.7);padding:6px 14px;border-radius:99px}
+  h2{font-size:16px;margin:20px 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{border:2px solid #c9d4e6;background:#fff;border-radius:99px;padding:8px 13px;font-weight:800;font-size:14px;cursor:pointer;color:#14243d}
+  .chip.on{background:#0b2545;color:#fff;border-color:#0b2545}
+  .chip.red.on{background:#e6112f;border-color:#e6112f}
+  .chip:disabled{opacity:.35;cursor:not-allowed}
+  .times{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .time{background:#fff5b8;border:2px solid #d8c95a;color:#5b5300;border-radius:10px;padding:10px 2px;font-weight:900;font-size:15px;text-align:center;cursor:pointer}
+  .time.on{background:#e6112f;border-color:#e6112f;color:#fff}
+  label{font-size:12px;font-weight:900;display:block;margin:14px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+  input{width:100%;padding:12px;border-radius:10px;border:2px solid #c9d4e6;font-size:16px;font-family:inherit;background:#fff;color:#14243d}
+  .price{background:#fff5b8;color:#5b5300;border-radius:10px;padding:11px;text-align:center;font-weight:900;margin-top:16px;font-size:16px}
+  .big{width:100%;margin-top:14px;background:#e6112f;color:#fff;border:none;padding:15px;border-radius:12px;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit}
+  .big:disabled{opacity:.5}
+  .big.ghost{background:#fff;color:#0b2545;border:2px solid #0b2545;margin-top:9px}
+  .note{font-size:13px;color:#5a6a84;text-align:center;margin-top:10px;line-height:1.45}
+  .err{background:#fdecea;color:#a11;border:1.5px solid #e5a3a3;border-radius:10px;padding:10px;font-weight:800;font-size:14px;margin-top:12px;display:none}
+  .okbox{text-align:center;padding:26px 10px}
+  .okbox .ck{font-size:52px}
+  .okbox h2{font-size:22px;margin:8px 0}
+  .okbox p{font-size:15px;color:#44536b;margin:5px 0;line-height:1.5}
+  .mia{background:#fff;border:2px solid #c9d4e6;border-radius:12px;padding:12px;margin-bottom:9px}
+  .mia .r1{font-weight:900;font-size:15px}
+  .mia .r2{font-size:13px;color:#5a6a84;margin:2px 0 9px}
+  .mia .row{display:flex;gap:7px}
+  .mia button{flex:1;padding:10px;border-radius:10px;border:2px solid #0b2545;background:#fff;color:#0b2545;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit}
+  .mia button.joinb{background:#e6112f;color:#fff;border-color:#e6112f}
+  .mia button.del{border-color:#e6112f;color:#e6112f}
+  .mia .warn{background:#fff5b8;color:#5b5300;border-radius:8px;padding:8px;font-size:13px;font-weight:800;margin-top:8px}
+  .avv-ok{background:#eaf7ea;border:2px solid #2e7d32;color:#1b4d1e;border-radius:12px;padding:12px;font-weight:800;font-size:14px;margin-bottom:10px;line-height:1.45}
+  .avv-warn{background:#fff5b8;border:2px solid #d8c95a;color:#5b5300;border-radius:12px;padding:12px;font-weight:800;font-size:14px;margin-bottom:10px;line-height:1.45}
+  .hidden{display:none}
+  .loading{text-align:center;color:#5a6a84;font-weight:700;padding:24px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>👥 Partite aperte</h1>
+    <p>Tennis Club Oriolo · crea una partita e cerca giocatori, o unisciti a una già aperta</p>
+    <a class="back" href="index.html">← Torna al planner</a>
+  </header>
+
+  <div id="loading" class="loading">Carico le disponibilità…</div>
+
+  <div id="mainBox" class="hidden">
+    <div id="avviso"></div>
+
+    <div id="joinBox" class="hidden">
+      <h2>👥 Aggiungiti alla partita</h2>
+      <div class="mia">
+        <div class="r1" id="joinInfo"></div>
+        <div class="r2">Inserisci nome e telefono: li vede solo la segreteria, non compaiono mai in pagina.</div>
+        <label for="joinNome">Nome e cognome</label>
+        <input id="joinNome" autocomplete="name" placeholder="Es. Mario Rossi">
+        <label for="joinTel">Telefono</label>
+        <input id="joinTel" type="tel" autocomplete="tel" placeholder="Es. 333 000 0000">
+        <div class="err" id="joinErr"></div>
+        <button class="big" id="btnJoin">✅ Conferma, mi aggiungo</button>
+        <button class="big ghost" id="btnJoinAnnulla">Annulla</button>
+      </div>
+    </div>
+
+    <h2>👥 Partite aperte: unisciti</h2>
+    <div id="listaAperte"><p class="note" style="text-align:left">Carico le partite aperte…</p></div>
+
+    <div id="formBox">
+      <h2>🎾 Crea la tua partita aperta</h2>
+      <h2 style="margin-top:14px">1 · Giorno</h2>
+      <div class="chips" id="chipsGiorni"></div>
+      <h2>2 · Campo</h2>
+      <div class="chips" id="chipsCampi"></div>
+      <h2>3 · Tipo e durata</h2>
+      <div class="chips" id="chipsTipoDurata"></div>
+      <h2>4 · Il tuo livello</h2>
+      <div class="chips" id="chipsLivello"></div>
+      <h2>5 · Orario di inizio libero</h2>
+      <div class="times" id="grigliaOrari"></div>
+      <p class="note" id="nessunOrario" style="display:none">Nessun orario libero con queste scelte: prova un altro giorno o campo.</p>
+      <h2>6 · I tuoi dati</h2>
+      <label for="nome">Nome e cognome</label>
+      <input id="nome" autocomplete="name" placeholder="Es. Mario Rossi">
+      <label for="tel">Telefono</label>
+      <input id="tel" type="tel" autocomplete="tel" placeholder="Es. 333 000 0000">
+      <div class="price" id="prezzoBox">Scegli giorno, campo e orario</div>
+      <div class="err" id="errBox"></div>
+      <button class="big" id="btnCrea">👥 Apri la partita</button>
+      <p class="note">Quando il gruppo è completo, la partita diventa una <b>prenotazione vera</b> e compare su planner e calendario. Il tuo numero lo vede solo la segreteria.</p>
+    </div>
+
+    <div id="mieBox">
+      <h2>📋 Le mie partite aperte</h2>
+      <div id="mieMsg"></div>
+      <div id="mieLista"></div>
+    </div>
+  </div>
+
+  <div id="okBox" class="hidden">
+    <div class="okbox">
+      <div class="ck">🎉</div>
+      <h2>Partita aperta creata!</h2>
+      <p id="okTesto"></p>
+      <p>La tua partita è visibile nel planner: appena il gruppo sarà completo diventerà una prenotazione vera.</p>
+      <a class="big" href="index.html" style="display:block;text-decoration:none">Vedi il planner</a>
+      <a class="big ghost" href="partite-aperte.html" style="display:block;text-decoration:none">Torna alle partite aperte</a>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+  import { getDatabase, ref, onValue, push, set, update, runTransaction, remove } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+  const PREZZI = { 'Singolo': { 60: [5, 2], 90: [7.5, 2] }, 'Doppio': { 60: [4, 4], 90: [6, 4] } };
+  const CAMPI = ['Terra', 'Sintetico', 'Indoor'];
+  const LIVELLI = ['Principiante', 'Intermedio', 'Avanzato'];
+  const TIPO_DURATA = [
+    ['Singolo', 60, 'Singolo · 1 ora'],
+    ['Singolo', 90, 'Singolo · 1 ora e mezza'],
+    ['Doppio', 60, 'Doppio · 1 ora'],
+    ['Doppio', 90, 'Doppio · 1 ora e mezza']
+  ];
+  let DATA = null, FB = {}, PA = {}, paPronto = false;
+  let sel = { data: null, campo: 'Terra', tipo: 'Singolo', durata: 60, livello: 'Intermedio', ora: null };
+  let joinTarget = null;
+  let joinInCorso = false;
+
+  const $ = id => document.getElementById(id);
+  const toMin = t => { const p = t.split(':'); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); };
+  const toHHMM = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const eur = n => n.toFixed(2).replace('.', ',') + ' €';
+  const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; };
+  const normTel = t => (t || '').replace(/\D/g, '').slice(-9);
+  function oggiIsoFn() { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
+  function fmtData(dataIso) { const p = dataIso.split('-'); return p[2] + '/' + p[1]; }
+  function giornoNome(dataIso) { const d = (DATA && DATA.days || []).find(x => x.data === dataIso); return d ? d.giorno : ''; }
+  function primoNome(nome) { return (nome || '').trim().split(/\s+/)[0] || ''; }
+  function postiTotali(tipo) { return tipo === 'Doppio' ? 4 : 2; }
+  function descPartita(m) {
+    return giornoNome(m.data) + ' ' + fmtData(m.data) + ' · ' + m.s + '–' + m.e + ' · ' + m.campo + ' · ' + m.tipo;
+  }
+
+  function miePaLeggi() { try { return JSON.parse(localStorage.getItem('miePartiteAperte') || '[]'); } catch (e) { return []; } }
+  function miePaSalva(arr) { try { localStorage.setItem('miePartiteAperte', JSON.stringify(arr)); } catch (e) {} }
+
+  try { $('nome').value = localStorage.getItem('prenotaNome') || ''; } catch (e) {}
+  try { $('tel').value = localStorage.getItem('prenotaTel') || ''; } catch (e) {}
+  try { $('joinNome').value = localStorage.getItem('prenotaNome') || ''; } catch (e) {}
+  try { $('joinTel').value = localStorage.getItem('prenotaTel') || ''; } catch (e) {}
+
+  function occupato(dataIso, campo, sMin, eMin) {
+    const day = (DATA.days || []).find(d => d.data === dataIso);
+    const list = day ? (day.courts[campo] || []) : [];
+    for (const b of list) if (toMin(b.s) < eMin && toMin(b.e) > sMin) return true;
+    const giorno = FB[dataIso] || {};
+    for (const id in giorno) {
+      const b = giorno[id];
+      if (b && b.campo === campo && toMin(b.s) < eMin && toMin(b.e) > sMin) return true;
+    }
+    for (const id in PA) {
+      const m = PA[id];
+      if (m && m.stato === 'aperta' && m.data === dataIso && m.campo === campo && toMin(m.s) < eMin && toMin(m.e) > sMin) return true;
+    }
+    return false;
+  }
+
+  function orariLiberi() {
+    if (!sel.data) return [];
+    const dayCh = (DATA.days || []).find(d => d.data === sel.data);
+    const listCh = dayCh ? (dayCh.courts[sel.campo] || []) : [];
+    if (listCh.some(b => b.c === 'chiuso' && toMin(b.s) <= 8 * 60)) return [];
+    const out = [];
+    const now = new Date();
+    const minNow = now.getHours() * 60 + now.getMinutes() + 30;
+    const maxEnd = (sel.campo === 'Indoor' && !(dayCh && dayCh.giorno === 'Domenica')) ? 15 * 60 : 21 * 60;
+    for (let m = 7 * 60; m + sel.durata <= maxEnd; m += 30) {
+      if (sel.data === oggiIsoFn() && m < minNow) continue;
+      if (!occupato(sel.data, sel.campo, m, m + sel.durata)) out.push(toHHMM(m));
+    }
+    return out;
+  }
+
+  function prezzoTesto() {
+    const p = PREZZI[sel.tipo][sel.durata];
+    return 'Totale ' + eur(p[0] * p[1]) + ' · ' + eur(p[0]) + ' a testa';
+  }
+
+  function render() {
+    const cg = $('chipsGiorni'); cg.innerHTML = '';
+    (DATA.days || []).forEach(d => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (sel.data === d.data ? ' on' : '');
+      const p = d.data.split('-');
+      b.textContent = d.giorno + ' ' + p[2] + '/' + p[1];
+      b.onclick = () => { sel.data = d.data; sel.ora = null; render(); };
+      cg.appendChild(b);
+    });
+    const cc = $('chipsCampi'); cc.innerHTML = '';
+    CAMPI.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (sel.campo === c ? ' on' : '');
+      b.textContent = c;
+      b.onclick = () => { sel.campo = c; sel.ora = null; render(); };
+      cc.appendChild(b);
+    });
+    const ct = $('chipsTipoDurata'); ct.innerHTML = '';
+    TIPO_DURATA.forEach(([t, dur, lab]) => {
+      const b = document.createElement('button');
+      b.className = 'chip red' + (sel.tipo === t && sel.durata === dur ? ' on' : '');
+      b.textContent = lab;
+      b.onclick = () => { sel.tipo = t; sel.durata = dur; sel.ora = null; render(); };
+      ct.appendChild(b);
+    });
+    const cl = $('chipsLivello'); cl.innerHTML = '';
+    LIVELLI.forEach(l => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (sel.livello === l ? ' on' : '');
+      b.textContent = l;
+      b.onclick = () => { sel.livello = l; render(); };
+      cl.appendChild(b);
+    });
+    const go = $('grigliaOrari'); go.innerHTML = '';
+    const liberi = orariLiberi();
+    $('nessunOrario').style.display = liberi.length ? 'none' : 'block';
+    liberi.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'time' + (sel.ora === o ? ' on' : '');
+      b.textContent = o;
+      b.onclick = () => { sel.ora = o; render(); };
+      go.appendChild(b);
+    });
+    if (sel.ora && !liberi.includes(sel.ora)) sel.ora = null;
+    $('prezzoBox').textContent = sel.ora
+      ? sel.campo + ' · ' + sel.tipo + ' · ' + (sel.durata === 60 ? '1 ora' : '1 ora e mezza') + ' · Livello ' + sel.livello + ' · dalle ' + sel.ora + ' — ' + prezzoTesto()
+      : prezzoTesto() + ' · scegli un orario';
+  }
+
+  function partiteAperteVisibili() {
+    const oggi = oggiIsoFn();
+    const now = new Date();
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    return Object.keys(PA)
+      .map(id => ({ id: id, m: PA[id] }))
+      .filter(x => x.m && x.m.stato === 'aperta' && x.m.data >= oggi && !(x.m.data === oggi && toMin(x.m.e) <= nowMin))
+      .sort((a, b) => (a.m.data + a.m.s) < (b.m.data + b.m.s) ? -1 : 1);
+  }
+
+  function renderLista() {
+    const box = $('listaAperte');
+    const vis = partiteAperteVisibili();
+    if (!paPronto) { box.innerHTML = '<p class="note" style="text-align:left">Carico le partite aperte…</p>'; return; }
+    if (!vis.length) {
+      box.innerHTML = '<div class="mia"><div class="r1">Nessuna partita aperta al momento</div><div class="r2">Creane una tu con il modulo qui sotto: gli altri giocatori potranno unirsi dalla pagina del planner.</div></div>';
+      return;
+    }
+    box.innerHTML = '';
+    vis.forEach(({ id, m }) => {
+      const tot = postiTotali(m.tipo);
+      const dentro = (m.giocatori || []).length;
+      const manca = tot - dentro;
+      const card = document.createElement('div');
+      card.className = 'mia';
+      card.innerHTML = '<div class="r1">' + esc(descPartita(m)) + '</div>' +
+        '<div class="r2">⏳ ' + (manca === 1 ? 'Manca 1 giocatore' : 'Mancano ' + manca + ' giocatori') + ' · Livello: ' + esc(m.livello || '') + ' · di ' + esc(primoNome(m.creatoreNome)) + ' · ' + eur(m.prezzo || 0) + ' in totale</div>' +
+        '<div class="row"><button class="joinb" data-join="' + esc(id) + '">Mi aggiungo</button></div>';
+      box.appendChild(card);
+    });
+    box.querySelectorAll('button[data-join]').forEach(btn => {
+      btn.onclick = () => apriJoin(btn.getAttribute('data-join'));
+    });
+  }
+
+  function apriJoin(id) {
+    const m = PA[id];
+    if (!m || m.stato !== 'aperta') { renderLista(); return; }
+    joinTarget = id;
+    $('joinErr').style.display = 'none';
+    $('joinInfo').textContent = descPartita(m) + ' · Livello: ' + (m.livello || '') + ' · di ' + primoNome(m.creatoreNome);
+    $('joinBox').classList.remove('hidden');
+    $('joinBox').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  $('btnJoinAnnulla').onclick = () => { joinTarget = null; $('joinBox').classList.add('hidden'); };
+
+  function mostraAvviso(html, ok) {
+    $('avviso').innerHTML = '<div class="' + (ok ? 'avv-ok' : 'avv-warn') + '">' + html + '</div>';
+    $('avviso').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  $('btnJoin').onclick = async () => {
+    if (joinInCorso || !joinTarget || !db) return;
+    const id = joinTarget;
+    const m0 = PA[id];
+    if (!m0) { mostraAvviso('Questa partita non esiste più.', false); return; }
+    const nome = $('joinNome').value.trim();
+    const tel = $('joinTel').value.trim();
+    const je = $('joinErr');
+    je.style.display = 'none';
+    if (nome.length < 3) { je.textContent = 'Scrivi nome e cognome.'; je.style.display = 'block'; return; }
+    if (tel.replace(/\D/g, '').length < 9) { je.textContent = 'Scrivi un numero di telefono valido.'; je.style.display = 'block'; return; }
+    try { localStorage.setItem('prenotaNome', nome); localStorage.setItem('prenotaTel', tel); } catch (e) {}
+    joinInCorso = true;
+    const btn = $('btnJoin');
+    btn.disabled = true; btn.textContent = 'Mi aggiungo…';
+    let esito = null;
+    let matchFinale = null;
+    try {
+      const res = await runTransaction(ref(db, 'partite-aperte/' + id), cur => {
+        if (!cur || cur.stato !== 'aperta') { esito = 'chiusa'; return; }
+        const gioc = Array.isArray(cur.giocatori) ? cur.giocatori.slice() : [];
+        if (gioc.some(g => normTel(g.tel) === normTel(tel))) { esito = 'gia-dentro'; return; }
+        if (gioc.length >= postiTotali(cur.tipo)) { esito = 'piena'; return; }
+        gioc.push({ nome: nome, tel: tel });
+        cur.giocatori = gioc;
+        if (gioc.length >= postiTotali(cur.tipo)) { cur.stato = 'completa'; esito = 'completa'; }
+        else esito = 'ok';
+        matchFinale = cur;
+        return cur;
+      });
+      if (!res.committed) {
+        if (esito === 'gia-dentro') mostraAvviso('Sei già dentro in questa partita con questo numero di telefono. 👍', true);
+        else if (esito === 'piena') mostraAvviso('Troppo tardi: il gruppo si è appena completato. Guarda le altre partite aperte o creane una tu.', false);
+        else mostraAvviso('Questa partita non è più aperta.', false);
+        joinTarget = null;
+        $('joinBox').classList.add('hidden');
+        return;
+      }
+      if (esito === 'ok') {
+        const m = matchFinale || PA[id];
+        const manca = postiTotali(m.tipo) - (m.giocatori || []).length;
+        mostraAvviso('✅ Fatto, sei dentro! ' + esc(descPartita(m)) + ' · ' + (manca === 1 ? 'Manca ancora 1 giocatore' : 'Mancano ancora ' + manca + ' giocatori') + ': quando il gruppo sarà completo la partita diventerà una prenotazione vera.', true);
+        joinTarget = null;
+        $('joinBox').classList.add('hidden');
+        return;
+      }
+      if (esito === 'completa') {
+        const m = matchFinale;
+        // Gruppo completo: verifica che lo slot sia ancora libero e crea la prenotazione vera
+        const sMin = toMin(m.s), eMin = toMin(m.e);
+        const booking = {
+          nome: m.creatoreNome, tel: m.creatoreTel, campo: m.campo, s: m.s, e: m.e,
+          tipo: m.tipo, durata: m.durata, prezzo: m.prezzo, ts: Date.now(),
+          partitaAperta: true, giocatori: m.giocatori
+        };
+        const dayRef = ref(db, 'prenotazioni/' + m.data);
+        const resB = await runTransaction(dayRef, cur => {
+          const obj = cur || {};
+          const day = (DATA.days || []).find(d => d.data === m.data);
+          const list = day ? (day.courts[m.campo] || []) : [];
+          for (const b of list) if (toMin(b.s) < eMin && toMin(b.e) > sMin) return; // occupato nel planner
+          for (const id2 in obj) {
+            const b = obj[id2];
+            if (b && b.campo === m.campo && toMin(b.s) < eMin && toMin(b.e) > sMin) return; // occupato da altra prenotazione
+          }
+          obj[id] = booking;
+          return obj;
+        });
+        joinTarget = null;
+        $('joinBox').classList.add('hidden');
+        if (resB.committed) {
+          mostraAvviso('🎉 <b>Gruppo completo!</b> La partita è prenotata: ' + esc(descPartita(m)) + '. La trovate sul planner e la segreteria ha i vostri numeri. Buona partita! 🎾', true);
+        } else {
+          try { await update(ref(db, 'partite-aperte/' + id), { stato: 'scaduta' }); } catch (e) {}
+          mostraAvviso('Il gruppo si è completato, ma nel frattempo quel campo a quell\'ora è stato prenotato da altri: la partita aperta è <b>scaduta</b>. Provane un\'altra o creane una tu qui sotto.', false);
+        }
+        return;
+      }
+      mostraAvviso('Non sono riuscito a completare l\'operazione: riprova tra un attimo.', false);
+    } catch (e) {
+      mostraAvviso('Non sono riuscito a completare l\'operazione: riprova tra un attimo.', false);
+    } finally {
+      joinInCorso = false;
+      btn.disabled = false; btn.textContent = '✅ Conferma, mi aggiungo';
+      renderLista(); renderMiePartite();
+    }
+  };
+
+  function renderMiePartite() {
+    let mie = miePaLeggi();
+    if (paPronto) {
+      mie = mie.filter(x => PA[x.id]);
+      miePaSalva(mie);
+    }
+    const box = $('mieLista');
+    box.innerHTML = '';
+    if (!mie.length) {
+      box.innerHTML = '<div class="mia"><div class="r1">Nessuna partita aperta creata da questo telefono</div><div class="r2">Quando apri una partita aperta da questa app, la trovi qui e puoi annullarla finché è aperta.</div></div>';
+      return;
+    }
+    mie.slice().sort((a, b) => (a.data || '') < (b.data || '') ? -1 : 1).forEach(x => {
+      const m = PA[x.id];
+      if (!m) return;
+      const card = document.createElement('div');
+      card.className = 'mia';
+      if (m.stato === 'aperta') {
+        const manca = postiTotali(m.tipo) - (m.giocatori || []).length;
+        card.innerHTML = '<div class="r1">' + esc(descPartita(m)) + '</div>' +
+          '<div class="r2">Livello: ' + esc(m.livello || '') + ' · ' + (manca === 1 ? 'Manca 1 giocatore' : 'Mancano ' + manca + ' giocatori') + ' · giocatori dentro: ' + (m.giocatori || []).length + '</div>' +
+          '<div class="row"><button class="del" data-annulla="' + esc(x.id) + '">🗑️ Annulla la partita</button></div>';
+      } else if (m.stato === 'completa') {
+        card.innerHTML = '<div class="r1">' + esc(descPartita(m)) + '</div>' +
+          '<div class="r2">✅ Gruppo completo: la partita è diventata una prenotazione vera, la trovi sul planner.</div>';
+      } else {
+        card.innerHTML = '<div class="r1">' + esc(descPartita(m)) + '</div>' +
+          '<div class="r2">Questa partita aperta è scaduta perché il campo è stato prenotato da altri.</div>';
+      }
+      box.appendChild(card);
+    });
+    box.querySelectorAll('button[data-annulla]').forEach(btn => {
+      btn.onclick = async () => {
+        const id = btn.getAttribute('data-annulla');
+        btn.disabled = true;
+        try {
+          await remove(ref(db, 'partite-aperte/' + id));
+          miePaSalva(miePaLeggi().filter(x => x.id !== id));
+          $('mieMsg').innerHTML = '<div class="mia"><div class="warn">✅ Partita aperta annullata.</div></div>';
+        } catch (e) {
+          $('mieMsg').innerHTML = '<div class="mia"><div class="warn">Non sono riuscito ad annullare: riprova tra un attimo.</div></div>';
+        }
+        renderMiePartite();
+      };
+    });
+  }
+
+  function mostraErrore(msg) {
+    const e = $('errBox');
+    e.textContent = msg;
+    e.style.display = 'block';
+  }
+
+  $('btnCrea').onclick = async () => {
+    $('errBox').style.display = 'none';
+    const nome = $('nome').value.trim();
+    const tel = $('tel').value.trim();
+    if (!sel.data || !sel.ora) { mostraErrore('Scegli giorno, campo e orario di inizio.'); return; }
+    if (nome.length < 3) { mostraErrore('Scrivi nome e cognome.'); return; }
+    if (tel.replace(/\D/g, '').length < 9) { mostraErrore('Scrivi un numero di telefono valido.'); return; }
+    try { localStorage.setItem('prenotaNome', nome); localStorage.setItem('prenotaTel', tel); } catch (e) {}
+    const btn = $('btnCrea');
+    btn.disabled = true; btn.textContent = 'Apro la partita…';
+    const sMin = toMin(sel.ora), eMin = sMin + sel.durata;
+    const daySel = (DATA.days || []).find(d => d.data === sel.data);
+    if (sel.campo === 'Indoor' && !(daySel && daySel.giorno === 'Domenica') && eMin > 15 * 60) {
+      btn.disabled = false; btn.textContent = '👥 Apri la partita';
+      mostraErrore('La palestra Indoor si può prenotare fino alle 15:00 (la domenica tutto il giorno).');
+      return;
+    }
+    if (occupato(sel.data, sel.campo, sMin, eMin)) {
+      btn.disabled = false; btn.textContent = '👥 Apri la partita';
+      mostraErrore('Questa fascia non è più libera: scegli un altro orario.');
+      sel.ora = null; render();
+      return;
+    }
+    const match = {
+      data: sel.data, campo: sel.campo, s: sel.ora, e: toHHMM(eMin),
+      tipo: sel.tipo, durata: sel.durata, livello: sel.livello,
+      prezzo: PREZZI[sel.tipo][sel.durata][0] * PREZZI[sel.tipo][sel.durata][1],
+      creatoreNome: nome, creatoreTel: tel,
+      giocatori: [{ nome: nome, tel: tel }],
+      stato: 'aperta', ts: Date.now()
+    };
+    try {
+      const newRef = push(ref(db, 'partite-aperte'));
+      await set(newRef, match);
+      miePaSalva([...miePaLeggi(), { id: newRef.key, data: sel.data }]);
+      $('okTesto').innerHTML = '<b>' + esc(nome) + '</b> · ' + esc(sel.tipo) + ' · Livello ' + esc(sel.livello) + '<br>' +
+        esc(sel.campo) + ' · ' + esc(giornoNome(sel.data)) + ' ' + esc(sel.data.split('-')[2]) + '/' + esc(sel.data.split('-')[1]) + ' · dalle ' + esc(sel.ora) + ' alle ' + esc(match.e) + '<br>' +
+        'Totale in campo: <b>' + eur(match.prezzo) + '</b> (' + eur(PREZZI[sel.tipo][sel.durata][0]) + ' a testa)';
+      $('mainBox').classList.add('hidden');
+      $('okBox').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+      btn.disabled = false; btn.textContent = '👥 Apri la partita';
+      mostraErrore('Non sono riuscito a creare la partita aperta: riprova tra un attimo.');
+    }
+  };
+
+  let db = null;
+  try {
+    const app = initializeApp({
+      apiKey: "AIzaSyCp-uwHqUh1gQtfUXERrYEwdLOlExKzUD8",
+      authDomain: "planner-oriolo-chat.firebaseapp.com",
+      databaseURL: "https://planner-oriolo-chat-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "planner-oriolo-chat",
+      appId: "1:328774969302:web:3811b80caa60bc8c316677"
+    });
+    db = getDatabase(app);
+    onValue(ref(db, 'prenotazioni'), snap => {
+      FB = snap.exists() ? snap.val() : {};
+      if (DATA) render();
+    }, () => {});
+    onValue(ref(db, 'partite-aperte'), snap => {
+      PA = snap.exists() ? snap.val() : {};
+      paPronto = true;
+      if (DATA) { render(); renderLista(); renderMiePartite(); }
+    }, () => {});
+  } catch (e) {}
+
+  fetch('index.html', { cache: 'no-store' })
+    .then(r => r.text())
+    .then(t => {
+      const m = t.match(/var DATA = (\{.*?\});/s);
+      DATA = JSON.parse(m[1]);
+      const oggi = oggiIsoFn();
+      DATA.days = DATA.days.filter(d => d.data >= oggi);
+      sel.data = DATA.days.length ? DATA.days[0].data : null;
+      $('loading').classList.add('hidden');
+      $('mainBox').classList.remove('hidden');
+      render();
+      renderLista();
+      renderMiePartite();
+      try {
+        const q = new URLSearchParams(location.search);
+        const j = q.get('join');
+        if (j) {
+          const prova = () => { if (PA[j]) { apriJoin(j); } else if (!paPronto) { setTimeout(prova, 400); } };
+          prova();
+        }
+      } catch (e) {}
+    })
+    .catch(() => { $('loading').textContent = 'Non riesco a caricare le disponibilità: riprova tra un attimo.'; });
+</script>
+</body>
+</html>
