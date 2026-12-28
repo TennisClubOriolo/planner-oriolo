@@ -371,6 +371,11 @@ function renderWeek(){
         if (!cell.booking) {
           var bookable = (court !== "Indoor");
           if (bookable) {
+            var runMin = 0;
+            for (var k = si; k < cells.length && !cells[k].booking; k++) runMin += 30;
+            if (runMin < 60) bookable = false;
+          }
+          if (bookable) {
             var nowD = new Date();
             var isoNow = nowD.getFullYear() + "-" + String(nowD.getMonth() + 1).padStart(2, "0") + "-" + String(nowD.getDate()).padStart(2, "0");
             if (day.data < isoNow) bookable = false;
