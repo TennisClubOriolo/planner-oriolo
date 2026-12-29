@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>Note Organizzatori — Tennis Club Oriolo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Nunito',system-ui,sans-serif;background:#f2f5fa;color:#14243d}
+  header{background:linear-gradient(135deg,#0b2545,#010159);color:#fff;padding:18px 16px 14px;text-align:center}
+  header .club{font-size:12px;font-weight:800;letter-spacing:2px;opacity:.85}
+  header h1{font-family:'Bebas Neue',sans-serif;letter-spacing:1.5px;margin:4px 0 2px;font-size:30px}
+  header p{margin:2px 0 0;font-size:13px;opacity:.9}
+  .wrap{max-width:560px;margin:0 auto;padding:14px 14px 60px}
+  .card{background:#fff;border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(11,37,69,.08);margin-bottom:14px}
+  .lbl{font-weight:900;font-size:13px;letter-spacing:.4px;color:#0b2545;margin-bottom:8px}
+  .chips{display:flex;gap:8px}
+  .chip{flex:1;padding:11px;border-radius:10px;border:2px solid #c9d4e6;background:#fff;font-weight:900;font-size:15px;cursor:pointer;font-family:inherit;color:#14243d}
+  .chip.on{background:#0b2545;color:#fff;border-color:#0b2545}
+  textarea{width:100%;min-height:96px;padding:12px;border-radius:10px;border:2px solid #c9d4e6;font-size:16px;font-family:inherit;background:#fff;color:#14243d;resize:vertical}
+  .big{width:100%;margin-top:12px;background:#e6112f;color:#fff;border:none;padding:15px;border-radius:12px;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit}
+  .big:disabled{opacity:.55}
+  .ok{color:#1d7a3a;font-weight:800;font-size:14px;margin-top:10px;display:none}
+  .err{color:#c00;font-weight:800;font-size:14px;margin-top:10px;display:none}
+  .nota{border:2px solid #e3eaf4;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+  .nota .meta{font-size:12px;color:#5a6b84;font-weight:700;margin-bottom:4px}
+  .nota .txt{font-size:15px;white-space:pre-wrap;word-break:break-word}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:900;margin-left:6px;vertical-align:middle}
+  .badge.nuova{background:#fff3cd;color:#8a6d00}
+  .badge.fatta{background:#d8f3dc;color:#1d7a3a}
+  .risp{margin-top:6px;font-size:13.5px;background:#f2f5fa;border-radius:8px;padding:7px 9px;color:#33475f}
+  .vuoto{color:#5a6b84;font-size:14px;text-align:center;padding:10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="club">TENNIS CLUB ORIOLO</div>
+  <h1>📝 NOTE ORGANIZZATORI</h1>
+  <p>Pagina riservata: scrivi una nota, Minnie la legge e aggiorna planner e calendario.</p>
+</header>
+<div class="wrap">
+  <div class="card">
+    <div class="lbl">CHI SEI?</div>
+    <div class="chips">
+      <button type="button" class="chip" id="chipMatteo">Matteo</button>
+      <button type="button" class="chip" id="chipDesiree">Desiree</button>
+    </div>
+    <div class="lbl" style="margin-top:14px">LA TUA NOTA</div>
+    <textarea id="testo" placeholder="Es: sposta la lezione di domani alle 15:00 sul Sintetico…"></textarea>
+    <button type="button" class="big" id="invia">📨 Invia la nota</button>
+    <div class="ok" id="okMsg">Nota inviata ✅ La leggo e sistemo tutto io.</div>
+    <div class="err" id="errMsg">Invio non riuscito: controlla la connessione e riprova.</div>
+  </div>
+  <div class="card">
+    <div class="lbl">📋 NOTE</div>
+    <div id="lista"><div class="vuoto">Caricamento…</div></div>
+  </div>
+</div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+  import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let autore = localStorage.getItem("noteAutore") || "";
+  function segnaChip(){
+    $("chipMatteo").classList.toggle("on", autore === "Matteo");
+    $("chipDesiree").classList.toggle("on", autore === "Desiree");
+  }
+  $("chipMatteo").onclick = () => { autore = "Matteo"; localStorage.setItem("noteAutore", autore); segnaChip(); };
+  $("chipDesiree").onclick = () => { autore = "Desiree"; localStorage.setItem("noteAutore", autore); segnaChip(); };
+  segnaChip();
+  let db = null;
+  try {
+    const app = initializeApp({
+      apiKey: "AIzaSyCp-uwHqUh1gQtfUXERrYEwdLOlExKzUD8",
+      authDomain: "planner-oriolo-chat.firebaseapp.com",
+      databaseURL: "https://planner-oriolo-chat-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "planner-oriolo-chat",
+      appId: "1:328774969302:web:3811b80caa60bc8c316677"
+    });
+    db = getDatabase(app);
+    onValue(ref(db, "chat/note-org"), snap => {
+      const v = snap.exists() ? snap.val() : {};
+      const arr = Object.keys(v).map(k => Object.assign({ id: k }, v[k])).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      if (!arr.length) { $("lista").innerHTML = '<div class="vuoto">Nessuna nota per ora.</div>'; return; }
+      $("lista").innerHTML = arr.map(n => {
+        const d = new Date(n.ts || 0);
+        const quando = d.toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" }) + " · " + d.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
+        const fatta = n.stato === "fatta";
+        return '<div class="nota"><div class="meta">' + esc(n.autore || "") + " · " + esc(quando) +
+          '<span class="badge ' + (fatta ? "fatta" : "nuova") + '">' + (fatta ? "✅ Fatta" : "⏳ In attesa") + "</span></div>" +
+          '<div class="txt">' + esc(n.testo || "") + "</div>" +
+          (fatta && n.risposta ? '<div class="risp">Minnie: ' + esc(n.risposta) + "</div>" : "") + "</div>";
+      }).join("");
+    }, () => { $("lista").innerHTML = '<div class="vuoto">Non riesco a caricare le note: riprova tra un attimo.</div>'; });
+  } catch (e) {}
+  $("invia").onclick = async () => {
+    const testo = $("testo").value.trim();
+    $("okMsg").style.display = "none"; $("errMsg").style.display = "none";
+    if (!autore) { alert("Prima scegli chi sei: Matteo o Desiree."); return; }
+    if (!testo) { alert("Scrivi prima la nota."); return; }
+    if (!db) { $("errMsg").style.display = "block"; return; }
+    const btn = $("invia"); btn.disabled = true; btn.textContent = "Invio…";
+    try {
+      const r = push(ref(db, "chat/note-org"));
+      await set(r, { autore: autore, testo: testo, ts: Date.now(), stato: "nuova" });
+      $("testo").value = "";
+      $("okMsg").style.display = "block";
+    } catch (e) { $("errMsg").style.display = "block"; }
+    btn.disabled = false; btn.textContent = "📨 Invia la nota";
+  };
+</script>
+</body>
+</html>
