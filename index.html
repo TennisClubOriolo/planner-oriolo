@@ -293,10 +293,10 @@ th.oggi-h{animation:oggiPulse 2.2s ease-in-out infinite}
   <div id="bannerPartite" style="display:none"></div>
 
   <style>
-  body.fiocchi-oggi td.oggi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' opacity='0.55'%3E%3Cg transform='translate(34,36)'%3E%3Cpath d='M0,-13 V13 M-11,-6.5 L11,6.5 M-11,6.5 L11,-6.5'/%3E%3C/g%3E%3Cg transform='translate(102,86) scale(0.7)'%3E%3Cpath d='M0,-13 V13 M-11,-6.5 L11,6.5 M-11,6.5 L11,-6.5'/%3E%3C/g%3E%3Cg transform='translate(66,124) scale(0.5)'%3E%3Cpath d='M0,-13 V13 M-11,-6.5 L11,6.5 M-11,6.5 L11,-6.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+  td.terra-gelo{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' opacity='0.55'%3E%3Cg transform='translate(34,36)'%3E%3Cpath d='M0,-13 V13 M-11,-6.5 L11,6.5 M-11,6.5 L11,-6.5'/%3E%3C/g%3E%3Cg transform='translate(102,86) scale(0.7)'%3E%3Cpath d='M0,-13 V13 M-11,-6.5 L11,6.5 M-11,6.5 L11,-6.5'/%3E%3C/g%3E%3Cg transform='translate(66,124) scale(0.5)'%3E%3Cpath d='M0,-13 V13 M-11,-6.5 L11,6.5 M-11,6.5 L11,-6.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
   </style>
   <div id="avvisoTerra" class="eventbanner" style="display:none">❄️ <b>Avviso di oggi:</b> il campo in <b>Terra</b> non è agibile per il gelo. Chi ha prenotato sulla Terra verrà contattato dalla segreteria. Per info: <b>392 654 0830</b>.</div>
-  <script>if (new Date().toLocaleDateString("sv") === "2026-12-29") { document.getElementById("avvisoTerra").style.display = "block"; document.body.classList.add("fiocchi-oggi"); }</script>
+  <script>if (new Date().toLocaleDateString("sv") === "2026-12-29") { document.getElementById("avvisoTerra").style.display = "block"; }</script>
 
   <p class="meteo">☔ Piano B pioggia: in caso di pioggia i campi scoperti (Terra e Sintetico) non sono agibili: riprogramma su WhatsApp o chiedi la palestra Indoor.</p>
 
@@ -417,6 +417,7 @@ function renderWeek(){
         var cell = allPlans[di][court][si];
         if (cell.skip) return;
         var de = ci === COURTS.length - 1 ? " day-end" : "";
+        var gelo = (day.data === "2026-12-29" && court === "Terra") ? " terra-gelo" : "";
         if (!cell.booking) {
           var bookable = true;
           if (court === "Indoor" && day.giorno !== "Domenica" && toMin(slot) >= 15 * 60) bookable = false;
@@ -438,7 +439,7 @@ function renderWeek(){
             else if (day.data === isoNow && toMin(slot) + 30 <= nowD.getHours() * 60 + nowD.getMinutes()) bookable = false;
           }
           if (bookable) {
-            html += "<td class='free free-book" + de + "' data-d='" + day.data + "' data-c='" + court + "' data-s='" + slot + "' title='Tocca per prenotare'><span class='t'>Libero</span><span class='pren'>＋ tocca per prenotare</span></td>";
+            html += "<td class='free free-book" + de + gelo + "' data-d='" + day.data + "' data-c='" + court + "' data-s='" + slot + "' title='Tocca per prenotare'><span class='t'>Libero</span><span class='pren'>＋ tocca per prenotare</span></td>";
           } else {
             html += "<td class='free" + de + "'>Libero</td>";
           }
@@ -446,12 +447,12 @@ function renderWeek(){
           var bk = cell.booking;
           var spanAttr = cell.span > 1 ? " rowspan='" + cell.span + "'" : "";
           if (bk.c === "nondisp") {
-            html += "<td class='occ c-nondisp" + de + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>Non disponibile</span></td>";
+            html += "<td class='occ c-nondisp" + de + gelo + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>Non disponibile</span></td>";
           } else if (bk.c === "chiuso") {
-            html += "<td class='occ c-chiuso" + festaClass(day.data) + de + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
+            html += "<td class='occ c-chiuso" + festaClass(day.data) + de + gelo + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
           } else {
             var torneoCls = (bk.t && bk.t.toLowerCase().indexOf("torneo") >= 0) ? " torneo" : "";
-            html += "<td class='occ c-" + esc(bk.c) + torneoCls + de + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
+            html += "<td class='occ c-" + esc(bk.c) + torneoCls + de + gelo + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
           }
         }
       });
