@@ -292,8 +292,14 @@ th.oggi-h{animation:oggiPulse 2.2s ease-in-out infinite}
 
   <div id="bannerPartite" style="display:none"></div>
 
+  <style>
+  #neveOggi{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden;display:none}
+  #neveOggi span{position:absolute;top:-6%;color:#bcd8f5;text-shadow:0 0 4px #fff;animation:neveCade linear infinite}
+  @keyframes neveCade{0%{transform:translate(0,-6vh) rotate(0deg)}50%{transform:translate(2.5vw,50vh) rotate(180deg)}100%{transform:translate(-1vw,108vh) rotate(360deg)}}
+  </style>
+  <div id="neveOggi"></div>
   <div id="avvisoTerra" class="eventbanner" style="display:none">❄️ <b>Avviso di oggi:</b> il campo in <b>Terra</b> non è agibile per il gelo. Chi ha prenotato sulla Terra verrà contattato dalla segreteria. Per info: <b>392 654 0830</b>.</div>
-  <script>if (new Date().toLocaleDateString("sv") === "2026-12-29") { document.getElementById("avvisoTerra").style.display = "block"; }</script>
+  <script>if (new Date().toLocaleDateString("sv") === "2026-12-29") { document.getElementById("avvisoTerra").style.display = "block"; var nv = document.getElementById("neveOggi"); nv.style.display = "block"; var fl = ""; for (var i = 0; i < 18; i++) { fl += "<span style='left:" + (Math.random() * 98) + "%;font-size:" + (11 + Math.random() * 14) + "px;opacity:" + (0.5 + Math.random() * 0.5) + ";animation-duration:" + (7 + Math.random() * 8) + "s;animation-delay:-" + (Math.random() * 10) + "s'>❄</span>"; } nv.innerHTML = fl; }</script>
 
   <p class="meteo">☔ Piano B pioggia: in caso di pioggia i campi scoperti (Terra e Sintetico) non sono agibili: riprogramma su WhatsApp o chiedi la palestra Indoor.</p>
 
@@ -430,6 +436,7 @@ function renderWeek(){
           if (bookable) {
             var nowD = new Date();
             var isoNow = nowD.getFullYear() + "-" + String(nowD.getMonth() + 1).padStart(2, "0") + "-" + String(nowD.getDate()).padStart(2, "0");
+            if (day.data === "2026-12-29" && court === "Terra") bookable = false;
             if (day.data < isoNow) bookable = false;
             else if (day.data === isoNow && toMin(slot) + 30 <= nowD.getHours() * 60 + nowD.getMinutes()) bookable = false;
           }
