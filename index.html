@@ -453,7 +453,8 @@ function renderWeek(){
           if (bk.c === "nondisp") {
             html += "<td class='occ c-nondisp" + de + gelo + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>Non disponibile</span></td>";
           } else if (bk.c === "chiuso") {
-            html += "<td class='occ c-chiuso" + festaClass(day.data) + de + gelo + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
+            var fc = (bk.t && bk.t.indexOf("FESTA") >= 0) ? festaClass(day.data) : "";
+            html += "<td class='occ c-chiuso" + fc + de + gelo + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
           } else {
             var torneoCls = (bk.t && bk.t.toLowerCase().indexOf("torneo") >= 0) ? " torneo" : "";
             html += "<td class='occ c-" + esc(bk.c) + torneoCls + de + gelo + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
