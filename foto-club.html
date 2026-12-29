@@ -168,7 +168,7 @@ var FOTO = [
     var card = document.createElement('div');
     card.className = 'foto-card';
     var img = document.createElement('img');
-    img.src = f.src; img.alt = f.titolo || 'Foto del club'; img.loading = 'lazy';
+    img.src = f.src.replace('foto/', 'foto/mini/'); img.alt = f.titolo || 'Foto del club'; img.loading = 'lazy';
     img.addEventListener('click', function(){ apri(i); });
     card.appendChild(img);
     var cap = document.createElement('div');
