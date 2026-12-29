@@ -2,6 +2,7 @@
   "name": "Note Organizzatori",
   "short_name": "Note",
   "start_url": "note-organizzatori.html",
+  "scope": "note-organizzatori.html",
   "display": "standalone",
   "background_color": "#010159",
   "theme_color": "#010159",
