@@ -461,8 +461,8 @@ document.getElementById("gridBody").addEventListener("click", function(ev){
   location.href = "prenota.html?data=" + encodeURIComponent(td.getAttribute("data-d")) + "&campo=" + encodeURIComponent(td.getAttribute("data-c")) + "&ora=" + encodeURIComponent(td.getAttribute("data-s"));
 });
 
-/* Befana: streghette che volano sullo sfondo quando il 6 gennaio è in pagina */
-if (DATA.days.some(function(d){ return d.data.substring(5) === "01-06"; })) {
+/* Befana: streghette che volano sullo sfondo SOLO il 6 gennaio (giorno della festa) */
+if ((function(){ var o = new Date(); return o.getMonth() === 0 && o.getDate() === 6; })()) {
   ["\uD83E\uDDD9\u200D\u2640\uFE0F","\uD83E\uDDF9","\uD83E\uDDD9\u200D\u2640\uFE0F"].forEach(function(e, i){
     var s = document.createElement("span");
     s.className = "strega-volante"; s.textContent = e;
