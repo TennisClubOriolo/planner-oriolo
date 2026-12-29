@@ -293,13 +293,10 @@ th.oggi-h{animation:oggiPulse 2.2s ease-in-out infinite}
   <div id="bannerPartite" style="display:none"></div>
 
   <style>
-  #neveOggi{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden;display:none}
-  #neveOggi span{position:absolute;top:-6%;color:#bcd8f5;text-shadow:0 0 4px #fff;animation:neveCade linear infinite}
-  @keyframes neveCade{0%{transform:translate(0,-6vh) rotate(0deg)}50%{transform:translate(2.5vw,50vh) rotate(180deg)}100%{transform:translate(-1vw,108vh) rotate(360deg)}}
+  body.fiocchi-oggi td.oggi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' opacity='0.55'%3E%3Cg transform='translate(34,36)'%3E%3Cpath d='M0,-13 V13 M-11,-6.5 L11,6.5 M-11,6.5 L11,-6.5'/%3E%3C/g%3E%3Cg transform='translate(102,86) scale(0.7)'%3E%3Cpath d='M0,-13 V13 M-11,-6.5 L11,6.5 M-11,6.5 L11,-6.5'/%3E%3C/g%3E%3Cg transform='translate(66,124) scale(0.5)'%3E%3Cpath d='M0,-13 V13 M-11,-6.5 L11,6.5 M-11,6.5 L11,-6.5'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
   </style>
-  <div id="neveOggi"></div>
   <div id="avvisoTerra" class="eventbanner" style="display:none">❄️ <b>Avviso di oggi:</b> il campo in <b>Terra</b> non è agibile per il gelo. Chi ha prenotato sulla Terra verrà contattato dalla segreteria. Per info: <b>392 654 0830</b>.</div>
-  <script>if (new Date().toLocaleDateString("sv") === "2026-12-29") { document.getElementById("avvisoTerra").style.display = "block"; var nv = document.getElementById("neveOggi"); nv.style.display = "block"; var fl = ""; for (var i = 0; i < 18; i++) { fl += "<span style='left:" + (Math.random() * 98) + "%;font-size:" + (11 + Math.random() * 14) + "px;opacity:" + (0.5 + Math.random() * 0.5) + ";animation-duration:" + (7 + Math.random() * 8) + "s;animation-delay:-" + (Math.random() * 10) + "s'>❄</span>"; } nv.innerHTML = fl; }</script>
+  <script>if (new Date().toLocaleDateString("sv") === "2026-12-29") { document.getElementById("avvisoTerra").style.display = "block"; document.body.classList.add("fiocchi-oggi"); }</script>
 
   <p class="meteo">☔ Piano B pioggia: in caso di pioggia i campi scoperti (Terra e Sintetico) non sono agibili: riprogramma su WhatsApp o chiedi la palestra Indoor.</p>
 
