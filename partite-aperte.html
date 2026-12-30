@@ -181,7 +181,7 @@
     return false;
   }
 
-  const BLOCCHI_PA = { '2026-12-29': { 'Terra': 1 }, '2026-12-30': { 'Terra': 1 } };
+  const BLOCCHI_PA = { '2026-12-29': { 'Terra': 1 } };
   function orariLiberi() {
     if (sel.data && (BLOCCHI_PA[sel.data] || {})[sel.campo]) return [];
     if (!sel.data) return [];
@@ -194,6 +194,7 @@
     const maxEnd = (sel.campo === 'Indoor' && !(dayCh && dayCh.giorno === 'Domenica')) ? 15 * 60 : 21 * 60;
     for (let m = 7 * 60; m + sel.durata <= maxEnd; m += 30) {
       if (sel.data === oggiIsoFn() && m < minNow) continue;
+      if (sel.data === '2026-12-30' && sel.campo === 'Terra' && m < 15 * 60) continue;
       if (!occupato(sel.data, sel.campo, m, m + sel.durata)) out.push(toHHMM(m));
     }
     return out;
@@ -458,6 +459,7 @@
     const btn = $('btnCrea');
     btn.disabled = true; btn.textContent = 'Apro la partita…';
     const sMin = toMin(sel.ora), eMin = sMin + sel.durata;
+    if (sel.data === '2026-12-30' && sel.campo === 'Terra' && sMin < 15 * 60) { mostraErrore('Oggi il campo in Terra è prenotabile dalle 15:00.'); return; }
     const daySel = (DATA.days || []).find(d => d.data === sel.data);
     if (sel.campo === 'Indoor' && !(daySel && daySel.giorno === 'Domenica') && eMin > 15 * 60) {
       btn.disabled = false; btn.textContent = '👥 Apri la partita';
