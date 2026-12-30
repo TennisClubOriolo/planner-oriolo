@@ -111,7 +111,7 @@
   const CAMPI = ['Terra', 'Sintetico', 'Indoor'];
   let DATA = null, FB = {}, fbPronto = false;
   let sel = { data: null, campo: 'Terra', tipo: 'Singolo', durata: 60, ora: null };
-  const BLOCCHI = { '2026-12-29': { 'Terra': '❄️❄️❄️ Oggi il campo in Terra non è prenotabile — causa gelo ❄️❄️❄️' }, '2026-12-30': { 'Terra': '❄️ Oggi il campo in Terra è in standby per possibile gelo: prenotazioni sospese in attesa di verifica. Per info: segreteria 392 654 0830' } };
+  const BLOCCHI = { '2026-12-29': { 'Terra': '❄️❄️❄️ Oggi il campo in Terra non è prenotabile — causa gelo ❄️❄️❄️' } };
   function bloccoAttivo() { const b = BLOCCHI[sel.data]; return b ? (b[sel.campo] || null) : null; }
   let sposta = null; // {id, data, booking} quando si sta spostando una prenotazione
   let confermaCancella = null;
@@ -160,6 +160,7 @@
     const maxEnd = (sel.campo === 'Indoor' && !(daySel && daySel.giorno === 'Domenica')) ? 15 * 60 : 21 * 60;
     for (let m = 7 * 60; m + sel.durata <= maxEnd; m += 30) {
       if (sel.data === oggiIso && m < minNow) continue;
+      if (sel.data === '2026-12-30' && sel.campo === 'Terra' && m < 15 * 60) continue;
       if (!occupato(sel.data, sel.campo, m, m + sel.durata)) out.push(toHHMM(m));
     }
     return out;
@@ -365,6 +366,7 @@
       return;
     }
     const sMin = toMin(sel.ora), eMin = sMin + sel.durata;
+    if (sel.data === '2026-12-30' && sel.campo === 'Terra' && sMin < 15 * 60) { mostraErrore('Oggi il campo in Terra è prenotabile dalle 15:00.'); return; }
     const daySel2 = (DATA.days || []).find(d => d.data === sel.data);
     if (sel.campo === 'Indoor' && !(daySel2 && daySel2.giorno === 'Domenica') && eMin > 15 * 60) {
       btn.disabled = false; btn.textContent = sposta ? '✅ Conferma spostamento' : '✅ Conferma prenotazione';
