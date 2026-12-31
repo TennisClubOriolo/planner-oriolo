@@ -181,7 +181,7 @@
     return false;
   }
 
-  const BLOCCHI_PA = { '2026-12-29': { 'Terra': 1 }, '2026-12-30': { 'Terra': 1 } };
+  const BLOCCHI_PA = { '2026-12-29': { 'Terra': 1 }, '2026-12-30': { 'Terra': 1 }, '2026-12-31': { 'Terra': 1 } };
   function orariLiberi() {
     if (sel.data && (BLOCCHI_PA[sel.data] || {})[sel.campo]) return [];
     if (!sel.data) return [];
