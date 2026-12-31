@@ -1,1 +1,142 @@
-<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=index.html"><title>Planner Oriolo</title></head><body><p>Vai al <a href="index.html">Planner Oriolo</a>…</p></body></html>
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La mia tessera — Tennis Club Oriolo</title>
+<meta name="theme-color" content="#010159">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Nunito',Verdana,sans-serif;background:#edf0f8;color:#17172b}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px 34px}
+  header{background:linear-gradient(120deg,#010159 0%,#0a0a72 60%,#123a8f 100%);color:#fff;margin:10px 0 0;padding:18px 16px 16px;border-radius:22px;box-shadow:0 10px 30px rgba(1,1,89,.25)}
+  .hwrap{display:flex;align-items:center;gap:14px}
+  .hwrap img{height:54px;width:auto;flex:0 0 auto}
+  header h1{margin:0;font-size:27px;line-height:1.1}
+  header p{margin:6px 0 0;font-size:14px;color:rgba(255,255,255,.85);line-height:1.45}
+  a.back{display:inline-block;margin:14px 0 10px;color:#010159;background:#fff;border:1.5px solid #010159;border-radius:99px;padding:9px 16px;font-size:14px;text-decoration:none;font-weight:bold;box-shadow:0 2px 8px rgba(1,1,89,.08)}
+  h1,h2{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-weight:400}
+  .login{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(1,1,89,.06);margin-bottom:14px}
+  .login label{font-size:14px;font-weight:700;display:block;margin-bottom:8px}
+  .login .row{display:flex;gap:8px}
+  .login input{flex:1;font-size:16px;padding:11px 12px;border:1.5px solid #c9d3e0;border-radius:10px;min-width:0}
+  .login button{background:#c8102e;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-size:15px;font-weight:800;cursor:pointer}
+  .msg{font-size:14.5px;line-height:1.5;border-radius:16px;padding:13px 15px;margin-bottom:14px;text-align:center;display:none}
+  .msg.info{background:#fff;border:1.5px solid #c9d3e0;color:#44536a}
+  .tessera{background:linear-gradient(150deg,#010159 0%,#123a8f 75%);color:#fff;border-radius:18px;padding:20px 18px 18px;box-shadow:0 6px 20px rgba(1,1,89,.25);display:none}
+  .tessera .nome{font-size:21px;font-weight:800}
+  .tessera .sub{font-size:13px;opacity:.8;margin-top:2px}
+  .griglia{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0 14px}
+  .timbro{aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px}
+  .timbro.pieno{background:#c8102e;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+  .timbro.vuoto{background:rgba(255,255,255,.10);border:2px dashed rgba(255,255,255,.40);color:rgba(255,255,255,.45);font-size:15px;font-weight:700}
+  .progresso{font-size:15px;text-align:center;line-height:1.45}
+  .progresso b{color:#ffd34d}
+  .barra{height:8px;background:rgba(255,255,255,.18);border-radius:99px;margin-top:10px;overflow:hidden}
+  .barra div{height:100%;background:#c8102e;border-radius:99px}
+  .gratisbox{display:none;background:#e8f7ee;border:1.5px solid #9ed7ae;color:#14532d;border-radius:16px;padding:14px 15px;font-size:15.5px;margin-top:14px;text-align:center;font-weight:800;line-height:1.45}
+  .come{background:#fff;border-radius:16px;padding:14px 16px;font-size:14.5px;line-height:1.55;color:#44536a;margin-top:14px;box-shadow:0 2px 8px rgba(1,1,89,.06)}
+  .come h2{color:#010159;font-size:19px;margin:0 0 6px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hwrap">
+      <img src="logo-bianco.png" alt="Tennis Club Oriolo">
+      <div>
+        <h1>🎟️ LA MIA TESSERA</h1>
+        <p>Ogni partita giocata vale un timbro: a 15 timbri la prossima partita è gratis!</p>
+      </div>
+    </div>
+  </header>
+
+  <a class="back" href="index.html">← Torna al planner</a>
+
+  <div class="login">
+    <label for="tel">Il tuo numero di telefono (quello delle prenotazioni)</label>
+    <div class="row">
+      <input id="tel" type="tel" inputmode="tel" placeholder="Es. 333 1234567" autocomplete="tel">
+      <button type="button" id="btnVedi">Vedi la tessera</button>
+    </div>
+  </div>
+
+  <div class="msg info" id="msg"></div>
+
+  <div class="tessera" id="card">
+    <div class="nome" id="cNome"></div>
+    <div class="sub">Tessera fedeltà · Tennis Club Oriolo</div>
+    <div class="griglia" id="cGriglia"></div>
+    <div class="progresso" id="cProg"></div>
+    <div class="barra"><div id="cBarra"></div></div>
+  </div>
+
+  <div class="gratisbox" id="gratisBox">🎉 Complimenti! Hai una PARTITA GRATIS da usare alla prossima prenotazione: dillo in segreteria quando prenoti!</div>
+
+  <div class="come">
+    <h2>🎁 Come funziona</h2>
+    Ogni volta che prenoti dall'app e vieni davvero a giocare, la segreteria conferma e la tua tessera riceve un timbro. Al <b>15° timbro</b> la prossima partita è <b>gratis</b>. I timbri valgono dal 1° gennaio 2027 e la tessera è personale: la vedi solo tu con il tuo numero.
+  </div>
+</div>
+
+<script>
+var DB = 'https://planner-oriolo-chat-default-rtdb.europe-west1.firebasedatabase.app';
+var TOT = 15;
+function normTel(t) {
+  var d = (t || '').replace(/\D/g, '');
+  if (d.length === 12 && d.indexOf('39') === 0) d = d.substring(2);
+  if (d.length === 13 && d.indexOf('039') === 0) d = d.substring(3);
+  return d;
+}
+function mostraMsg(testo) {
+  var m = document.getElementById('msg');
+  m.textContent = testo;
+  m.style.display = 'block';
+}
+function nascondiMsg() { document.getElementById('msg').style.display = 'none'; }
+function vedi() {
+  var tel = normTel(document.getElementById('tel').value);
+  if (tel.length < 9) { mostraMsg('Inserisci il numero di telefono completo che usi per le prenotazioni.'); return; }
+  nascondiMsg();
+  document.getElementById('card').style.display = 'none';
+  document.getElementById('gratisBox').style.display = 'none';
+  fetch(DB + '/visite/tessera/' + tel + '.json').then(function(r) { return r.json(); }).then(function(d) {
+    if (!d || typeof d.timbri !== 'number') {
+      mostraMsg('Nessuna tessera con questo numero: la tessera nasce con la tua prima partita giocata dal 1° gennaio 2027. 🎾');
+      return;
+    }
+    try { localStorage.setItem('tesseraTel', tel); } catch (e) {}
+    var timbri = Math.min(d.timbri, TOT);
+    document.getElementById('cNome').textContent = d.nome || 'Giocatore';
+    var g = document.getElementById('cGriglia');
+    g.innerHTML = '';
+    for (var i = 1; i <= TOT; i++) {
+      var div = document.createElement('div');
+      if (i <= timbri) { div.className = 'timbro pieno'; div.textContent = '🎾'; }
+      else { div.className = 'timbro vuoto'; div.textContent = i; }
+      g.appendChild(div);
+    }
+    var prog = document.getElementById('cProg');
+    if (timbri >= TOT) prog.innerHTML = 'Tessera completa: <b>' + TOT + ' timbri su ' + TOT + '</b>! 🎁';
+    else prog.innerHTML = 'Hai <b>' + timbri + ' timbri</b> su ' + TOT + ' — te ne mancano <b>' + (TOT - timbri) + '</b> alla partita gratis! 🎁';
+    document.getElementById('cBarra').style.width = (timbri / TOT * 100) + '%';
+    document.getElementById('card').style.display = 'block';
+    if (d.gratis && d.gratis > 0) document.getElementById('gratisBox').style.display = 'block';
+  }).catch(function() { mostraMsg('Non riesco a leggere la tessera ora: riprova tra poco.'); });
+}
+document.getElementById('btnVedi').addEventListener('click', vedi);
+document.getElementById('tel').addEventListener('keydown', function(e) { if (e.key === 'Enter') vedi(); });
+try {
+  var salvato = localStorage.getItem('tesseraTel');
+  if (salvato) { document.getElementById('tel').value = salvato; vedi(); }
+} catch (e) {}
+</script>
+</body>
+</html>
