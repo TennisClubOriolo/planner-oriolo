@@ -266,6 +266,9 @@ header .hwrap{padding-right:56px}
 .menu-list a{position:relative;display:flex;align-items:center;gap:10px;padding:12px;font-size:.98rem;font-weight:700;color:#010159;text-decoration:none;border-radius:10px}
 .menu-list a + a{border-top:1px solid #edf0f6}
 .menu-list a:active{background:#f2f5fb}
+
+#fuochi{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.hwrap,.updated,.actions,.menu-list,.come-arrivare{position:relative;z-index:2}
 #ballmove{position:absolute;top:8px;left:-48px;width:38px;height:38px;z-index:3;pointer-events:none;animation:ballCross 12s linear infinite}
 @keyframes ballCross{0%{left:-48px;transform:translateY(0) rotate(0deg)}10%{transform:translateY(16px) rotate(72deg)}20%{transform:translateY(0) rotate(144deg)}30%{transform:translateY(16px) rotate(216deg)}40%{transform:translateY(0) rotate(288deg)}50%{left:calc(100% + 12px);transform:translateY(12px) rotate(360deg)}60%{transform:translateY(0) rotate(432deg)}70%{transform:translateY(16px) rotate(504deg)}80%{transform:translateY(0) rotate(576deg)}90%{transform:translateY(16px) rotate(648deg)}100%{left:-48px;transform:translateY(0) rotate(720deg)}}
 </style>
@@ -273,6 +276,7 @@ header .hwrap{padding-right:56px}
 <body>
 <div class="wrap">
   <header>
+    <canvas id="fuochi"></canvas>
     <button class="burger" id="burgerBtn" aria-label="Apri il menu"><span></span><span></span><span></span></button>
     <div class="hwrap">
       <img src="logo-bianco.png" alt="Tennis Club Oriolo">
@@ -930,6 +934,59 @@ document.getElementById('burgerBtn').addEventListener('click', function() {
   this.classList.toggle('aperto');
   document.getElementById('menuList').classList.toggle('aperto');
 });
+</script>
+<script>
+(function() {
+  var FINE = new Date('2027-01-01T23:59:59+01:00').getTime();
+  var cv = document.getElementById('fuochi');
+  if (!cv || Date.now() > FINE) { if (cv) cv.style.display = 'none'; return; }
+  var ctx = cv.getContext('2d');
+  var header = cv.parentElement;
+  var W = 0, H = 0;
+  function misura() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = header.clientWidth; H = header.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  misura();
+  window.addEventListener('resize', misura);
+  var COLORI = ['#ffd34d', '#ff5a5a', '#ffffff', '#7ec8ff', '#ff9ff3', '#a3e635'];
+  var razzi = [], parti = [];
+  function lancia() {
+    razzi.push({ x: 20 + Math.random() * (W - 40), y: H + 4, vy: -(H * 0.011 + Math.random() * H * 0.006), target: H * (0.12 + Math.random() * 0.38), colore: COLORI[Math.floor(Math.random() * COLORI.length)] });
+  }
+  function esplodi(r) {
+    var n = 42 + Math.floor(Math.random() * 22);
+    for (var i = 0; i < n; i++) {
+      var a = (Math.PI * 2 * i) / n + Math.random() * 0.15;
+      var v = 1.1 + Math.random() * 2.6;
+      parti.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vita: 1, decay: 0.008 + Math.random() * 0.012, colore: r.colore });
+    }
+  }
+  var ultimo = 0;
+  function giro(t) {
+    ctx.clearRect(0, 0, W, H);
+    if (t - ultimo > 650 && razzi.length < 3) { lancia(); ultimo = t; }
+    var i, r, p;
+    for (i = razzi.length - 1; i >= 0; i--) {
+      r = razzi[i]; r.y += r.vy;
+      ctx.globalAlpha = 0.9; ctx.fillStyle = r.colore;
+      ctx.beginPath(); ctx.arc(r.x, r.y, 2, 0, 7); ctx.fill();
+      if (r.y <= r.target) { esplodi(r); razzi.splice(i, 1); }
+    }
+    for (i = parti.length - 1; i >= 0; i--) {
+      p = parti[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.vx *= 0.985; p.vy *= 0.99; p.vita -= p.decay;
+      if (p.vita <= 0) { parti.splice(i, 1); continue; }
+      ctx.globalAlpha = Math.max(p.vita, 0); ctx.fillStyle = p.colore;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 1.8, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if (Date.now() <= FINE) requestAnimationFrame(giro);
+    else { ctx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
+  }
+  requestAnimationFrame(giro);
+})();
 </script>
 </body>
 </html>
