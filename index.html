@@ -59,8 +59,8 @@
     overflow-wrap:break-word;
   }
   .actions a.btn-main{background:#e6112f;border-color:#e6112f}
-  .actions a.btn-crea{background:#f2b705;border-color:#ffd94d;color:#010159}
-  .actions a.btn-mie{background:#fff;border-color:#fff;color:#010159}
+  .actions a.btn-crea{background:#1450c8;border-color:#1450c8;color:#fff}
+  .actions a.btn-mie{background:#f2b705;border-color:#ffd94d;color:#010159}
   .actions a.btn-wa{background:#1faa55;border-color:#1faa55}
   .actions a:active{opacity:.85}
   .wx{font-size:15px;white-space:nowrap}
@@ -253,6 +253,19 @@ header{animation:fadeUp .6s ease both}
 .legend{animation:fadeUp .7s .6s ease both}
 th.oggi-h{animation:oggiPulse 2.2s ease-in-out infinite}
 @keyframes oggiPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.28)}}
+
+.burger{position:absolute;top:12px;right:12px;z-index:6;width:46px;height:46px;border-radius:12px;background:#e6112f;border:1px solid rgba(255,255,255,.45);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.burger span{display:block;width:22px;height:3px;background:#fff;border-radius:2px;transition:transform .2s,opacity .2s}
+.burger.aperto span:nth-child(1){transform:translateY(8px) rotate(45deg)}
+.burger.aperto span:nth-child(2){opacity:0}
+.burger.aperto span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+header .hwrap{padding-right:56px}
+.menu-list{overflow:hidden;max-height:0;transition:max-height .35s ease}
+.menu-list.aperto{max-height:560px}
+.menu-list .interno{background:#fff;border-radius:16px;margin-top:12px;padding:8px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.menu-list a{position:relative;display:flex;align-items:center;gap:10px;padding:12px;font-size:.98rem;font-weight:700;color:#010159;text-decoration:none;border-radius:10px}
+.menu-list a + a{border-top:1px solid #edf0f6}
+.menu-list a:active{background:#f2f5fb}
 #ballmove{position:absolute;top:8px;left:-48px;width:38px;height:38px;z-index:3;pointer-events:none;animation:ballCross 12s linear infinite}
 @keyframes ballCross{0%{left:-48px;transform:translateY(0) rotate(0deg)}10%{transform:translateY(16px) rotate(72deg)}20%{transform:translateY(0) rotate(144deg)}30%{transform:translateY(16px) rotate(216deg)}40%{transform:translateY(0) rotate(288deg)}50%{left:calc(100% + 12px);transform:translateY(12px) rotate(360deg)}60%{transform:translateY(0) rotate(432deg)}70%{transform:translateY(16px) rotate(504deg)}80%{transform:translateY(0) rotate(576deg)}90%{transform:translateY(16px) rotate(648deg)}100%{left:-48px;transform:translateY(0) rotate(720deg)}}
 </style>
@@ -260,6 +273,7 @@ th.oggi-h{animation:oggiPulse 2.2s ease-in-out infinite}
 <body>
 <div class="wrap">
   <header>
+    <button class="burger" id="burgerBtn" aria-label="Apri il menu"><span></span><span></span><span></span></button>
     <div class="hwrap">
       <img src="logo-bianco.png" alt="Tennis Club Oriolo">
       <div>
@@ -268,6 +282,18 @@ th.oggi-h{animation:oggiPulse 2.2s ease-in-out infinite}
       </div>
     </div>
     <p class="updated">Aggiornato: mercoledì 30 dicembre 2026, ore 23:56</p>
+    <div class="menu-list" id="menuList">
+      <div class="interno">
+        <a href="bacheca-sfide.html">🏆 Bacheca delle sfide</a>
+        <a href="tornei-live.html" id="btnTornei">🏆 Tornei Live<span class="bollino" id="dotTornei"></span></a>
+        <a href="tessera.html">🎟️ La mia tessera</a>
+        <a href="classifica.html">🔒 Giocatore del mese</a>
+        <a href="cartolina.html">📸 La tua cartolina</a>
+        <a href="quiz.html" id="btnQuiz">🎾 Quiz del tennis<span class="bollino" id="dotQuiz"></span></a>
+        <a href="medagliere.html">🏅 Medagliere del club</a>
+        <a href="foto-club.html">📸 Foto del club · Guarda le foto 🎾<span class="bollino" id="dotFoto"></span></a>
+      </div>
+    </div>
     <div class="actions">
       <a class="btn-main" href="prenota.html">🎾 Prenota un campo</a>
       <a class="btn-wa" href="https://wa.me/393926540830?text=Ciao!%20Vorrei%20prenotare%20un%20campo%20da%20tennis." target="_blank" rel="noopener">💬 Scrivici su WhatsApp</a>
@@ -276,22 +302,6 @@ th.oggi-h{animation:oggiPulse 2.2s ease-in-out infinite}
       <a class="btn-crea" href="partite-aperte.html">👥 Crea partita aperta</a>
       <a class="btn-mie" href="prenota.html#mie">📋 Le mie prenotazioni</a>
     </div>
-    <div class="actions">
-      <a href="bacheca-sfide.html">🏆 Bacheca delle sfide</a>
-      <a href="tornei-live.html" id="btnTornei">🏆 Tornei Live<span class="bollino" id="dotTornei"></span></a>
-    </div>
-    <div class="actions">
-      <a href="tessera.html">🎟️ La mia tessera</a>
-      <a href="classifica.html">🔒 Giocatore del mese</a>
-    </div>
-    <div class="actions">
-      <a href="cartolina.html">📸 La tua cartolina</a>
-      <a href="quiz.html" id="btnQuiz">🎾 Quiz del tennis<span class="bollino" id="dotQuiz"></span></a>
-    </div>
-    <div class="actions">
-      <a href="medagliere.html">🏅 Medagliere del club</a>
-    </div>
-    <a class="btn-foto-wide" href="foto-club.html">📸 Foto del club · Guarda le foto 🎾<span class="bollino" id="dotFoto"></span></a>
     <a class="come-arrivare" href="https://www.google.com/maps/search/?api=1&query=Tennis+Club+Oriolo+Via+delle+Olmate+01010+Oriolo+Romano+VT" target="_blank" rel="noopener">📍 Come arrivare al club</a>
   </header>
 
@@ -914,6 +924,12 @@ function segnaAdesso(){
       aggiornaDotTornei();
     }).catch(() => {});
   } catch (e) {}
+</script>
+<script>
+document.getElementById('burgerBtn').addEventListener('click', function() {
+  this.classList.toggle('aperto');
+  document.getElementById('menuList').classList.toggle('aperto');
+});
 </script>
 </body>
 </html>
