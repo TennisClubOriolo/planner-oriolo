@@ -104,6 +104,7 @@ function nascondiMsg() { document.getElementById('msg').style.display = 'none'; 
 function vedi() {
   var tel = normTel(document.getElementById('tel').value);
   if (tel.length < 9) { mostraMsg('Inserisci il numero di telefono completo che usi per le prenotazioni.'); return; }
+  try { localStorage.setItem('tesseraTel', tel); } catch (e) {}
   nascondiMsg();
   document.getElementById('card').style.display = 'none';
   document.getElementById('gratisBox').style.display = 'none';
