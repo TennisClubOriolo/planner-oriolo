@@ -524,7 +524,7 @@ function renderWeek(){
         var gelo = (day.data === "2026-12-29" && court === "Terra") ? " terra-gelo" : "";
         if (!cell.booking) {
           var bookable = true;
-          if (court === "Indoor" && day.giorno !== "Domenica" && toMin(slot) >= 15 * 60) bookable = false;
+          if (court === "Indoor" && day.giorno !== "Domenica" && day.data !== "2027-01-02" && toMin(slot) >= 15 * 60) bookable = false;
           if (bookable) {
             var dl = (day.courts[court] || []);
             for (var zi = 0; zi < dl.length; zi++) { if (dl[zi].c === "chiuso" && toMin(dl[zi].s) <= 8 * 60) { bookable = false; break; } }
