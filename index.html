@@ -342,6 +342,17 @@ tbody td{border-radius:14px}
 /* Sfondo testata blu pieno — scelto da desiree 1/1/2027 (bozza AH) */
 header{background-image:linear-gradient(160deg,#1a3a7d 0%,#0a1f4d 70%)}
 </style>
+
+<style>
+/* Versione scura più leggibile — richiesto da desiree 1/1/2027 */
+@media (prefers-color-scheme: dark){
+  :root{--card:#24243c;--muted:#c6c6de;--free-bg:#5e571f;--free-ink:#ffefa8}
+  tbody th{color:#e9ebff}
+  tbody td{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+  td.free{font-weight:800;color:#ffefa8}
+  .legend{color:#dcdcf0}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
