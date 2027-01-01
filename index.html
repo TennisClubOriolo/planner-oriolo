@@ -307,7 +307,9 @@ td.scuola::after{content:"🎾";position:absolute;top:3px;right:5px;font-size:.9
 table{border-spacing:3px}
 tbody td{border-radius:12px;border-top:none;border-left:none}
 tbody th{border-radius:10px}
-td.day-end,thead tr.row-courts th.day-end{border-right:none}
+td.day-end{border-right:4px solid #12234d}
+thead tr.row-courts th.day-end{border-right:4px solid rgba(255,255,255,.55)}
+thead tr.row-days th.day-end{border-right:4px solid #12234d}
 td.free{border:2.5px dashed #d9b81f;animation:lampeggio 1.5s ease-in-out infinite}
 @keyframes lampeggio{0%,100%{background-color:#fffbe0;border-color:#d9b81f}50%{background-color:#ffef9e;border-color:#ff8f00}}
 @media (prefers-reduced-motion: reduce){td.free{animation:none}}
