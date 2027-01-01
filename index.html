@@ -307,10 +307,8 @@ td.scuola::after{content:"🎾";position:absolute;top:3px;right:5px;font-size:.9
 table{border-spacing:3px}
 tbody td{border-radius:12px;border-top:none;border-left:none}
 tbody th{border-radius:10px}
-td.day-end{border-right:5px solid #12234d}
-table td.free.day-end{border-right:5px solid #12234d}
-thead tr.row-courts th.day-end{border-right:5px solid rgba(255,255,255,.6)}
-thead tr.row-days th.day-end{border-right:5px solid #e6112f}
+td.sep,thead tr th.sep-h{background:#12234d;border:none;border-radius:0;padding:0;width:7px;min-width:7px;max-width:7px;box-shadow:0 -4px 0 #12234d,0 4px 0 #12234d}
+@media (min-width:1024px){thead tr.row-days th:not(.th-ora):not(.sep-h){width:calc((100vw - 84px)/4 - 10px)}}
 td.free{border:2.5px dashed #d9b81f;animation:lampeggio 1.5s ease-in-out infinite}
 @keyframes lampeggio{0%,100%{background-color:#fffbe0}50%{background-color:#ffef9e}}
 @media (prefers-reduced-motion: reduce){td.free{animation:none}}
@@ -460,7 +458,8 @@ function renderWeek(){
 
   var hd = "<th class='th-ora' scope='col'>Ora</th>";
   var hc = "<th class='th-ora' scope='col' aria-hidden='true'></th>";
-  DATA.days.forEach(function(day){
+  DATA.days.forEach(function(day, di2){
+    if (di2 > 0) { hd += "<th class='sep-h' aria-hidden='true'></th>"; hc += "<th class='sep-h' aria-hidden='true'></th>"; }
     hd += "<th scope='colgroup' colspan='3'" + (day.data.substring(5) === "01-06" ? " class='th-befana'" : "") + ">" + esc(day.giorno) + " " + esc(fmtDate(day.data)) + " <span class='wx' data-d='" + day.data + "'></span></th>";
     COURTS.forEach(function(court, ci){
       hc += "<th scope='col'" + (ci === COURTS.length - 1 ? " class='day-end'" : "") + ">" + esc(court) + "</th>";
@@ -522,6 +521,7 @@ function renderWeek(){
           }
         }
       });
+      if (di < DATA.days.length - 1) html += "<td class='sep' aria-hidden='true'></td>";
     });
     html += "</tr>";
   });
@@ -754,14 +754,14 @@ window.__decoratePlanner = function(){
     var idx = -1;
     (DATA.days || []).forEach(function(d, i){ if (d.data === iso) idx = i; });
     if (idx >= 0) {
-      var startCol = 1 + idx * 3;
+      var startCol = 1 + idx * 4;
       var hd = document.getElementById('headDays');
-      if (hd && hd.children[idx + 1]) {
-        hd.children[idx + 1].classList.add('oggi-h');
-        if (!hd.children[idx + 1].querySelector('.oggi-tag')) {
+      if (hd && hd.children[idx * 2 + 1]) {
+        hd.children[idx * 2 + 1].classList.add('oggi-h');
+        if (!hd.children[idx * 2 + 1].querySelector('.oggi-tag')) {
           var tag = document.createElement('span');
           tag.className = 'oggi-tag'; tag.textContent = 'OGGI';
-          hd.children[idx + 1].appendChild(tag);
+          hd.children[idx * 2 + 1].appendChild(tag);
         }
       }
       var hc = document.getElementById('headCourts');
@@ -805,7 +805,7 @@ function segnaAdesso(){
     /* Badge IN CORSO sulle celle di oggi in svolgimento adesso */
     SLOTS.forEach(function(slot, si){
       var row = rows[si]; if (!row) return;
-      var tds = row.querySelectorAll("td");
+      var tds = row.querySelectorAll("td:not(.sep)");
       var idx = 0;
       DATA.days.forEach(function(day, dj){
         COURTS.forEach(function(court){
