@@ -272,6 +272,37 @@ header .hwrap{padding-right:56px}
 #ballmove{position:absolute;top:8px;left:-48px;width:38px;height:38px;z-index:3;pointer-events:none;animation:ballCross 12s linear infinite}
 @keyframes ballCross{0%{left:-48px;transform:translateY(0) rotate(0deg)}10%{transform:translateY(16px) rotate(72deg)}20%{transform:translateY(0) rotate(144deg)}30%{transform:translateY(16px) rotate(216deg)}40%{transform:translateY(0) rotate(288deg)}50%{left:calc(100% + 12px);transform:translateY(12px) rotate(360deg)}60%{transform:translateY(0) rotate(432deg)}70%{transform:translateY(16px) rotate(504deg)}80%{transform:translateY(0) rotate(576deg)}90%{transform:translateY(16px) rotate(648deg)}100%{left:-48px;transform:translateY(0) rotate(720deg)}}
 </style>
+
+<style>
+/* ===== Design L "Elegante Oro" — approvato da desiree 2027-01-01 ===== */
+:root{--free-bg:#dcf5d2;--free-ink:#177a30}
+@media (prefers-color-scheme: dark){
+  :root{--free-bg:#14351f;--free-ink:#8fe388}
+}
+header{
+  background:linear-gradient(100deg,rgba(5,12,34,.97) 0%,rgba(5,12,34,.90) 42%,rgba(6,16,44,.45) 78%,rgba(6,16,44,.30) 100%),url('header-navy.jpg') center 80%/cover no-repeat;
+  box-shadow:0 12px 32px rgba(4,10,30,.5),inset 0 -3px 0 #d4af37;
+  border-radius:26px;
+}
+.hwrap img{height:64px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.9)) drop-shadow(0 0 10px rgba(3,8,25,.7))}
+header h1{background:linear-gradient(90deg,#d4af37,#f1d97a) left bottom/56px 4px no-repeat;padding-bottom:7px;text-shadow:0 2px 10px rgba(0,0,0,.65)}
+.subtitle{text-shadow:0 1px 6px rgba(0,0,0,.7);opacity:.95}
+.updated{text-shadow:0 1px 5px rgba(0,0,0,.7)}
+.burger{background:linear-gradient(180deg,rgba(255,255,255,.25),rgba(255,255,255,.06));border:2px solid rgba(255,255,255,.8);box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.5)}
+.actions a{border-radius:16px;border:none;box-shadow:0 8px 18px rgba(10,30,70,.28),inset 0 1.5px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.18);padding:13px 8px}
+.actions a.btn-main{background:linear-gradient(180deg,#ff4d67,#e6112f 55%,#c20d27)}
+.actions a.btn-wa{background:linear-gradient(180deg,#3ed97a,#1cb457 55%,#128a42)}
+.actions a.btn-crea{background:linear-gradient(180deg,#ffffff,#e8edf7);color:#12234d;box-shadow:0 8px 18px rgba(10,30,70,.20),inset 0 1.5px 0 #fff,inset 0 -3px 0 rgba(10,30,70,.10)}
+.actions a.btn-mie{background:linear-gradient(180deg,#ffffff,#e8edf7);color:#010159;box-shadow:0 8px 18px rgba(10,30,70,.20),inset 0 1.5px 0 #fff,inset 0 -3px 0 rgba(10,30,70,.10)}
+.come-arrivare{text-shadow:0 1px 5px rgba(0,0,0,.7)}
+.nextfree{border-left:5px solid #d4af37;border-radius:18px;box-shadow:0 10px 22px rgba(10,30,70,.14)}
+.banner-pa{border-radius:18px}
+.banner-pa h2{background:linear-gradient(90deg,#d4af37,#f1d97a) left bottom/46px 3.5px no-repeat;padding-bottom:5px}
+.legend{border-radius:18px}
+thead tr.row-days th{background:linear-gradient(180deg,#16377c,#0a1e46);box-shadow:inset 0 -3px 0 #d4af37}
+th.oggi-h{background:linear-gradient(180deg,#f6e27a,#d4af37) !important;color:#4a3803}
+.oggi-tag{background:#010159;color:#fff}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -279,7 +310,7 @@ header .hwrap{padding-right:56px}
     <canvas id="fuochi"></canvas>
     <button class="burger" id="burgerBtn" aria-label="Apri il menu"><span></span><span></span><span></span></button>
     <div class="hwrap">
-      <img src="logo-bianco.png" alt="Tennis Club Oriolo">
+      <img src="logo-header.png" alt="Tennis Club Oriolo">
       <div>
         <h1>Planner Oriolo</h1>
         <p class="subtitle">Tennis Club Oriolo · Prenotazioni campi in tempo reale</p>
@@ -347,7 +378,7 @@ header .hwrap{padding-right:56px}
       <li><span class="sw" style="background:#e53935"></span>Ivo</li>
       <li><span class="sw" style="background:#9575cd"></span>Alberto</li>
       <li><span class="sw" style="background:#8d8d8d"></span>Chiuso per festa</li>
-      <li><span class="sw" style="background:#fff5b8"></span>Libero</li>
+      <li><span class="sw" style="background:#dcf5d2"></span>Libero</li>
     </ul>
   </section>
 
