@@ -703,22 +703,29 @@ if ((function(){ var o = new Date(); return o.getMonth() === 0 && o.getDate() >=
       .catch(function(){});
   } catch(e){}
 
-    /* Mascotte Snoopy: feste e scene a rotazione */
+    /* Mascotte Snoopy: feste, meteo e scene a rotazione */
   try {
     var mdS = (new Date().getMonth() + 1) * 100 + new Date().getDate();
     var imgSnoopy = document.getElementById('aceImg');
     if (imgSnoopy) {
-      if (mdS >= 1227 || mdS <= 102) {
-        imgSnoopy.src = 'ace/snoopy-capodanno.webp';
-      } else if (mdS >= 105 && mdS <= 107) {
-        imgSnoopy.src = 'ace/snoopy-befana.webp';
-      } else {
+      var vestiSnoopy = function(code) {
+        if (mdS >= 105 && mdS <= 107) { imgSnoopy.src = 'ace/snoopy-befana.webp'; return; }
+        var pioggia = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].indexOf(code) >= 0;
+        if (pioggia) { imgSnoopy.src = 'ace/snoopy-ombrello.webp'; return; }
+        if (mdS >= 1227 || mdS <= 102) { imgSnoopy.src = 'ace/snoopy-capodanno.webp'; return; }
         var sceneSnoopy = ['ace/snoopy.webp', 'ace/snoopy-pallone.webp', 'ace/snoopy-corsa.webp', 'ace/snoopy-colpo.webp'];
         var idxScena = 0;
         setInterval(function(){
           idxScena = (idxScena + 1) % sceneSnoopy.length;
           imgSnoopy.src = sceneSnoopy[idxScena];
         }, 12000);
+      };
+      if (mdS >= 105 && mdS <= 107) { vestiSnoopy(null); }
+      else {
+        fetch('https://api.open-meteo.com/v1/forecast?latitude=42.1573&longitude=12.1386&daily=weather_code&timezone=Europe%2FRome&forecast_days=1')
+          .then(function(r){ return r.json(); })
+          .then(function(d){ vestiSnoopy(d && d.daily && d.daily.weather_code ? d.daily.weather_code[0] : null); })
+          .catch(function(){ vestiSnoopy(null); });
       }
     }
   } catch(e){}
