@@ -302,6 +302,8 @@ header h1{background:linear-gradient(90deg,#e6112f,#ff5b74) left bottom/56px 4px
 thead tr.row-days th{background:linear-gradient(180deg,#16377c,#0a1e46);box-shadow:inset 0 -3px 0 #e6112f}
 th.oggi-h{background:linear-gradient(180deg,#f02340,#c20d27) !important;color:#fff}
 .oggi-tag{background:#fff;color:#e6112f}
+td.scuola{position:relative;overflow:hidden;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='2.4' opacity='0.30'%3E%3Ccircle cx='18' cy='18' r='12'/%3E%3Cpath d='M8 9c5 5 5 13 0 18M28 9c-5 5-5 13 0 18'/%3E%3Ccircle cx='48' cy='48' r='9'/%3E%3Cpath d='M41 42c4 4 4 9 0 13M55 42c-4 4-4 9 0 13'/%3E%3C/g%3E%3C/svg%3E");background-size:64px 64px}
+td.scuola::after{content:"🎾";position:absolute;top:3px;right:5px;font-size:.92rem}
 </style>
 </head>
 <body>
@@ -505,7 +507,8 @@ function renderWeek(){
             html += "<td class='occ c-chiuso" + fc + de + gelo + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
           } else {
             var torneoCls = (bk.t && bk.t.toLowerCase().indexOf("torneo") >= 0) ? " torneo" : "";
-            html += "<td class='occ c-" + esc(bk.c) + torneoCls + de + gelo + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
+            var scuolaCls = (bk.t && bk.t.toLowerCase().indexOf("scuola") >= 0) ? " scuola" : "";
+            html += "<td class='occ c-" + esc(bk.c) + torneoCls + scuolaCls + de + gelo + "'" + spanAttr + "><span class='t'>" + esc(bk.s) + "–" + esc(bk.e) + "</span><span class='n'>" + esc(bk.t) + "</span></td>";
           }
         }
       });
