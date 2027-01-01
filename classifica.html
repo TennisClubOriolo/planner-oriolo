@@ -53,24 +53,58 @@
 
   <a class="back" href="index.html">← Torna al planner</a>
 
-  <div class="lock">🔒 <b>Anteprima</b> — questa pagina si sblocca il <b>1° gennaio 2027</b>.<br>I nomi e i numeri qui sotto sono un <b>esempio</b> per farti vedere come sarà.</div>
 
-  <div class="mese">Gennaio 2027</div>
-
-  <div class="podio">
-    <div class="p"><div class="medaglia">🥈</div><div class="nome">Fabrizio Garganti</div><div class="dati">8 partite<br>12 ore</div></div>
-    <div class="p primo"><div class="medaglia">🥇</div><div class="nome">Eugenio Mariani</div><div class="dati">9 partite<br>13,5 ore</div></div>
-    <div class="p"><div class="medaglia">🥉</div><div class="nome">Giorgio Piccioli</div><div class="dati">7 partite<br>9 ore</div></div>
-  </div>
+  <div class="mese" id="mese">…</div>
+  <div id="contenuto"><div class="nota" style="text-align:center">Carico la classifica… 🎾</div></div>
 
   <div class="premio">🎁 Il primo del mese vince <b>un'ora di campo gratis</b>!</div>
 
-  <div class="riga"><div class="pos">4</div><div class="nome">Pietro Mangiapane</div><div class="dati">6 partite · 9 ore</div></div>
-  <div class="riga"><div class="pos">5</div><div class="nome">Fulvio Calabria</div><div class="dati">5 partite · 7,5 ore</div></div>
-  <div class="riga"><div class="pos">6</div><div class="nome">Alessandra Iovene</div><div class="dati">4 partite · 4 ore</div></div>
-
-  <div class="nota">📊 <b>Come si contano i punti?</b> Da soli, dalle prenotazioni fatte sul sito del club: ogni partita prenotata a tuo nome vale 1 partita, con le sue ore di gioco. Contano solo le partite (non le lezioni e i corsi). La classifica riparte da zero ogni mese: il 1° gennaio si comincia! 🎾</div>
+  <div class="nota">📊 <b>Come si contano i punti?</b> Da soli, dalle prenotazioni fatte <b>nell'app Planner Oriolo</b>: ogni partita prenotata a tuo nome vale 1 partita, con le sue ore di gioco. Contano solo le partite già giocate nel mese (non le lezioni e i corsi, e non le prenotazioni future). La classifica riparte da zero ogni mese 🎾</div>
 </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+  const app = initializeApp({
+      apiKey: "AIzaSyCp-uwHqUh1gQtfUXERrYEwdLOlExKzUD8",
+      authDomain: "planner-oriolo-chat.firebaseapp.com",
+      databaseURL: "https://planner-oriolo-chat-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "planner-oriolo-chat",
+      appId: "1:328774969302:web:3811b80caa60bc8c316677"
+    });
+  const db = getDatabase(app);
+  const MESI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+  const esc = s => String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ore = h => (Math.round(h*10)/10).toString().replace('.', ',');
+  function classifica(fb, oggi) {
+    const mese = oggi.slice(0,7), per = {};
+    for (const data in (fb||{})) {
+      if (!data.startsWith(mese) || data > oggi) continue;
+      for (const id in fb[data]) {
+        const b = fb[data][id]; if (!b || !b.nome) continue;
+        const k = b.nome.trim().toLowerCase();
+        per[k] = per[k] || { nome: b.nome.trim(), partite: 0, ore: 0 };
+        per[k].partite++; per[k].ore += (b.durata || 60) / 60;
+      }
+    }
+    return Object.values(per).sort((a,b) => b.partite - a.partite || b.ore - a.ore || a.nome.localeCompare(b.nome));
+  }
+  window.__classifica = classifica;
+  const now = new Date();
+  const oggi = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
+  document.getElementById('mese').textContent = MESI[now.getMonth()] + ' ' + now.getFullYear();
+  onValue(ref(db, 'prenotazioni'), snap => {
+    const lista = classifica(snap.exists() ? snap.val() : {}, oggi);
+    const box = document.getElementById('contenuto');
+    if (!lista.length) { box.innerHTML = '<div class="nota" style="text-align:center">Ancora nessuna partita questo mese: la classifica è tutta da scrivere! 🎾<br>Prenota un campo dall\'app e sei il primo.</div>'; return; }
+    const med = ['🥇','🥈','🥉'];
+    let h = '<div class="podio">';
+    [1,0,2].forEach(i => { const p = lista[i]; if (p) h += '<div class="p' + (i===0?' primo':'') + '"><div class="medaglia">' + med[i] + '</div><div class="nome">' + esc(p.nome) + '</div><div class="dati">' + p.partite + (p.partite===1?' partita':' partite') + '<br>' + ore(p.ore) + ' ore</div></div>'; });
+    h += '</div>';
+    lista.slice(3).forEach((p,i) => { h += '<div class="riga"><div class="pos">' + (i+4) + '</div><div class="nome">' + esc(p.nome) + '</div><div class="dati">' + p.partite + (p.partite===1?' partita':' partite') + ' · ' + ore(p.ore) + ' ore</div></div>'; });
+    box.innerHTML = h;
+  }, () => { document.getElementById('contenuto').innerHTML = '<div class="nota" style="text-align:center">Classifica non disponibile in questo momento, riprova tra poco.</div>'; });
+</script>
 <script>
   if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function(){}); }
 </script>
