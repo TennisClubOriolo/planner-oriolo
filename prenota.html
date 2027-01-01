@@ -176,7 +176,7 @@ button,.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 8px rgba(6,16,4
     const oggiIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
     const minNow = now.getHours() * 60 + now.getMinutes() + 30;
     const daySel = (DATA.days || []).find(d => d.data === sel.data);
-    const maxEnd = (sel.campo === 'Indoor' && !(daySel && daySel.giorno === 'Domenica')) ? 15 * 60 : 21 * 60;
+    const maxEnd = (sel.campo === 'Indoor' && sel.data !== '2027-01-02' && !(daySel && daySel.giorno === 'Domenica')) ? 15 * 60 : 21 * 60;
     for (let m = 7 * 60; m + sel.durata <= maxEnd; m += 30) {
       if (sel.data === oggiIso && m < minNow) continue;
       if (sel.data === '2026-12-30' && sel.campo === 'Terra' && m < 15 * 60) continue;
@@ -387,7 +387,7 @@ button,.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 8px rgba(6,16,4
     const sMin = toMin(sel.ora), eMin = sMin + sel.durata;
     if (sel.data === '2026-12-30' && sel.campo === 'Terra' && sMin < 15 * 60) { mostraErrore('Oggi il campo in Terra è prenotabile dalle 15:00.'); return; }
     const daySel2 = (DATA.days || []).find(d => d.data === sel.data);
-    if (sel.campo === 'Indoor' && !(daySel2 && daySel2.giorno === 'Domenica') && eMin > 15 * 60) {
+    if (sel.campo === 'Indoor' && sel.data !== '2027-01-02' && !(daySel2 && daySel2.giorno === 'Domenica') && eMin > 15 * 60) {
       btn.disabled = false; btn.textContent = sposta ? '✅ Conferma spostamento' : '✅ Conferma prenotazione';
       mostraErrore('La palestra Indoor si può prenotare fino alle 15:00 (la domenica tutto il giorno).');
       return;
