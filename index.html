@@ -378,6 +378,7 @@ header{background-image:linear-gradient(160deg,#1a3a7d 0%,#0a1f4d 70%)}
         <a href="quiz.html" id="btnQuiz">🎾 Quiz del tennis<span class="bollino" id="dotQuiz"></span></a>
         <a href="medagliere.html">🏅 Medagliere del club</a>
         <a href="foto-club.html">📸 Foto del club · Guarda le foto 🎾<span class="bollino" id="dotFoto"></span></a>
+        <a href="#" id="btnNotifMenu">🔔 Notifiche del club</a>
       </div>
     </div>
     <div class="actions">
@@ -391,9 +392,9 @@ header{background-image:linear-gradient(160deg,#1a3a7d 0%,#0a1f4d 70%)}
     <div class="notif-card" id="notifCard" style="display:none">
       <div class="notif-r">
         <div class="notif-bell">🔔</div>
-        <div class="notif-tx"><b id="notifTitolo">Attiva le notifiche del club</b><br>Un solo tocco e ti avvisiamo noi per tutto:
-          <div class="notif-list">🎾 campi liberi<br>👥 partite aperte<br>⏰ promemoria delle tue prenotazioni<br>🎟️ timbri della tua tessera<br>🏆 tornei, quiz e novità del club</div>
-        </div>
+        <div class="notif-tx"><b id="notifTitolo">Attiva le notifiche del club</b><span class="notif-intro"><br>Un solo tocco e ti avvisiamo noi per tutto:
+          <span class="notif-list">🎾 campi liberi<br>👥 partite aperte<br>⏰ promemoria delle tue prenotazioni<br>🎟️ timbri della tua tessera<br>🏆 tornei, quiz e novità del club</span>
+        </span></div>
       </div>
       <button class="notif-cta" id="notifBtn" type="button">Attiva le notifiche</button>
       <div class="notif-small" id="notifMsg">Solo avvisi utili del club. Puoi disattivarle quando vuoi.</div>
@@ -407,6 +408,7 @@ header{background-image:linear-gradient(160deg,#1a3a7d 0%,#0a1f4d 70%)}
     .notif-cta{display:block;width:100%;margin-top:10px;background:linear-gradient(180deg,#f02340,#c20d27);color:#fff;border:none;font-weight:800;font-size:15px;padding:12px;border-radius:12px;box-shadow:0 4px 12px rgba(6,16,44,.20),inset 0 1px 0 rgba(255,255,255,.55);cursor:pointer;font-family:inherit}
     .notif-cta.off{background:linear-gradient(180deg,#ffffff,#e8edf7);color:#12234d;box-shadow:0 2px 8px rgba(6,16,44,.15)}
     .notif-small{margin-top:8px;font-size:11.5px;color:#5a6480;text-align:center}
+    .notif-list{display:block;margin-top:6px;line-height:1.5}
     </style>
     <a class="come-arrivare" href="https://www.google.com/maps/search/?api=1&query=Tennis+Club+Oriolo+Via+delle+Olmate+01010+Oriolo+Romano+VT" target="_blank" rel="noopener">📍 Come arrivare al club</a>
   </header>
@@ -1108,7 +1110,8 @@ document.getElementById('burgerBtn').addEventListener('click', function() {
   var PUB = 'BHffyQQy0AZBW0JDO14hZiAHWJZ4VzR_iXanJwqihYmB0oZ45UZDXoTRRf7QqdgYlrjxII3mEBbXSTMqhk38mKo';
   var DB = 'https://planner-oriolo-chat-default-rtdb.europe-west1.firebasedatabase.app';
   var card = document.getElementById('notifCard');
-  if (!card) return;
+  var menuBtn = document.getElementById('btnNotifMenu');
+  if (!card || !menuBtn) return;
   var btn = document.getElementById('notifBtn');
   var msg = document.getElementById('notifMsg');
   var titolo = document.getElementById('notifTitolo');
@@ -1119,11 +1122,14 @@ document.getElementById('burgerBtn').addEventListener('click', function() {
     if (isIOS && !standalone) {
       card.style.display = 'block';
       btn.style.display = 'none';
-      msg.textContent = 'Su iPhone: tocca Condividi e poi «Aggiungi alla schermata Home», apri l\u2019app da l\u00EC e attiva le notifiche da qui.';
+      msg.textContent = 'Su iPhone: tocca Condividi e poi \u00ABAggiungi alla schermata Home\u00BB, apri l\u2019app da l\u00EC e attiva le notifiche da qui.';
     }
+    menuBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      alert(isIOS ? 'Su iPhone le notifiche funzionano dall\u2019app salvata sulla schermata Home: aprila da l\u00EC e tocca \u00ABAttiva le notifiche\u00BB.' : 'Questo browser non supporta le notifiche: prova con Chrome o Safari aggiornati.');
+    });
     return;
   }
-  card.style.display = 'block';
   function urlB64ToUint8Array(b64) {
     var pad = '='.repeat((4 - b64.length % 4) % 4);
     var base = (b64 + pad).replace(/-/g, '+').replace(/_/g, '/');
@@ -1137,21 +1143,23 @@ document.getElementById('burgerBtn').addEventListener('click', function() {
       return Array.from(new Uint8Array(h)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('').slice(0, 40);
     });
   }
+  var statoAttivo = false;
   function refresh() {
     navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
       if (sub) {
-        titolo.textContent = '\u2705 Notifiche attive';
-        btn.textContent = 'Disattiva le notifiche';
-        btn.classList.add('off');
-        msg.textContent = 'Riceverai gli avvisi del club su questo telefono.';
+        statoAttivo = true;
+        card.style.display = 'none';
+        menuBtn.textContent = '\u2705 Notifiche attive';
       } else {
+        card.style.display = 'block';
+        menuBtn.textContent = '\uD83D\uDD14 Notifiche del club';
         titolo.textContent = 'Attiva le notifiche del club';
         btn.textContent = 'Attiva le notifiche';
         btn.classList.remove('off');
       }
-    }).catch(function () {});
+    }).catch(function () { card.style.display = 'block'; });
   }
-  btn.addEventListener('click', function () {
+  function toggleNotif() {
     navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
       if (sub) {
         return keyFor(sub.endpoint).then(function (k) {
@@ -1160,7 +1168,7 @@ document.getElementById('burgerBtn').addEventListener('click', function() {
         }).then(function () { refresh(); msg.textContent = 'Notifiche disattivate su questo telefono.'; });
       }
       return Notification.requestPermission().then(function (perm) {
-        if (perm !== 'granted') { msg.textContent = 'Permesso non dato: puoi darlo dalle impostazioni del browser.'; return; }
+        if (perm !== 'granted') { card.style.display = 'block'; msg.textContent = 'Permesso non dato: puoi darlo dalle impostazioni del browser.'; return; }
         return navigator.serviceWorker.ready.then(function (reg) {
           return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8Array(PUB) });
         }).then(function (sub) {
@@ -1172,11 +1180,14 @@ document.getElementById('burgerBtn').addEventListener('click', function() {
               body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys, ts: Date.now(), ua: navigator.userAgent.slice(0, 120) })
             });
           });
-        }).then(function () { refresh(); msg.textContent = 'Fatto! Da ora ricevi gli avvisi del club su questo telefono. \uD83C\uDFBE'; })
-          .catch(function () { msg.textContent = 'Non sono riuscito ad attivarle: riprova tra un attimo.'; });
+        }).then(function () { refresh(); })
+          .catch(function () { card.style.display = 'block'; msg.textContent = 'Non sono riuscito ad attivarle: riprova tra un attimo.'; });
       });
-    }).catch(function () { msg.textContent = 'Non sono riuscito: riprova tra un attimo.'; });
-  });
+    }).catch(function () { card.style.display = 'block'; msg.textContent = 'Non sono riuscito: riprova tra un attimo.'; });
+  }
+  setTimeout(function () { if (!statoAttivo && card.style.display === 'none') card.style.display = 'block'; }, 1800);
+  btn.addEventListener('click', toggleNotif);
+  menuBtn.addEventListener('click', function (e) { e.preventDefault(); toggleNotif(); });
   refresh();
 })();
 </script>
