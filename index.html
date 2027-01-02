@@ -727,7 +727,17 @@ if ((function(){ var o = new Date(); return o.getMonth() === 0 && o.getDate() >=
         return (day.courts[c] || []).some(function(b){ return b.c === 'chiuso'; });
       });
     }
-    if (oggi && tuttoChiuso(oggi)) {
+    function testiDay(day){
+      var t = [];
+      ['Terra', 'Sintetico', 'Indoor'].forEach(function(c){
+        (day.courts[c] || []).forEach(function(b){ t.push(norm(b.t || '')); });
+      });
+      return t.join(' ');
+    }
+    var testiOggi = oggi ? testiDay(oggi) : '';
+    if (oggi && tuttoChiuso(oggi) && testiOggi.indexOf('impraticabile') >= 0) {
+      msg = 'Oggi i campi scoperti sono chiusi per <b>maltempo</b> 🌧️ Ci vediamo domani in campo!';
+    } else if (oggi && tuttoChiuso(oggi)) {
       msg = 'Oggi è <b>tutto chiuso per festa</b> 🎉 Ci vediamo domani in campo!';
     } else if (oggi) {
       var liberiPom = 0;
