@@ -388,6 +388,26 @@ header{background-image:linear-gradient(160deg,#1a3a7d 0%,#0a1f4d 70%)}
       <a class="btn-crea" href="partite-aperte.html">👥 Crea partita aperta</a>
       <a class="btn-mie" href="prenota.html#mie">📋 Le mie prenotazioni</a>
     </div>
+    <div class="notif-card" id="notifCard" style="display:none">
+      <div class="notif-r">
+        <div class="notif-bell">🔔</div>
+        <div class="notif-tx"><b id="notifTitolo">Attiva le notifiche del club</b><br>Un solo tocco e ti avvisiamo noi per tutto:
+          <div class="notif-list">🎾 campi liberi<br>👥 partite aperte<br>⏰ promemoria delle tue prenotazioni<br>🎟️ timbri della tua tessera<br>🏆 tornei, quiz e novità del club</div>
+        </div>
+      </div>
+      <button class="notif-cta" id="notifBtn" type="button">Attiva le notifiche</button>
+      <div class="notif-small" id="notifMsg">Solo avvisi utili del club. Puoi disattivarle quando vuoi.</div>
+    </div>
+    <style>
+    .notif-card{background:#fff;border-radius:16px;padding:12px;margin:10px auto 0;max-width:560px;box-shadow:0 2px 10px rgba(1,1,89,.10);color:#12234d;text-align:left}
+    .notif-r{display:flex;gap:10px;align-items:flex-start}
+    .notif-bell{font-size:30px;line-height:1.1}
+    .notif-tx{font-size:13.5px;line-height:1.35;color:#12234d}
+    .notif-list{margin-top:6px;line-height:1.5}
+    .notif-cta{display:block;width:100%;margin-top:10px;background:linear-gradient(180deg,#f02340,#c20d27);color:#fff;border:none;font-weight:800;font-size:15px;padding:12px;border-radius:12px;box-shadow:0 4px 12px rgba(6,16,44,.20),inset 0 1px 0 rgba(255,255,255,.55);cursor:pointer;font-family:inherit}
+    .notif-cta.off{background:linear-gradient(180deg,#ffffff,#e8edf7);color:#12234d;box-shadow:0 2px 8px rgba(6,16,44,.15)}
+    .notif-small{margin-top:8px;font-size:11.5px;color:#5a6480;text-align:center}
+    </style>
     <a class="come-arrivare" href="https://www.google.com/maps/search/?api=1&query=Tennis+Club+Oriolo+Via+delle+Olmate+01010+Oriolo+Romano+VT" target="_blank" rel="noopener">📍 Come arrivare al club</a>
   </header>
 
@@ -1080,6 +1100,84 @@ document.getElementById('burgerBtn').addEventListener('click', function() {
     else { ctx.clearRect(0, 0, W, H); cv.style.display = 'none'; }
   }
   requestAnimationFrame(giro);
+})();
+</script>
+<script>
+/* Notifiche push del club (Web Push + VAPID) */
+(function () {
+  var PUB = 'BHffyQQy0AZBW0JDO14hZiAHWJZ4VzR_iXanJwqihYmB0oZ45UZDXoTRRf7QqdgYlrjxII3mEBbXSTMqhk38mKo';
+  var DB = 'https://planner-oriolo-chat-default-rtdb.europe-west1.firebasedatabase.app';
+  var card = document.getElementById('notifCard');
+  if (!card) return;
+  var btn = document.getElementById('notifBtn');
+  var msg = document.getElementById('notifMsg');
+  var titolo = document.getElementById('notifTitolo');
+  var supported = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (!supported) {
+    if (isIOS && !standalone) {
+      card.style.display = 'block';
+      btn.style.display = 'none';
+      msg.textContent = 'Su iPhone: tocca Condividi e poi «Aggiungi alla schermata Home», apri l\u2019app da l\u00EC e attiva le notifiche da qui.';
+    }
+    return;
+  }
+  card.style.display = 'block';
+  function urlB64ToUint8Array(b64) {
+    var pad = '='.repeat((4 - b64.length % 4) % 4);
+    var base = (b64 + pad).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(base);
+    var arr = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+    return arr;
+  }
+  function keyFor(endpoint) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint)).then(function (h) {
+      return Array.from(new Uint8Array(h)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('').slice(0, 40);
+    });
+  }
+  function refresh() {
+    navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+      if (sub) {
+        titolo.textContent = '\u2705 Notifiche attive';
+        btn.textContent = 'Disattiva le notifiche';
+        btn.classList.add('off');
+        msg.textContent = 'Riceverai gli avvisi del club su questo telefono.';
+      } else {
+        titolo.textContent = 'Attiva le notifiche del club';
+        btn.textContent = 'Attiva le notifiche';
+        btn.classList.remove('off');
+      }
+    }).catch(function () {});
+  }
+  btn.addEventListener('click', function () {
+    navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+      if (sub) {
+        return keyFor(sub.endpoint).then(function (k) {
+          fetch(DB + '/visite/notifiche/' + k + '.json', { method: 'DELETE' }).catch(function () {});
+          return sub.unsubscribe();
+        }).then(function () { refresh(); msg.textContent = 'Notifiche disattivate su questo telefono.'; });
+      }
+      return Notification.requestPermission().then(function (perm) {
+        if (perm !== 'granted') { msg.textContent = 'Permesso non dato: puoi darlo dalle impostazioni del browser.'; return; }
+        return navigator.serviceWorker.ready.then(function (reg) {
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8Array(PUB) });
+        }).then(function (sub) {
+          var j = sub.toJSON();
+          return keyFor(sub.endpoint).then(function (k) {
+            return fetch(DB + '/visite/notifiche/' + k + '.json', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ endpoint: j.endpoint, keys: j.keys, ts: Date.now(), ua: navigator.userAgent.slice(0, 120) })
+            });
+          });
+        }).then(function () { refresh(); msg.textContent = 'Fatto! Da ora ricevi gli avvisi del club su questo telefono. \uD83C\uDFBE'; })
+          .catch(function () { msg.textContent = 'Non sono riuscito ad attivarle: riprova tra un attimo.'; });
+      });
+    }).catch(function () { msg.textContent = 'Non sono riuscito: riprova tra un attimo.'; });
+  });
+  refresh();
 })();
 </script>
 </body>
