@@ -130,7 +130,7 @@ button,.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 8px rgba(6,16,4
   const CAMPI = ['Terra', 'Sintetico', 'Indoor'];
   let DATA = null, FB = {}, fbPronto = false;
   let sel = { data: null, campo: 'Terra', tipo: 'Singolo', durata: 60, ora: null };
-  const BLOCCHI = { '2026-12-29': { 'Terra': '❄️❄️❄️ Oggi il campo in Terra non è prenotabile — causa gelo ❄️❄️❄️' }, '2026-12-30': { 'Terra': '🌧️ Oggi il campo in Terra è impraticabile per la pioggia' }, '2026-12-31': { 'Terra': '🌧️ Oggi il campo in Terra è impraticabile perché bagnato' } };
+  const BLOCCHI = { '2026-12-29': { 'Terra': '❄️❄️❄️ Oggi il campo in Terra non è prenotabile — causa gelo ❄️❄️❄️' }, '2026-12-30': { 'Terra': '🌧️ Oggi il campo in Terra è impraticabile per la pioggia' }, '2026-12-31': { 'Terra': '🌧️ Oggi il campo in Terra è impraticabile perché bagnato' }, '2027-01-02': { 'Terra': '🌧️ Oggi il campo in Terra non è agibile per maltempo', 'Sintetico': '🌧️ Oggi il campo in Sintetico non è agibile per maltempo' } };
   function bloccoAttivo() { const b = BLOCCHI[sel.data]; return b ? (b[sel.campo] || null) : null; }
   let sposta = null; // {id, data, booking} quando si sta spostando una prenotazione
   let confermaCancella = null;
