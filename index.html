@@ -199,7 +199,8 @@ h1,h2,h3{font-family:'Bebas Neue','Nunito',sans-serif;letter-spacing:.04em;font-
     .wrap{max-width:none;padding:0 16px 120px}
     table{table-layout:fixed;width:calc(52px + (100vw - 84px)/4*var(--ndays,8))}
     thead tr.row-days th.th-ora{width:52px}
-    thead tr.row-days th:not(.th-ora){width:calc((100vw - 84px)/4)}
+    thead tr.row-days th:not(.th-ora):not(.sep-h){width:calc((100vw - 84px)/4)}
+    thead tr.row-days th.sep-h{width:7px;min-width:7px;max-width:7px}
     thead tr.row-courts th{min-width:0}
     thead th{font-size:.88rem}
     tbody td{font-size:.85rem;padding:8px 7px}
