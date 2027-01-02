@@ -200,7 +200,7 @@ button,.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 8px rgba(6,16,4
     return false;
   }
 
-  const BLOCCHI_PA = { '2026-12-29': { 'Terra': 1 }, '2026-12-30': { 'Terra': 1 }, '2026-12-31': { 'Terra': 1 } };
+  const BLOCCHI_PA = { '2026-12-29': { 'Terra': 1 }, '2026-12-30': { 'Terra': 1 }, '2026-12-31': { 'Terra': 1 }, '2027-01-02': { 'Terra': 1, 'Sintetico': 1 } };
   function orariLiberi() {
     if (sel.data && (BLOCCHI_PA[sel.data] || {})[sel.campo]) return [];
     if (!sel.data) return [];
